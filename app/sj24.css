@@ -373,10 +373,6 @@
 .sj-float[data-docked] {
   transform: none;
 }
-.sj-float[data-hidden] {
-  transform: translateY(-140%);
-  transition: transform 360ms cubic-bezier(0.7, 0, 0.16, 1);
-}
 .sj-float:focus-within {
   transform: none;
 }

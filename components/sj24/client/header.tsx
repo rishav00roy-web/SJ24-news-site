@@ -65,19 +65,17 @@ export function ThemeToggle({ label }: { label: string }) {
 /**
  * Floating navbar (after Annnimate's floating-navbar, without GSAP). Once the
  * masthead has scrolled away, a bar drops in and its edges close into a
- * floating glass pill. Further down it hides while you scroll down and comes
- * back as soon as you scroll up. Back at the top it opens out and leaves.
+ * floating glass pill, and stays there while you read. Back at the top it
+ * opens out and leaves.
  */
 export function FloatingNav({ label, children }: { label: string; children: React.ReactNode }) {
   const wrap = useRef<HTMLDivElement>(null);
   const row = useRef<HTMLDivElement>(null);
   const [docked, setDocked] = useState(false);
   const [pill, setPill] = useState(false);
-  const [hidden, setHidden] = useState(false);
 
   useEffect(() => {
     const masthead = document.querySelector<HTMLElement>(".sj-header");
-    let lastY = window.scrollY;
     let isDocked = false;
     const dockAt = () => (masthead ? masthead.offsetTop + masthead.offsetHeight : 200);
     // Pill width from its real content, so the edges close exactly onto it.
@@ -101,11 +99,6 @@ export function FloatingNav({ label, children }: { label: string; children: Reac
           setPill(false);
         }
       }
-      const delta = y - lastY;
-      if (Math.abs(delta) > 6) {
-        setHidden(isDocked && delta > 0 && y > at + 480);
-        lastY = y;
-      }
     };
     onScroll();
     measure();
@@ -124,7 +117,6 @@ export function FloatingNav({ label, children }: { label: string; children: Reac
       className="sj-float"
       data-docked={docked || undefined}
       data-pill={pill || undefined}
-      data-hidden={hidden || undefined}
       // Out of the tab order and hidden from screen readers until it is on screen.
       inert={!docked}
       aria-hidden={!docked}

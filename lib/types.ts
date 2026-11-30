@@ -1,4 +1,12 @@
-export type Role = "admin" | "member";
+/** Newsroom roles. "member" is read-only (accounts from the old team feed). */
+export type Role = "admin" | "editor" | "reporter" | "member";
+
+export const ROLE_LABELS: Record<Role, string> = {
+  admin: "Admin",
+  editor: "Editor",
+  reporter: "Reporter",
+  member: "Member (read only)",
+};
 export type ReactionKind = "like" | "celebrate" | "insightful";
 
 export type Profile = { id: string; full_name: string; role: Role; approved: boolean };

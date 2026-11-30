@@ -1,9 +1,11 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { RECOVERY_COOKIE } from "@/lib/recovery";
 import { createClient } from "@/lib/supabase/server";
-import type { ReactionKind } from "@/lib/types";
+import type { ReactionKind, Role } from "@/lib/types";
 
 async function requireUser() {
   const supabase = await createClient();
@@ -35,9 +37,16 @@ export async function createPost(input: {
 
 export async function deletePost(postId: string, mediaPath: string | null) {
   const { supabase } = await requireUser();
-  const { error } = await supabase.from("posts").delete().eq("id", postId);
+  // Ask for the deleted row back: when the database refuses (or the post is
+  // already gone) it deletes nothing and reports no error.
+  const { data, error } = await supabase.from("posts").delete().eq("id", postId).select("id");
   if (error) return { error: error.message };
-  if (mediaPath) await supabase.storage.from("post-media").remove([mediaPath]);
+  if (!data?.length) return { error: "This post was already deleted, or you can't delete it." };
+  if (mediaPath) {
+    const { error: mediaError } = await supabase.storage.from("post-media").remove([mediaPath]);
+    // The post is gone either way; a leftover file only needs tidying.
+    if (mediaError) console.error(`Post ${postId} deleted but its file ${mediaPath} wasn't:`, mediaError.message);
+  }
   revalidatePath("/newsroom");
   return { error: null };
 }
@@ -99,7 +108,7 @@ export async function setPinned(postId: string, pinned: boolean) {
   return { error: null };
 }
 
-export async function setMember(target: string, role: "admin" | "member", approved: boolean) {
+export async function setMember(target: string, role: Role, approved: boolean) {
   const { supabase } = await requireUser();
   const { error } = await supabase.rpc("admin_set_member", {
     target,
@@ -119,5 +128,22 @@ export async function updateName(fullName: string) {
   const { error } = await supabase.from("profiles").update({ full_name: name }).eq("id", user.id);
   if (error) return { error: error.message };
   revalidatePath("/", "layout");
+  return { error: null };
+}
+
+/**
+ * Set a new password from the reset-email link. Only works within the window
+ * the sign-in callback opened for that link (see lib/recovery.ts).
+ */
+export async function resetPassword(password: string) {
+  const { supabase } = await requireUser();
+  const store = await cookies();
+  if (!store.get(RECOVERY_COOKIE)) {
+    return { error: "This reset link has expired. Ask for a new one from the sign-in page." };
+  }
+  if (password.length < 6) return { error: "Use at least 6 characters." };
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) return { error: error.message };
+  store.delete(RECOVERY_COOKIE);
   return { error: null };
 }

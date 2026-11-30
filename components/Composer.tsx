@@ -9,6 +9,9 @@ import { ImageIcon, LinkIcon, X } from "./icons";
 
 const MAX_BYTES = 50 * 1024 * 1024;
 
+/** Where a post is on its way out: idle, then uploading (with a file), posting, posted. */
+type Phase = "idle" | "uploading" | "posting" | "posted";
+
 export function Composer({ userId, name }: { userId: string; name: string }) {
   const [body, setBody] = useState("");
   const [file, setFile] = useState<File | null>(null);
@@ -16,9 +19,11 @@ export function Composer({ userId, name }: { userId: string; name: string }) {
   const [showLink, setShowLink] = useState(false);
   const [link, setLink] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [status, setStatus] = useState<string | null>(null);
+  const [phase, setPhase] = useState<Phase>("idle");
   const [pending, startTransition] = useTransition();
   const fileRef = useRef<HTMLInputElement>(null);
+  // Clears the "Posted" note. One timer at a time, cancelled on unmount.
+  const postedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const ids = { body: useId(), file: useId(), link: useId() };
 
   useEffect(() => {
@@ -27,6 +32,13 @@ export function Composer({ userId, name }: { userId: string; name: string }) {
     setPreview(url);
     return () => URL.revokeObjectURL(url);
   }, [file]);
+
+  useEffect(
+    () => () => {
+      if (postedTimer.current) clearTimeout(postedTimer.current);
+    },
+    [],
+  );
 
   const isVideo = file?.type.startsWith("video/");
   const canPost = !pending && (body.trim() || file || link.trim());
@@ -49,6 +61,8 @@ export function Composer({ userId, name }: { userId: string; name: string }) {
   function submit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+    if (postedTimer.current) clearTimeout(postedTimer.current);
+    postedTimer.current = null;
 
     let linkUrl: string | null;
     try {
@@ -57,38 +71,54 @@ export function Composer({ userId, name }: { userId: string; name: string }) {
       return setError("That link doesn't look right. Check it and try again.");
     }
 
+    // Set before the transition starts: React holds state set inside an async
+    // transition (before its first await) until the whole action ends.
+    setPhase(file ? "uploading" : "posting");
     startTransition(async () => {
-      let mediaPath: string | null = null;
-      let mediaType: "image" | "video" | null = null;
-
-      if (file) {
-        setStatus(isVideo ? "Uploading video…" : "Uploading picture…");
-        const ext = file.name.split(".").pop()?.toLowerCase() || "bin";
-        const path = `${userId}/${crypto.randomUUID()}.${ext}`;
-        const { error: upErr } = await createClient()
-          .storage.from("post-media")
-          .upload(path, file, { contentType: file.type, cacheControl: "31536000" });
-        if (upErr) {
-          setStatus(null);
-          return setError(`Upload failed: ${upErr.message}`);
+      const supabase = createClient();
+      let uploaded: string | null = null;
+      try {
+        let mediaType: "image" | "video" | null = null;
+        if (file) {
+          const ext = file.name.split(".").pop()?.toLowerCase() || "bin";
+          const path = `${userId}/${crypto.randomUUID()}.${ext}`;
+          const { error: upErr } = await supabase.storage
+            .from("post-media")
+            .upload(path, file, { contentType: file.type, cacheControl: "31536000" });
+          if (upErr) throw new Error(`Upload failed: ${upErr.message}`);
+          uploaded = path;
+          mediaType = isVideo ? "video" : "image";
+          setPhase("posting");
         }
-        mediaPath = path;
-        mediaType = isVideo ? "video" : "image";
-      }
 
-      setStatus("Posting…");
-      const res = await createPost({ body, linkUrl, mediaPath, mediaType });
-      setStatus(null);
-      if (res.error) return setError(res.error);
+        const res = await createPost({ body, linkUrl, mediaPath: uploaded, mediaType });
+        if (res.error) throw new Error(res.error);
+      } catch (err) {
+        // The post wasn't saved, so don't leave its picture or video behind.
+        if (uploaded) await supabase.storage.from("post-media").remove([uploaded]).catch(() => {});
+        setPhase("idle");
+        return setError(err instanceof Error ? err.message : "Couldn't post. Check your connection and try again.");
+      }
 
       setBody("");
       setLink("");
       setShowLink(false);
       clearFile();
-      setStatus("Posted. Everyone can see it now.");
-      setTimeout(() => setStatus(null), 3000);
+      setPhase("posted");
+      postedTimer.current = setTimeout(() => setPhase("idle"), 3000);
     });
   }
+
+  const phaseNote =
+    phase === "uploading"
+      ? isVideo
+        ? "Uploading video…"
+        : "Uploading picture…"
+      : phase === "posting"
+        ? "Posting…"
+        : phase === "posted"
+          ? "Posted. Everyone can see it now."
+          : null;
 
   return (
     <form className="card composer" onSubmit={submit} aria-label="New post">
@@ -163,9 +193,9 @@ export function Composer({ userId, name }: { userId: string; name: string }) {
           <LinkIcon /> Link
         </button>
         <span className="spacer" />
-        {status && (
+        {phaseNote && (
           <span className="post-time" role="status">
-            {status}
+            {phaseNote}
           </span>
         )}
         <button type="submit" className="btn btn-cta" disabled={!canPost} aria-busy={pending}>

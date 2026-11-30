@@ -31,11 +31,23 @@ type Row = {
   correction_as: string | null;
   published_at: string;
   updated_at: string | null;
+  created_at: string;
 };
 
 const COLUMNS =
   "slug,kind,category,district,headline_en,headline_as,subheadline_en,subheadline_as,body,byline,sources,tags," +
-  "youtube_id,youtube_channel,tone,lead,priority,correction_en,correction_as,published_at,updated_at";
+  "youtube_id,youtube_channel,tone,lead,priority,correction_en,correction_as,published_at,updated_at,created_at";
+
+/**
+ * "Updated" only for a real edit after the story went out: later than its
+ * publish time, and not just the moment the row was added (stories loaded
+ * with an earlier publish time aren't edits).
+ */
+function wasEdited(r: Row) {
+  if (!r.updated_at) return false;
+  const updated = Date.parse(r.updated_at);
+  return updated - Date.parse(r.published_at) > 5 * 60_000 && updated - Date.parse(r.created_at) > 60_000;
+}
 
 function fromRow(r: Row): Story {
   return {
@@ -55,9 +67,7 @@ function fromRow(r: Row): Story {
     priority: r.priority ?? undefined,
     correction: r.correction_en ? { en: r.correction_en, as: r.correction_as || r.correction_en } : undefined,
     publishedAt: r.published_at,
-    // Only show "Updated" when the story changed after it went out.
-    updatedAt:
-      r.updated_at && Date.parse(r.updated_at) - Date.parse(r.published_at) > 5 * 60_000 ? r.updated_at : undefined,
+    updatedAt: wasEdited(r) ? r.updated_at! : undefined,
   };
 }
 

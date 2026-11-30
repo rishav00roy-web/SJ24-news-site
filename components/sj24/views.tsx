@@ -5,6 +5,7 @@ import { categoryOf, districtOf, districts, type Story } from "@/lib/sj24/catalo
 import { topStories } from "@/lib/sj24/content";
 import { LineFigure } from "./client/line-figure";
 import { BandMap } from "./client/band-map";
+import { HeroVideo } from "./client/hero-video";
 import { ElasticDivider } from "./client/motion";
 import { NewsletterForm } from "./client/newsletter-form";
 import { PrintButton } from "./client/print-button";
@@ -12,11 +13,11 @@ import { AdSlot, Kicker, Picture, SectionHead, SiteShell, StoryCard, infoPages }
 
 const SITE = "https://www.sj24.in";
 
-function TopStories({ lang, stories, strip }: { lang: Lang; stories: Story[]; strip?: boolean }) {
+function TopStories({ lang, stories }: { lang: Lang; stories: Story[] }) {
   const top = topStories(stories);
   if (!top.length) return null;
   return (
-    <section className={strip ? "sj-mostread sj-mostread-strip" : "sj-mostread"} aria-labelledby="mr-h">
+    <section className="sj-mostread" aria-labelledby="mr-h">
       <h2 id="mr-h" className="sj-rail-title">
         {t(ui.topStories, lang)}
       </h2>
@@ -32,18 +33,24 @@ function TopStories({ lang, stories, strip }: { lang: Lang; stories: Story[]; st
 }
 
 export function HomeView({ lang, stories }: { lang: Lang; stories: Story[] }) {
-  // Stories arrive newest first. The lead is the one editors marked, else the newest.
+  // Stories arrive newest first.
   const news = stories.filter((s) => s.kind !== "video" && s.category !== "explainers");
-  const lead = news.find((s) => s.lead) ?? news[0] ?? stories[0];
-  const rest = news.filter((s) => s !== lead);
-  const side = rest.slice(0, 4);
-  // Each story appears once on the page: videos and explainers have their own sections.
+  const videos = stories.filter((s) => s.kind === "video");
+  // News in the editors' order, with the story they marked as lead first.
+  const ranked = topStories(news, news.length);
+  const leadNews = news.find((s) => s.lead) ?? ranked[0];
+  const ordered = leadNews ? [leadNews, ...ranked.filter((s) => s !== leadNews)] : ranked;
+  // The newest video leads the page and plays; without one, the lead story does.
+  const heroVideo = videos.find((s) => s.youtube);
+  const lead = heroVideo ?? ordered[0] ?? stories[0];
+  const side = ordered.filter((s) => s !== lead).slice(0, heroVideo ? 5 : 4);
+  // Each story appears once on the page.
   const shown = new Set([lead, ...side]);
-  const latest = rest.filter((s) => !shown.has(s)).slice(0, 4);
+  const latest = news.filter((s) => !shown.has(s)).slice(0, 4);
   latest.forEach((s) => shown.add(s));
   const ne = stories.filter((s) => ["northeast", "national"].includes(s.category));
   const districtStories = stories.filter((s) => s.district).slice(0, 3);
-  const videos = stories.filter((s) => s.kind === "video");
+  const moreVideos = videos.filter((s) => !shown.has(s));
   const photos = stories.filter((s) => s.kind === "photo");
   const special = stories.filter((s) => ["special-reports", "explainers"].includes(s.category));
   const opinion = stories.filter((s) => s.category === "opinion");
@@ -74,9 +81,17 @@ export function HomeView({ lang, stories }: { lang: Lang; stories: Story[] }) {
       <div className="sj-wrap">
         <section className="sj-hero" aria-label="Top stories">
           <article className="sj-lead">
-            <Link href={href(`/news/${lead.slug}`, lang)} tabIndex={-1} aria-hidden="true">
-              <Picture story={lead} lang={lang} size="lg" />
-            </Link>
+            {lead.youtube ? (
+              <HeroVideo
+                id={lead.youtube.id}
+                title={t(lead.headline, lang)}
+                playLabel={lang === "as" ? "ভিডিঅ' চলাওক" : "Play video"}
+              />
+            ) : (
+              <Link href={href(`/news/${lead.slug}`, lang)} tabIndex={-1} aria-hidden="true">
+                <Picture story={lead} lang={lang} size="lg" />
+              </Link>
+            )}
             <Kicker story={lead} lang={lang} />
             <h2 className="sj-lead-title">
               <Link href={href(`/news/${lead.slug}`, lang)}>{t(lead.headline, lang)}</Link>
@@ -87,12 +102,12 @@ export function HomeView({ lang, stories }: { lang: Lang; stories: Story[] }) {
             </p>
           </article>
           <div className="sj-hero-side">
+            <h2 className="sj-rail-title">{t(ui.topStories, lang)}</h2>
             {side.map((s) => (
               <StoryCard key={s.slug} story={s} lang={lang} variant="row" />
             ))}
           </div>
         </section>
-        <TopStories lang={lang} stories={stories} strip />
       </div>
 
       <section className="sj-band">
@@ -172,12 +187,12 @@ export function HomeView({ lang, stories }: { lang: Lang; stories: Story[] }) {
         )}
       </div>
 
-      {videos.length > 0 && (
+      {moreVideos.length > 0 && (
         <section className="sj-video" aria-labelledby="v-h">
           <div className="sj-wrap">
             <SectionHead id="v-h" title={t(ui.video, lang)} lang={lang} />
             <div className="sj-video-grid">
-              {videos.slice(0, 4).map((s, i) => (
+              {moreVideos.slice(0, 4).map((s, i) => (
                 <StoryCard key={s.slug} story={s} lang={lang} variant={i === 0 ? "card" : "row"} />
               ))}
             </div>

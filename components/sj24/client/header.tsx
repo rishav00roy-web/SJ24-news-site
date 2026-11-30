@@ -77,6 +77,13 @@ export function FloatingNav({ label, children }: { label: string; children: Reac
   useEffect(() => {
     const masthead = document.querySelector<HTMLElement>(".sj-header");
     let isDocked = false;
+    // The bar-to-pill step is scheduled two frames after docking. Keep its id so
+    // undocking in between cancels it instead of leaving a pill on a hidden bar.
+    let pillFrame = 0;
+    const cancelPill = () => {
+      cancelAnimationFrame(pillFrame);
+      pillFrame = 0;
+    };
     const dockAt = () => (masthead ? masthead.offsetTop + masthead.offsetHeight : 200);
     // Pill width from its real content, so the edges close exactly onto it.
     const measure = () => {
@@ -91,10 +98,16 @@ export function FloatingNav({ label, children }: { label: string; children: Reac
       if (next !== isDocked) {
         isDocked = next;
         setDocked(next);
+        cancelPill();
         if (next) {
           measure();
           // Show the full-width bar for one frame, then let the edges close in.
-          requestAnimationFrame(() => requestAnimationFrame(() => setPill(true)));
+          pillFrame = requestAnimationFrame(() => {
+            pillFrame = requestAnimationFrame(() => {
+              pillFrame = 0;
+              setPill(true);
+            });
+          });
         } else {
           setPill(false);
         }
@@ -106,6 +119,7 @@ export function FloatingNav({ label, children }: { label: string; children: Reac
     window.addEventListener("resize", measure);
     document.fonts?.ready.then(measure).catch(() => {});
     return () => {
+      cancelPill();
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", measure);
     };

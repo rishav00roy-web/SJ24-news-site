@@ -24,11 +24,11 @@ sources, shown under the article.
 - `app/newsletter-actions.ts` – the morning newsletter sign-up (server action).
 - `components/sj24/site.tsx` – the public site's shell: masthead, floating navbar, footer, story cards.
 - `components/sj24/views.tsx` – one view per public page.
-- `components/sj24/client/` – the interactive parts, one file each: header (clock, theme, floating navbar, More menu), motion (rotating words, elastic divider), line figures, footer crowd video, newsletter form, print button.
+- `components/sj24/client/` – the interactive parts, one file each: header (clock, theme, floating navbar, More menu), motion (rotating words, elastic divider), line figures, homepage lead video, map band, footer crowd video (the band and crowd share their play and pause rules in `use-screen-video.ts`), newsletter form, print button.
 - `lib/sj24/` – sections and districts (`catalog.ts`), the story loader (`content.ts`), the bundled stories (`stories.json`), languages and interface text (`i18n.ts`), date formatting.
 - `lib/hairline/` – three line figures (dish, relay, loupe) copied from [Hairline](https://github.com/lucasmarkes/hairline), MIT (see `lib/hairline/LICENSE`).
 - `components/*.tsx`, `app/actions.ts` – the newsroom feed.
-- `public/footer/` – the footer crowd video (generated with Gemini) and its still.
+- `public/footer/`, `public/band/` – the footer crowd video and the map band video (both generated with Gemini), with their stills.
 
 The floating navbar, rotating words and elastic divider are adapted from the
 Annnimate starter pack and rewritten without GSAP.
@@ -39,6 +39,7 @@ Annnimate starter pack and rewritten without GSAP.
 - Only admins can create, edit, pin or delete posts and upload media (enforced by database policies, not just the interface).
 - Members can react (one reaction per post) and comment. People can delete their own comments; admins can delete any.
 - Everyone can change their name and password on the Profile page. The feed updates live.
+- Admins choose each person's role on the Members page: **reporter** (files stories for review), **editor** (edits, publishes, sends back and archives any story), **admin** (an editor who also manages members) or **member** (read only). An admin account is always an approved one.
 
 ## Database
 
@@ -48,6 +49,13 @@ Apply every file in `supabase/migrations/` in order (Supabase > SQL Editor):
 - `0004_newsletter_signups.sql` – newsletter sign-ups. Anyone can add an email; nobody can read the list from the site (see it in Supabase > Table Editor). Until this is applied the sign-up form says sign-up isn't available.
 - `0005_stories.sql` – the stories table, the admin / editor / reporter roles and their permissions, and SJ24's first ten stories. Readers only ever see published stories whose publish time has passed.
 - `0006_stories_tighten.sql` – keeps editors' notes and author IDs private from logged-out readers (Supabase grants new tables to everyone by default) and merges overlapping rules. Run after 0005.
+- `0007_lifecycle_rules.sql` – the rules every story follows, kept by the database so no screen can break them. Run once, after 0006.
+  - A story moves draft → review → published. Editors can also publish a draft straight away, send a story back to its reporter with a note (the note clears when it's resubmitted), unpublish it, or archive it; an archived story only comes back as a draft.
+  - Reporters can't publish, schedule, lead or write editors' notes.
+  - One lead story at a time, and only a published story can lead.
+  - Unpublishing clears the publish time, so a story put back up shows its new time.
+  - "Updated" on an article only moves when something readers see changes, not for lead, priority or status changes.
+  - `stage` names each story's place for the dashboard: draft, sent back, in review, scheduled, live or archived.
 
 Sending the newsletter needs an email service (for example Resend or Brevo); it isn't built yet.
 
@@ -55,7 +63,8 @@ Sending the newsletter needs an email service (for example Resend or Brevo); it 
 
 Supabase's built-in email only delivers to the project owner's address, so "Confirm email" is turned off
 and password-reset emails only work after you add your own SMTP provider
-(Supabase > Authentication > Emails > SMTP settings).
+(Supabase > Authentication > Emails > SMTP settings). The reset page only opens from
+the email link, for 15 minutes; an expired or used link sends people back to sign-in with a note.
 
 ## Running locally
 

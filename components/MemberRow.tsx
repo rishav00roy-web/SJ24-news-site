@@ -1,19 +1,33 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useId, useState, useTransition } from "react";
 import { setMember } from "@/app/actions";
 import { initials } from "@/lib/format";
-import type { Member } from "@/lib/types";
+import { ROLE_LABELS, type Member, type Role } from "@/lib/types";
 
+const ROLES: Role[] = ["reporter", "editor", "admin", "member"];
+
+/**
+ * One account on the Members page. Pending sign-ups are approved into the
+ * chosen role; active accounts change role with an explicit Save, so a stray
+ * arrow key on the list can't make someone an admin.
+ */
 export function MemberRow({ member, isSelf }: { member: Member; isSelf: boolean }) {
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
+  // Sign-ups are usually reporters; active accounts start at their current role.
+  const [role, setRole] = useState<Role>(member.approved ? member.role : "reporter");
+  const selectId = useId();
 
-  function run(role: "admin" | "member", approved: boolean) {
+  function run(nextRole: Role, approved: boolean) {
     setError(null);
     startTransition(async () => {
-      const res = await setMember(member.id, role, approved);
-      if (res.error) setError(res.error);
+      try {
+        const res = await setMember(member.id, nextRole, approved);
+        if (res.error) setError(res.error);
+      } catch {
+        setError("Couldn't save. Check your connection and try again.");
+      }
     });
   }
 
@@ -34,31 +48,47 @@ export function MemberRow({ member, isSelf }: { member: Member; isSelf: boolean 
           {isSelf && " (you)"}
         </strong>
         <small>
-          {member.role === "admin" ? "Admin" : "Member"}, joined {joined}
+          {member.approved ? ROLE_LABELS[member.role] : "Waiting for approval"}, joined {joined}
         </small>
       </span>
       {!isSelf && (
         <span className="member-actions">
+          <label htmlFor={selectId} className="visually-hidden">
+            {member.approved ? `Role for ${member.full_name}` : `Approve ${member.full_name} as`}
+          </label>
+          <select
+            id={selectId}
+            className="input member-role"
+            value={role}
+            disabled={pending}
+            onChange={(e) => setRole(e.target.value as Role)}
+          >
+            {ROLES.map((r) => (
+              <option key={r} value={r}>
+                {ROLE_LABELS[r]}
+              </option>
+            ))}
+          </select>
           {!member.approved ? (
             <button
               type="button"
               className="btn btn-primary btn-sm"
               disabled={pending}
               aria-busy={pending}
-              onClick={() => run("member", true)}
+              onClick={() => run(role, true)}
             >
               Approve
             </button>
-          ) : member.role === "member" ? (
+          ) : (
             <>
               <button
                 type="button"
                 className="btn btn-outline btn-sm"
-                disabled={pending}
+                disabled={pending || role === member.role}
                 aria-busy={pending}
-                onClick={() => run("admin", true)}
+                onClick={() => run(role, true)}
               >
-                Make admin
+                Save role
               </button>
               <button
                 type="button"
@@ -70,16 +100,6 @@ export function MemberRow({ member, isSelf }: { member: Member; isSelf: boolean 
                 Remove access
               </button>
             </>
-          ) : (
-            <button
-              type="button"
-              className="btn btn-outline btn-sm"
-              disabled={pending}
-              aria-busy={pending}
-              onClick={() => run("member", true)}
-            >
-              Make member
-            </button>
           )}
         </span>
       )}

@@ -762,7 +762,12 @@ time,
 }
 .confirm-actions {
   display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 0.25rem;
+}
+.confirm-error {
+  flex-basis: 100%;
 }
 .post-edit-actions {
   display: flex;
@@ -897,7 +902,14 @@ time,
 }
 .member-actions {
   display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 0.375rem;
+}
+.member-role {
+  width: auto;
+  min-height: 32px;
+  padding-block: 0.25rem;
 }
 .member-error {
   flex-basis: 100%;

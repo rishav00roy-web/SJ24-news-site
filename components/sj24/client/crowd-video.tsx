@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef } from "react";
+import { useScreenVideo } from "./use-screen-video";
 
 /**
  * The footer crowd video. Nothing downloads until the footer is near the
@@ -11,65 +12,7 @@ import { useEffect, useRef, useState } from "react";
  */
 export function CrowdVideo({ pauseLabel, playLabel }: { pauseLabel: string; playLabel: string }) {
   const ref = useRef<HTMLVideoElement>(null);
-  const [playing, setPlaying] = useState(false);
-  const [stopped, setStopped] = useState(false);
-  const [near, setNear] = useState(false);
-
-  useEffect(() => {
-    const v = ref.current;
-    if (!v) return;
-    const rm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    // With reduced motion it starts paused, as if the reader had pressed pause.
-    if (rm) v.dataset.userStopped = "1";
-    if (!("IntersectionObserver" in window)) {
-      setNear(true);
-      return;
-    }
-    // The still picture loads only when the footer is getting close.
-    const nearIo = new IntersectionObserver(
-      ([e]) => {
-        if (e.isIntersecting) {
-          setNear(true);
-          nearIo.disconnect();
-        }
-      },
-      { rootMargin: "800px 0px" },
-    );
-    nearIo.observe(v);
-    const io = new IntersectionObserver(
-      ([e]) => {
-        if (e.isIntersecting && !v.dataset.userStopped) v.play().catch(() => {});
-        else v.pause();
-      },
-      { rootMargin: "200px 0px" },
-    );
-    io.observe(v);
-    const on = () => setPlaying(true);
-    const off = () => setPlaying(false);
-    v.addEventListener("play", on);
-    v.addEventListener("pause", off);
-    return () => {
-      nearIo.disconnect();
-      io.disconnect();
-      v.removeEventListener("play", on);
-      v.removeEventListener("pause", off);
-    };
-  }, []);
-
-  function toggle() {
-    const v = ref.current;
-    if (!v) return;
-    setNear(true);
-    if (v.paused) {
-      delete v.dataset.userStopped;
-      setStopped(false);
-      v.play().catch(() => {});
-    } else {
-      v.dataset.userStopped = "1";
-      setStopped(true);
-      v.pause();
-    }
-  }
+  const { near, playing, toggle } = useScreenVideo(ref, { preloadMargin: "800px", playMargin: "200px" });
 
   return (
     <>
@@ -87,9 +30,9 @@ export function CrowdVideo({ pauseLabel, playLabel }: { pauseLabel: string; play
       >
         <source src="/footer/crowd.mp4" type="video/mp4" />
       </video>
-      <button type="button" className="sj-crowd-toggle" onClick={toggle} aria-label={playing && !stopped ? pauseLabel : playLabel}>
+      <button type="button" className="sj-crowd-toggle" onClick={toggle} aria-label={playing ? pauseLabel : playLabel}>
         <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-          {playing && !stopped ? (
+          {playing ? (
             <path fill="currentColor" d="M7 5h4v14H7zM13 5h4v14h-4z" />
           ) : (
             <path fill="currentColor" d="M8 5v14l11-7z" />

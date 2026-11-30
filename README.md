@@ -47,6 +47,7 @@ Apply every file in `supabase/migrations/` in order (Supabase > SQL Editor):
 - `0001`–`0003` – the newsroom (profiles, posts, comments, reactions, approval, pins).
 - `0004_newsletter_signups.sql` – newsletter sign-ups. Anyone can add an email; nobody can read the list from the site (see it in Supabase > Table Editor). Until this is applied the sign-up form says sign-up isn't available.
 - `0005_stories.sql` – the stories table, the admin / editor / reporter roles and their permissions, and SJ24's first ten stories. Readers only ever see published stories whose publish time has passed.
+- `0006_stories_tighten.sql` – keeps editors' notes and author IDs private from logged-out readers (Supabase grants new tables to everyone by default) and merges overlapping rules. Run after 0005.
 
 Sending the newsletter needs an email service (for example Resend or Brevo); it isn't built yet.
 

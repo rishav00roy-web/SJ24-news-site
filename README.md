@@ -56,6 +56,7 @@ Apply every file in `supabase/migrations/` in order (Supabase > SQL Editor):
   - Unpublishing clears the publish time, so a story put back up shows its new time.
   - "Updated" on an article only moves when something readers see changes, not for lead, priority or status changes.
   - `stage` names each story's place for the dashboard: draft, sent back, in review, scheduled, live or archived.
+- `0008_centenary_corrections.sql` – corrections to two of the first stories: takes down a video story whose clip turned out to be a 21-second promo rather than the ceremony, and fixes the centenary story's sources. Run after 0007.
 
 Sending the newsletter needs an email service (for example Resend or Brevo); it isn't built yet.
 

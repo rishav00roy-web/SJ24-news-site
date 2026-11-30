@@ -1,0 +1,108 @@
+import { cache } from "react";
+import type { Source, Story } from "./catalog";
+import bundled from "./stories.json";
+
+/**
+ * Published stories. They come from the Supabase `stories` table (see
+ * supabase/migrations/0005_stories.sql). If the table can't be reached, for
+ * example before that migration has been run, the site shows the copy of the
+ * same stories in stories.json instead of breaking.
+ */
+
+type Row = {
+  slug: string;
+  kind: Story["kind"];
+  category: string;
+  district: string | null;
+  headline_en: string;
+  headline_as: string;
+  subheadline_en: string;
+  subheadline_as: string;
+  body: { en: string; as: string }[];
+  byline: string;
+  sources: Source[] | null;
+  tags: string[] | null;
+  youtube_id: string | null;
+  youtube_channel: string | null;
+  tone: Story["tone"] | null;
+  lead: boolean;
+  priority: number | null;
+  correction_en: string | null;
+  correction_as: string | null;
+  published_at: string;
+  updated_at: string | null;
+};
+
+const COLUMNS =
+  "slug,kind,category,district,headline_en,headline_as,subheadline_en,subheadline_as,body,byline,sources,tags," +
+  "youtube_id,youtube_channel,tone,lead,priority,correction_en,correction_as,published_at,updated_at";
+
+function fromRow(r: Row): Story {
+  return {
+    slug: r.slug,
+    kind: r.kind,
+    category: r.category,
+    district: r.district ?? undefined,
+    headline: { en: r.headline_en, as: r.headline_as || r.headline_en },
+    subheadline: { en: r.subheadline_en, as: r.subheadline_as || r.subheadline_en },
+    body: (r.body ?? []).map((p) => ({ en: p.en, as: p.as || p.en })),
+    byline: r.byline,
+    sources: r.sources ?? [],
+    tags: r.tags?.length ? r.tags : [r.category, ...(r.district ? [r.district] : [])],
+    youtube: r.youtube_id ? { id: r.youtube_id, channel: r.youtube_channel ?? "YouTube" } : undefined,
+    tone: r.tone ?? "navy",
+    lead: r.lead,
+    priority: r.priority ?? undefined,
+    correction: r.correction_en ? { en: r.correction_en, as: r.correction_as || r.correction_en } : undefined,
+    publishedAt: r.published_at,
+    // Only show "Updated" when the story changed after it went out.
+    updatedAt:
+      r.updated_at && Date.parse(r.updated_at) - Date.parse(r.published_at) > 5 * 60_000 ? r.updated_at : undefined,
+  };
+}
+
+function fromBundle(): Story[] {
+  return (bundled as Omit<Story, "byline">[]).map((s) => ({ byline: "SJ24 Desk", ...s }) as Story);
+}
+
+async function fromDatabase(): Promise<Story[] | null> {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!url || !key) return null;
+  try {
+    const res = await fetch(
+      `${url}/rest/v1/stories?select=${COLUMNS}&status=eq.published&order=published_at.desc&limit=500`,
+      {
+        headers: { apikey: key, Authorization: `Bearer ${key}` },
+        // Readers see new and changed stories within a minute.
+        next: { revalidate: 60, tags: ["stories"] },
+      },
+    );
+    if (!res.ok) return null;
+    return ((await res.json()) as Row[]).map(fromRow);
+  } catch {
+    return null;
+  }
+}
+
+/** All published stories, newest first. One fetch per request. */
+export const getStories = cache(async (): Promise<Story[]> => {
+  const list = (await fromDatabase()) ?? fromBundle();
+  return [...list].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
+});
+
+export async function getStory(slug: string) {
+  return (await getStories()).find((s) => s.slug === slug);
+}
+
+/** Editors' order for "Top stories"; newest first after that. */
+export function topStories(stories: Story[], n = 5) {
+  return [...stories]
+    .sort((a, b) => (a.priority ?? 999) - (b.priority ?? 999) || b.publishedAt.localeCompare(a.publishedAt))
+    .slice(0, n);
+}
+
+/** YouTube's still for a video, used until stories have their own photos. */
+export function youtubeThumb(id: string) {
+  return `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+}

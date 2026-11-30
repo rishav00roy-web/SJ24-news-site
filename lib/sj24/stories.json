@@ -1,0 +1,411 @@
+[
+  {
+    "slug": "doloo-greenfield-airport-approved",
+    "category": "assam",
+    "district": "cachar",
+    "kind": "story",
+    "lead": true,
+    "priority": 1,
+    "tone": "navy",
+    "publishedAt": "2026-11-30T10:00:00+05:30",
+    "headline": {
+      "en": "Centre approves ₹2,014-crore greenfield airport at Doloo near Silchar",
+      "as": "শিলচৰৰ ওচৰৰ ডলুত ২,০১৪ কোটি টকাৰ নতুন বিমানবন্দৰত কেন্দ্ৰৰ অনুমোদন"
+    },
+    "subheadline": {
+      "en": "The new airport in Cachar is meant to take pressure off Kumbhirgram; no opening date has been announced",
+      "as": "কাছাৰৰ নতুন বিমানবন্দৰে কুম্ভীৰগ্ৰামৰ ওপৰৰ হেঁচা কমাব; মুকলিৰ তাৰিখ এতিয়াও ঘোষণা হোৱা নাই"
+    },
+    "body": [
+      {
+        "en": "The Cabinet Committee on Economic Affairs, chaired by Prime Minister Narendra Modi, on November 25 approved a greenfield airport at Doloo in Cachar district at an estimated cost of ₹2,014 crore. The Airports Authority of India (AAI) will build it.",
+        "as": "প্ৰধানমন্ত্ৰী নৰেন্দ্ৰ মোদীৰ অধ্যক্ষতাত কেন্দ্ৰীয় মন্ত্ৰীসভাৰ অৰ্থনৈতিক পৰিক্ৰমা সমিতিয়ে ২৫ নৱেম্বৰত কাছাৰ জিলাৰ ডলুত আনুমানিক ২,০১৪ কোটি টকা ব্যয়েৰে এখন নতুন (গ্ৰীণফিল্ড) বিমানবন্দৰ নিৰ্মাণত অনুমোদন জনায়। ভাৰতীয় বিমানবন্দৰ প্ৰাধিকৰণে (AAI) ইয়াক নিৰ্মাণ কৰিব।"
+      },
+      {
+        "en": "Silchar's present airport at Kumbhirgram is a civil enclave on defence land, which limits how far it can grow. The new airport is meant to serve the Barak Valley and nearby parts of neighbouring states.",
+        "as": "কুম্ভীৰগ্ৰামত থকা শিলচৰৰ বৰ্তমানৰ বিমানবন্দৰটো প্ৰতিৰক্ষাৰ মাটিত থকা এটা অসামৰিক অংশ, সেয়েহে ইয়াক বিশেষ সম্প্ৰসাৰণ কৰিব নোৱাৰি। নতুন বিমানবন্দৰখনে বৰাক উপত্যকা আৰু ওচৰৰ ৰাজ্যসমূহৰ কাষৰীয়া অঞ্চলক সেৱা আগবঢ়াব।"
+      },
+      {
+        "en": "According to the Ministry of Civil Aviation, the plan includes a 2,705-metre runway for A320-type aircraft, parking for six such aircraft and a 12,351-square-metre terminal designed for 800 passengers at peak hour.",
+        "as": "অসামৰিক বিমান পৰিবহণ মন্ত্ৰালয়ৰ মতে, আঁচনিত A320 শ্ৰেণীৰ বিমানৰ বাবে ২,৭০৫ মিটাৰ দীঘল ধাৱনপথ, এনে ছখন বিমান ৰখাৰ ঠাই আৰু ব্যস্ত সময়ত ৮০০ যাত্ৰীৰ বাবে ১২,৩৫১ বৰ্গমিটাৰৰ টাৰ্মিনেল থাকিব।"
+      },
+      {
+        "en": "The approval follows the Assam Cabinet's decision in December 2025 to hand over 3,000 bighas (about 992 acres) at Doloo Tea Estate to the AAI. The state had earlier announced ₹50 crore in compensation for land taken from the Doloo, Lalbagh and Mainagarh tea estates.",
+        "as": "২০২৫ চনৰ ডিচেম্বৰত অসম মন্ত্ৰীসভাই ডলু চাহ বাগিচাৰ ৩,০০০ বিঘা (প্ৰায় ৯৯২ একৰ) মাটি AAI ক হস্তান্তৰৰ সিদ্ধান্ত লোৱাৰ পিছতেই এই অনুমোদন আহিল। ডলু, লালবাগ আৰু মইনাগড় চাহ বাগিচাৰ মাটিৰ বাবে ৰাজ্য চৰকাৰে আগতে ৫০ কোটি টকাৰ ক্ষতিপূৰণ ঘোষণা কৰিছিল।"
+      },
+      {
+        "en": "No construction timeline, opening date or new routes have been announced yet.",
+        "as": "নিৰ্মাণৰ সময়সীমা, মুকলিৰ তাৰিখ বা নতুন উৰণ পথৰ বিষয়ে এতিয়ালৈকে একো ঘোষণা কৰা হোৱা নাই।"
+      }
+    ],
+    "sources": [
+      { "name": "Press Information Bureau: Ministry of Civil Aviation release, 25 Nov 2026", "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2341193" },
+      { "name": "Ministry of Civil Aviation: in-principle approval documents", "url": "https://www.civilaviation.gov.in/ministry-documents/airport" }
+    ],
+    "tags": ["assam", "cachar", "business"]
+  },
+  {
+    "slug": "bhupen-hazarika-centenary-concludes-in-delhi",
+    "category": "culture",
+    "kind": "story",
+    "priority": 2,
+    "tone": "saffron",
+    "publishedAt": "2026-11-30T08:30:00+05:30",
+    "headline": {
+      "en": "Bhupen Hazarika centenary ends in Delhi; Usha Mangeshkar gets the first national award in his name",
+      "as": "দিল্লীত সামৰণি পৰিল ভূপেন হাজৰিকাৰ জন্ম শতবাৰ্ষিকী; তেওঁৰ নামৰ প্ৰথম ৰাষ্ট্ৰীয় বঁটা লাভ কৰিলে ঊষা মংগেশকাৰে"
+    },
+    "subheadline": {
+      "en": "PM Modi presented the Assam government's new award at Bharat Mandapam on Sunday",
+      "as": "দেওবাৰে ভাৰত মণ্ডপমত প্ৰধানমন্ত্ৰী মোদীয়ে অসম চৰকাৰৰ নতুন বঁটা প্ৰদান কৰে"
+    },
+    "body": [
+      {
+        "en": "The year-long celebrations of Bharat Ratna Dr Bhupen Hazarika's birth centenary ended on Sunday, November 29, with a closing ceremony at Bharat Mandapam in New Delhi. Prime Minister Narendra Modi and Chief Minister Himanta Biswa Sarma attended.",
+        "as": "ভাৰতৰত্ন ড° ভূপেন হাজৰিকাৰ বছৰজোৰা জন্ম শতবাৰ্ষিকী উদযাপন দেওবাৰে, ২৯ নৱেম্বৰত নতুন দিল্লীৰ ভাৰত মণ্ডপমত অনুষ্ঠিত সামৰণি অনুষ্ঠানেৰে শেষ হয়। প্ৰধানমন্ত্ৰী নৰেন্দ্ৰ মোদী আৰু মুখ্যমন্ত্ৰী হিমন্ত বিশ্ব শৰ্মা উপস্থিত আছিল।"
+      },
+      {
+        "en": "The Prime Minister presented the first Dr Bhupen Hazarika National Award to veteran playback singer Usha Mangeshkar. The Assam government instituted the award; the Chief Minister said earlier that it carries ₹10 lakh and a citation and will be given once every three years.",
+        "as": "প্ৰধানমন্ত্ৰীয়ে প্ৰবীণ নেপথ্য গায়িকা ঊষা মংগেশকাৰক প্ৰথম ড° ভূপেন হাজৰিকা ৰাষ্ট্ৰীয় বঁটা প্ৰদান কৰে। অসম চৰকাৰে এই বঁটা প্ৰৱৰ্তন কৰিছে; মুখ্যমন্ত্ৰীয়ে আগতে কৈছিল যে বঁটাৰ সৈতে ১০ লাখ টকা আৰু মানপত্ৰ দিয়া হ'ব আৰু ই প্ৰতি তিনি বছৰৰ মূৰে মূৰে প্ৰদান কৰা হ'ব।"
+      },
+      {
+        "en": "More than 1,000 artistes and students from Assam performed his songs together. Shreya Ghoshal, Shankar Mahadevan, Papon and Kavita Krishnamurti were among the singers, and an exhibition on his life and work was set up at the venue.",
+        "as": "অসমৰ ১,০০০ তকৈ অধিক শিল্পী আৰু ছাত্ৰ-ছাত্ৰীয়ে একেলগে তেওঁৰ গীত পৰিৱেশন কৰে। শ্ৰেয়া ঘোষাল, শংকৰ মহাদেৱন, পাপন আৰু কবিতা কৃষ্ণমূৰ্তি গায়ক-গায়িকাসকলৰ মাজত আছিল। অনুষ্ঠানস্থলীত তেওঁৰ জীৱন আৰু কৰ্মৰ এখন প্ৰদৰ্শনীও আয়োজন কৰা হয়।"
+      },
+      {
+        "en": "In his speech, Modi described Hazarika's music as a force for national unity and called for his work to be translated into more Indian languages.",
+        "as": "ভাষণত মোদীয়ে হাজৰিকাৰ সংগীতক ৰাষ্ট্ৰীয় ঐক্যৰ এক শক্তি বুলি অভিহিত কৰে আৰু তেওঁৰ সৃষ্টি অধিক ভাৰতীয় ভাষালৈ অনুবাদ কৰাৰ আহ্বান জনায়।"
+      },
+      {
+        "en": "Hazarika was born in Sadiya on September 8, 1926 and died on November 5, 2011. The centenary year began on September 8, 2025.",
+        "as": "১৯২৬ চনৰ ৮ ছেপ্তেম্বৰত শদিয়াত হাজৰিকাৰ জন্ম হৈছিল আৰু ২০১১ চনৰ ৫ নৱেম্বৰত তেওঁৰ মৃত্যু হয়। ২০২৫ চনৰ ৮ ছেপ্তেম্বৰত শতবাৰ্ষিকী বৰ্ষ আৰম্ভ হৈছিল।"
+      }
+    ],
+    "sources": [
+      { "name": "Narendra Modi (YouTube): PM's speech at the closing ceremony", "url": "https://www.youtube.com/watch?v=gOpmP8UmVUA" },
+      { "name": "DIPR Assam (YouTube): closing ceremony broadcast", "url": "https://www.youtube.com/watch?v=vxJ3xx9HMqc" }
+    ],
+    "tags": ["culture", "assam"]
+  },
+  {
+    "slug": "assam-cabinet-ayushman-asom-free-college-admission",
+    "category": "health",
+    "kind": "story",
+    "priority": 3,
+    "tone": "red",
+    "publishedAt": "2026-11-30T12:00:00+05:30",
+    "headline": {
+      "en": "Assam Cabinet clears ₹200 crore for Ayushman Asom and ₹108.81 crore for free college admission",
+      "as": "আয়ুষ্মান অসমৰ বাবে ২০০ কোটি আৰু বিনামূলীয়া কলেজ নামভৰ্তিৰ বাবে ১০৮.৮১ কোটি টকাত মন্ত্ৰীসভাৰ অনুমোদন"
+    },
+    "subheadline": {
+      "en": "The November 10 decisions cover health protection for more than 40 lakh families and fee waivers for over 1.5 lakh first-year students",
+      "as": "১০ নৱেম্বৰৰ সিদ্ধান্তত ৪০ লাখতকৈ অধিক পৰিয়ালৰ স্বাস্থ্য সুৰক্ষা আৰু ১.৫ লাখতকৈ অধিক প্ৰথম বৰ্ষৰ ছাত্ৰ-ছাত্ৰীৰ মাচুল ৰেহাই সামৰি লোৱা হৈছে"
+    },
+    "body": [
+      {
+        "en": "The Assam Cabinet on Tuesday, November 10, approved ₹200 crore to keep the Ayushman Asom health scheme running, Chief Minister Himanta Biswa Sarma said after the meeting at Lok Sewa Bhawan in Guwahati.",
+        "as": "মঙলবাৰে, ১০ নৱেম্বৰত অসম মন্ত্ৰীসভাই আয়ুষ্মান অসম স্বাস্থ্য আঁচনি অব্যাহত ৰাখিবলৈ ২০০ কোটি টকা অনুমোদন কৰে বুলি গুৱাহাটীৰ লোক সেৱা ভৱনত বৈঠকৰ পিছত মুখ্যমন্ত্ৰী হিমন্ত বিশ্ব শৰ্মাই জনায়।"
+      },
+      {
+        "en": "The state says the scheme protects more than 40 lakh families. Eligible families get cashless hospital treatment of up to ₹5 lakh a year.",
+        "as": "ৰাজ্য চৰকাৰৰ মতে আঁচনিখনে ৪০ লাখতকৈ অধিক পৰিয়ালক সুৰক্ষা দিয়ে। যোগ্য পৰিয়ালে বছৰি ৫ লাখ টকালৈকে নগদবিহীন চিকিৎসা লাভ কৰে।"
+      },
+      {
+        "en": "The Cabinet also approved ₹108.81 crore under the Pragyan Bharati scheme for 2026-27. The money repays colleges that give free admission to more than 1.5 lakh first-year undergraduate students.",
+        "as": "মন্ত্ৰীসভাই ২০২৬-২৭ বৰ্ষৰ বাবে প্ৰজ্ঞান ভাৰতী আঁচনিৰ অধীনত ১০৮.৮১ কোটি টকাও অনুমোদন কৰে। ১.৫ লাখতকৈ অধিক স্নাতক প্ৰথম বৰ্ষৰ ছাত্ৰ-ছাত্ৰীক বিনামূলীয়া নামভৰ্তি দিয়া কলেজসমূহক এই ধন ঘূৰাই দিয়া হ'ব।"
+      },
+      {
+        "en": "Other decisions included a higher ex gratia of ₹7.5 lakh for the families of Samagra Shiksha Abhiyan employees, teaching-learning material kits to be developed through the IIT Guwahati Research Park, and merging Krishna Kanta Handiqui Government Sanskrit College in Guwahati with Kumar Bhaskar Varma Sanskrit and Ancient Studies University in Nalbari.",
+        "as": "আন সিদ্ধান্তসমূহৰ ভিতৰত আছে সমগ্ৰ শিক্ষা অভিযানৰ কৰ্মচাৰীৰ পৰিয়ালৰ বাবে অনুগ্ৰহ ধন বৃদ্ধি কৰি ৭.৫ লাখ টকা কৰা, আইআইটি গুৱাহাটী ৰিচাৰ্ছ পাৰ্কৰ জৰিয়তে শিক্ষণ-শিকন সামগ্ৰীৰ কিট প্ৰস্তুত কৰা, আৰু গুৱাহাটীৰ কৃষ্ণকান্ত সন্দিকৈ চৰকাৰী সংস্কৃত মহাবিদ্যালয়ক নলবাৰীৰ কুমাৰ ভাস্কৰ বৰ্মা সংস্কৃত আৰু প্ৰাচীন অধ্যয়ন বিশ্ববিদ্যালয়ৰ সৈতে একত্ৰিত কৰা।"
+      },
+      {
+        "en": "Not sure whether your family is covered? See our explainer on Ayushman Asom for who qualifies and how to get the card.",
+        "as": "আপোনাৰ পৰিয়াল আঁচনিৰ অধীনত আছে নে নাই নিশ্চিত নহয়নে? কোন যোগ্য আৰু কাৰ্ড কেনেকৈ পাব, সেই বিষয়ে আমাৰ আয়ুষ্মান অসমৰ ব্যাখ্যা চাওক।"
+      }
+    ],
+    "sources": [
+      { "name": "Himanta Biswa Sarma on X: Cabinet decisions, 10 Nov 2026", "url": "https://x.com/himantabiswa" },
+      { "name": "PTI via The Week: Assam govt allocates ₹200 crore for Ayushman Asom", "url": "https://www.theweek.in/wire-updates/national/2026/11/10/assam-govt-allocates-rs-200-cr-for-ayushman-asom-health-insurance-scheme.html" }
+    ],
+    "tags": ["health", "education", "assam"]
+  },
+  {
+    "slug": "trai-mobile-network-test-tinsukia-guwahati-rail-route",
+    "category": "technology",
+    "kind": "story",
+    "priority": 4,
+    "tone": "teal",
+    "publishedAt": "2026-11-30T13:00:00+05:30",
+    "headline": {
+      "en": "Calls drop often on the Tinsukia–Guwahati rail route, TRAI test finds",
+      "as": "তিনিচুকীয়া–গুৱাহাটী ৰেলপথত সঘনাই কল কাটি যায়: TRAI ৰ পৰীক্ষা"
+    },
+    "subheadline": {
+      "en": "BSNL and Vi had the most coverage gaps and dropped calls; Jio and Airtel recorded the fastest data",
+      "as": "BSNL আৰু Vi ত আটাইতকৈ বেছি ছিগনেলৰ অভাৱ আৰু কল কটা পোৱা গৈছে; Jio আৰু Airtel ৰ ডাটা আটাইতকৈ দ্ৰুত"
+    },
+    "body": [
+      {
+        "en": "Mobile users travelling by train between New Tinsukia and Guwahati face patchy coverage, according to an independent drive test by the Telecom Regulatory Authority of India (TRAI). The regulator published the findings on November 9.",
+        "as": "নিউ তিনিচুকীয়া আৰু গুৱাহাটীৰ মাজত ৰেলেৰে যাত্ৰা কৰা মোবাইল ব্যৱহাৰকাৰীয়ে অস্থিৰ নেটৱৰ্কৰ সন্মুখীন হয় বুলি ভাৰতীয় টেলিকম নিয়ন্ত্ৰক প্ৰাধিকৰণৰ (TRAI) এক স্বতন্ত্ৰ ড্ৰাইভ টেষ্টত ধৰা পৰিছে। ৯ নৱেম্বৰত নিয়ন্ত্ৰক সংস্থাটোৱে ফলাফল প্ৰকাশ কৰে।"
+      },
+      {
+        "en": "The test, carried out on September 11, covered 515.9 km of railway through Simaluguri, Mariani, Furkating, Dimapur, Diphu and Lumding, as well as Guwahati and New Tinsukia stations.",
+        "as": "১১ ছেপ্তেম্বৰত কৰা এই পৰীক্ষাত চিমলুগুৰি, মৰিয়নী, ফুৰকাটিং, ডিমাপুৰ, ডিফু আৰু লামডিঙৰ মাজেৰে ৫১৫.৯ কিলোমিটাৰ ৰেলপথ আৰু গুৱাহাটী আৰু নিউ তিনিচুকীয়া ষ্টেচন সামৰি লোৱা হৈছিল।"
+      },
+      {
+        "en": "Dropped calls: BSNL dropped 65 of 205 calls and Vi 34 of 164. Jio dropped 9 of 175 and Airtel 5 of 166.",
+        "as": "কল কটা: BSNL ৰ ২০৫ টা কলৰ ৬৫ টা আৰু Vi ৰ ১৬৪ টাৰ ৩৪ টা কাটি যায়। Jio ৰ ১৭৫ টাৰ ৯ টা আৰু Airtel ৰ ১৬৬ টাৰ ৫ টা কল কাটি যায়।"
+      },
+      {
+        "en": "Coverage: about half of BSNL's and Vi's voice-test readings showed poor signal (12,486 of 25,698 for BSNL; 12,738 of 27,285 for Vi), compared with about 15% for Airtel and Jio.",
+        "as": "নেটৱৰ্ক: BSNL আৰু Vi ৰ কণ্ঠ-পৰীক্ষাৰ প্ৰায় আধা ৰিডিঙত দুৰ্বল ছিগনেল পোৱা গৈছে (BSNL ৰ ২৫,৬৯৮ টাৰ ১২,৪৮৬ টা; Vi ৰ ২৭,২৮৫ টাৰ ১২,৭৩৮ টা), Airtel আৰু Jio ৰ ক্ষেত্ৰত এই হাৰ প্ৰায় ১৫%।"
+      },
+      {
+        "en": "Data: Jio averaged 110.82 Mbps download and Airtel 42.71 Mbps. Vi averaged 15.69 Mbps and BSNL 5.00 Mbps, far below the 24.24 Mbps BSNL declares as typical. BSNL's and Vi's upload speeds (3.25 and 5.46 Mbps) were also below what they declare. TRAI says it has shared the report with the operators for action.",
+        "as": "ডাটা: Jio ৰ গড় ডাউনলোড বেগ ১১০.৮২ Mbps আৰু Airtel ৰ ৪২.৭১ Mbps। Vi ৰ গড় ১৫.৬৯ Mbps আৰু BSNL ৰ ৫.০০ Mbps, যিটো BSNL এ ঘোষণা কৰা সাধাৰণ বেগ ২৪.২৪ Mbps তকৈ বহুত কম। BSNL আৰু Vi ৰ আপলোড বেগো (৩.২৫ আৰু ৫.৪৬ Mbps) সিহঁতে ঘোষণা কৰাতকৈ কম। প্ৰয়োজনীয় ব্যৱস্থা ল'বলৈ প্ৰতিবেদনখন কোম্পানীসমূহক দিয়া হৈছে বুলি TRAI এ জনাইছে।"
+      }
+    ],
+    "sources": [
+      { "name": "TRAI press release No. 156/2026, 9 Nov 2026", "url": "https://www.trai.gov.in/sites/default/files/2026-11/PR_No156of2026.pdf" },
+      { "name": "TRAI drive test report, Assam LSA", "url": "https://www.trai.gov.in/sites/default/files/2026-11/IDT_Assam_10112026.pdf" }
+    ],
+    "tags": ["technology", "assam"]
+  },
+  {
+    "slug": "assam-cabinet-six-new-municipal-boards",
+    "category": "politics",
+    "district": "majuli",
+    "kind": "story",
+    "priority": 5,
+    "tone": "green",
+    "publishedAt": "2026-11-30T11:00:00+05:30",
+    "headline": {
+      "en": "Majuli among six new municipal boards approved by Assam Cabinet",
+      "as": "অসম মন্ত্ৰীসভাৰ অনুমোদিত ছখন নতুন পৌৰসভাৰ ভিতৰত মাজুলী"
+    },
+    "subheadline": {
+      "en": "The Cabinet, meeting in New Delhi on November 19, also allotted land in Dhemaji for an agricultural research institute",
+      "as": "১৯ নৱেম্বৰত নতুন দিল্লীত অনুষ্ঠিত বৈঠকত কৃষি গৱেষণা প্ৰতিষ্ঠানৰ বাবে ধেমাজিত মাটিও আৱণ্টন কৰা হয়"
+    },
+    "body": [
+      {
+        "en": "The Assam Cabinet, meeting in New Delhi on November 19, approved six new municipal boards: Laluk, Harmutty-Bandardewa, Ghilamara, Majuli, Udarbond and Mirza-Bijay Nagar. Chief Minister Himanta Biswa Sarma announced the decisions to the media after the meeting.",
+        "as": "১৯ নৱেম্বৰত নতুন দিল্লীত অনুষ্ঠিত বৈঠকত অসম মন্ত্ৰীসভাই ছখন নতুন পৌৰসভা অনুমোদন কৰে: লালুক, হাৰমতি-বান্দৰদেৱা, ঘিলামৰা, মাজুলী, উদাৰবন্দ আৰু মিৰ্জা-বিজয় নগৰ। বৈঠকৰ পিছত মুখ্যমন্ত্ৰী হিমন্ত বিশ্ব শৰ্মাই সংবাদ মাধ্যমক সিদ্ধান্তসমূহৰ বিষয়ে জনায়।"
+      },
+      {
+        "en": "It also approved boundary expansion and ward delimitation for 23 existing urban local bodies.",
+        "as": "ইয়াৰ লগতে ২৩ খন বৰ্তমানৰ নগৰীয়া স্থানীয় সংস্থাৰ সীমা সম্প্ৰসাৰণ আৰু ৱাৰ্ড পুনৰ নিৰ্ধাৰণো অনুমোদন কৰা হয়।"
+      },
+      {
+        "en": "On land, the Cabinet allotted 1,568 bighas of government land in Dhemaji for an Indian Agricultural Research Institute and 74 bighas in Sonitpur to the Ministry of Defence.",
+        "as": "মাটিৰ ক্ষেত্ৰত, মন্ত্ৰীসভাই ভাৰতীয় কৃষি গৱেষণা প্ৰতিষ্ঠানৰ বাবে ধেমাজিত ১,৫৬৮ বিঘা চৰকাৰী মাটি আৰু শোণিতপুৰত প্ৰতিৰক্ষা মন্ত্ৰালয়ক ৭৪ বিঘা মাটি আৱণ্টন কৰে।"
+      },
+      {
+        "en": "Other decisions included higher pay for elected members of panchayats and zila parishads, and a change so that general elections to the Matak, Kamatapur and Moran autonomous councils are held on a non-party basis.",
+        "as": "আন সিদ্ধান্তৰ ভিতৰত আছে পঞ্চায়ত আৰু জিলা পৰিষদৰ নিৰ্বাচিত সদস্যৰ পাৰিশ্ৰমিক বৃদ্ধি, আৰু মটক, কমতাপুৰ আৰু মৰাণ স্বায়ত্তশাসিত পৰিষদৰ সাধাৰণ নিৰ্বাচন দলীয় ভিত্তিত নহয়কৈ অনুষ্ঠিত কৰাৰ সংশোধন।"
+      },
+      {
+        "en": "Under another decision, areas within 1 km of town limits can be classed as urban, to allow larger land allotments to indigenous families under Mission Basundhara 4.0. This does not apply in Kamrup Metropolitan and Kamrup districts.",
+        "as": "আন এক সিদ্ধান্ত অনুসৰি, মিছন বসুন্ধৰা ৪.০ ৰ অধীনত থলুৱা পৰিয়ালক অধিক মাটি আৱণ্টন কৰিবলৈ চহৰৰ সীমাৰ ১ কিলোমিটাৰৰ ভিতৰৰ অঞ্চলক নগৰীয়া হিচাপে গণ্য কৰিব পৰা যাব। কামৰূপ মহানগৰ আৰু কামৰূপ জিলাত এই নিয়ম প্ৰযোজ্য নহয়।"
+      }
+    ],
+    "sources": [
+      { "name": "The Sentinel: Assam Cabinet approves six new municipal boards, 20 Nov 2026", "url": "https://www.sentinelassam.com/topheadlines/assam-cabinet-approves-six-new-municipal-boards-land-allotment-for-defence-and-agricultural-institute" },
+      { "name": "ANI via Asianet Newsable: CM's briefing in New Delhi, 19 Nov 2026", "url": "https://newsable.asianetnews.com/india/pm-modi-to-attend-bhupen-hazarika-birth-centenary-event-in-delhi-articleshow-fw843wv" }
+    ],
+    "tags": ["politics", "assam", "majuli", "dhemaji"]
+  },
+  {
+    "slug": "watch-pm-modi-speech-bhupen-hazarika-centenary",
+    "category": "culture",
+    "kind": "video",
+    "priority": 6,
+    "tone": "saffron",
+    "publishedAt": "2026-11-30T09:00:00+05:30",
+    "youtube": { "id": "gOpmP8UmVUA", "channel": "Narendra Modi" },
+    "headline": {
+      "en": "Watch: PM Modi's speech at the Bhupen Hazarika centenary closing ceremony",
+      "as": "চাওক: ভূপেন হাজৰিকাৰ শতবাৰ্ষিকী সামৰণি অনুষ্ঠানত প্ৰধানমন্ত্ৰী মোদীৰ ভাষণ"
+    },
+    "subheadline": {
+      "en": "The Prime Minister spoke at Bharat Mandapam, New Delhi, on November 29",
+      "as": "২৯ নৱেম্বৰত নতুন দিল্লীৰ ভাৰত মণ্ডপমত প্ৰধানমন্ত্ৰীয়ে ভাষণ দিয়ে"
+    },
+    "body": [
+      {
+        "en": "Prime Minister Narendra Modi addressed the closing ceremony of Dr Bhupen Hazarika's birth centenary celebrations at Bharat Mandapam in New Delhi on Sunday, November 29, where he also presented the first Dr Bhupen Hazarika National Award to Usha Mangeshkar.",
+        "as": "দেওবাৰে, ২৯ নৱেম্বৰত নতুন দিল্লীৰ ভাৰত মণ্ডপমত ড° ভূপেন হাজৰিকাৰ জন্ম শতবাৰ্ষিকী উদযাপনৰ সামৰণি অনুষ্ঠানত প্ৰধানমন্ত্ৰী নৰেন্দ্ৰ মোদীয়ে ভাষণ দিয়ে আৰু ঊষা মংগেশকাৰক প্ৰথম ড° ভূপেন হাজৰিকা ৰাষ্ট্ৰীয় বঁটা প্ৰদান কৰে।"
+      },
+      {
+        "en": "The video is from the Prime Minister's official YouTube channel.",
+        "as": "ভিডিঅ'টো প্ৰধানমন্ত্ৰীৰ আনুষ্ঠানিক ইউটিউব চেনেলৰ পৰা লোৱা হৈছে।"
+      }
+    ],
+    "sources": [
+      { "name": "Narendra Modi (YouTube)", "url": "https://www.youtube.com/watch?v=gOpmP8UmVUA" }
+    ],
+    "tags": ["culture"]
+  },
+  {
+    "slug": "watch-bhupen-hazarika-centenary-closing-ceremony",
+    "category": "culture",
+    "kind": "video",
+    "priority": 7,
+    "tone": "stone",
+    "publishedAt": "2026-11-30T09:15:00+05:30",
+    "youtube": { "id": "vxJ3xx9HMqc", "channel": "DIPR Assam" },
+    "headline": {
+      "en": "Watch: the full closing ceremony of Bhupen Hazarika's birth centenary",
+      "as": "চাওক: ভূপেন হাজৰিকাৰ জন্ম শতবাৰ্ষিকীৰ সম্পূৰ্ণ সামৰণি অনুষ্ঠান"
+    },
+    "subheadline": {
+      "en": "Songs, tributes and the first Dr Bhupen Hazarika National Award, as broadcast by the Assam government",
+      "as": "অসম চৰকাৰে সম্প্ৰচাৰ কৰা গীত, শ্ৰদ্ধাঞ্জলি আৰু প্ৰথম ড° ভূপেন হাজৰিকা ৰাষ্ট্ৰীয় বঁটা প্ৰদান"
+    },
+    "body": [
+      {
+        "en": "The Assam government's Directorate of Information and Public Relations (DIPR) broadcast the closing ceremony from Bharat Mandapam, New Delhi, on November 29. More than 1,000 artistes and students from Assam performed Hazarika's songs.",
+        "as": "২৯ নৱেম্বৰত নতুন দিল্লীৰ ভাৰত মণ্ডপমৰ পৰা অসম চৰকাৰৰ তথ্য আৰু জনসংযোগ সঞ্চালকালয়ে (DIPR) সামৰণি অনুষ্ঠানটো সম্প্ৰচাৰ কৰে। অসমৰ ১,০০০ তকৈ অধিক শিল্পী আৰু ছাত্ৰ-ছাত্ৰীয়ে হাজৰিকাৰ গীত পৰিৱেশন কৰে।"
+      },
+      {
+        "en": "The video is from DIPR Assam's official YouTube channel.",
+        "as": "ভিডিঅ'টো DIPR অসমৰ আনুষ্ঠানিক ইউটিউব চেনেলৰ পৰা লোৱা হৈছে।"
+      }
+    ],
+    "sources": [
+      { "name": "DIPR Assam (YouTube)", "url": "https://www.youtube.com/watch?v=vxJ3xx9HMqc" }
+    ],
+    "tags": ["culture"]
+  },
+  {
+    "slug": "ayushman-asom-card-explained",
+    "category": "explainers",
+    "kind": "story",
+    "priority": 8,
+    "tone": "red",
+    "publishedAt": "2026-11-30T14:00:00+05:30",
+    "headline": {
+      "en": "Ayushman Asom: who is covered and how to get the card",
+      "as": "আয়ুষ্মান অসম: কোন যোগ্য আৰু কাৰ্ড কেনেকৈ পাব"
+    },
+    "subheadline": {
+      "en": "Free cashless hospital treatment of up to ₹5 lakh a year for eligible families, explained step by step",
+      "as": "যোগ্য পৰিয়ালৰ বাবে বছৰি ৫ লাখ টকালৈকে বিনামূলীয়া নগদবিহীন চিকিৎসা: খোজে খোজে ব্যাখ্যা"
+    },
+    "body": [
+      {
+        "en": "What it is: Ayushman Asom – Mukhya Mantri Jan Arogya Yojana (AA-MMJAY) is the Assam government's health scheme, launched on May 10, 2023. It gives eligible families cashless treatment of up to ₹5 lakh a year, shared by the whole family.",
+        "as": "আঁচনিখন কি: আয়ুষ্মান অসম – মুখ্যমন্ত্ৰী জন আৰোগ্য যোজনা (AA-MMJAY) অসম চৰকাৰৰ স্বাস্থ্য আঁচনি, ২০২৩ চনৰ ১০ মে'ত আৰম্ভ কৰা হৈছিল। ইয়াৰ অধীনত যোগ্য পৰিয়ালে বছৰি ৫ লাখ টকালৈকে নগদবিহীন চিকিৎসা পায়, যিটো গোটেই পৰিয়ালে ভাগ কৰি ব্যৱহাৰ কৰিব পাৰে।"
+      },
+      {
+        "en": "Who is covered: families listed under the National Food Security Act (NFSA) ration-card scheme who are not already covered by the Centre's Ayushman Bharat PM-JAY. The state's scheme portal says about 26 lakh families fall under Ayushman Asom, on top of more than 30 lakh families under PM-JAY.",
+        "as": "কোন যোগ্য: ৰাষ্ট্ৰীয় খাদ্য সুৰক্ষা আইন (NFSA) ৰ ৰেচন কাৰ্ডৰ তালিকাত থকা আৰু কেন্দ্ৰৰ আয়ুষ্মান ভাৰত PM-JAY ৰ অধীনত নথকা পৰিয়াল। ৰাজ্যৰ আঁচনি পৰ্টেল অনুসৰি PM-JAY ৰ ৩০ লাখতকৈ অধিক পৰিয়ালৰ উপৰিও প্ৰায় ২৬ লাখ পৰিয়াল আয়ুষ্মান অসমৰ অধীনত আছে।"
+      },
+      {
+        "en": "Where it works: 323 empanelled hospitals in Assam, covering 1,949 procedures across 27 specialities, according to the state portal. The card is also accepted at Ayushman Bharat empanelled hospitals elsewhere in India.",
+        "as": "ক'ত ব্যৱহাৰ কৰিব পাৰি: ৰাজ্যিক পৰ্টেল অনুসৰি অসমৰ ৩২৩ খন তালিকাভুক্ত চিকিৎসালয়ত, ২৭ টা বিভাগৰ ১,৯৪৯ টা চিকিৎসা পদ্ধতিৰ বাবে। ভাৰতৰ আন ঠাইৰ আয়ুষ্মান ভাৰত তালিকাভুক্ত চিকিৎসালয়তো কাৰ্ডখন গ্ৰহণ কৰা হয়।"
+      },
+      {
+        "en": "How to get the card: take your Aadhaar card, your NFSA ration card and a working mobile phone (for the one-time password) to a Common Service Centre (CSC) or the Ayushman Mitra desk at an empanelled hospital. The card is issued after Aadhaar-based e-KYC. You can also check your name and apply on the national beneficiary portal, beneficiary.nha.gov.in.",
+        "as": "কাৰ্ড কেনেকৈ পাব: আধাৰ কাৰ্ড, NFSA ৰেচন কাৰ্ড আৰু OTP ৰ বাবে এটা সক্ৰিয় মোবাইল লৈ কমন চাৰ্ভিচ চেণ্টাৰ (CSC) বা তালিকাভুক্ত চিকিৎসালয়ৰ আয়ুষ্মান মিত্ৰ ডেস্কলৈ যাওক। আধাৰ-ভিত্তিক e-KYC ৰ পিছত কাৰ্ড দিয়া হয়। ৰাষ্ট্ৰীয় হিতাধিকাৰী পৰ্টেল beneficiary.nha.gov.in তো নিজৰ নাম চাব আৰু আবেদন কৰিব পাৰে।"
+      },
+      {
+        "en": "Good to know: the card is free. Do not pay anyone who offers to get it for you. For help, call the national Ayushman Bharat helpline, 14555.",
+        "as": "মনত ৰাখিব: কাৰ্ডখন বিনামূলীয়া। কাৰ্ড উলিয়াই দিম বুলি কোনোবাই টকা খুজিলে নিদিব। সহায়ৰ বাবে ৰাষ্ট্ৰীয় আয়ুষ্মান ভাৰত হেল্পলাইন ১৪৫৫৫ ত ফোন কৰক।"
+      }
+    ],
+    "sources": [
+      { "name": "Government of Assam: Ayushman Asom – Mukhya Mantri Jan Arogya Yojana", "url": "https://atalamritabhiyan.assam.gov.in/taxonomy/term/6420" },
+      { "name": "National Health Authority beneficiary portal", "url": "https://beneficiary.nha.gov.in/" }
+    ],
+    "tags": ["explainers", "health"]
+  },
+  {
+    "slug": "sewa-setu-apply-certificates-online",
+    "category": "explainers",
+    "kind": "story",
+    "priority": 9,
+    "tone": "teal",
+    "publishedAt": "2026-11-30T15:00:00+05:30",
+    "headline": {
+      "en": "How to apply for government certificates online on Sewa Setu",
+      "as": "ছেৱা সেতুত অনলাইনত চৰকাৰী প্ৰমাণপত্ৰৰ বাবে কেনেকৈ আবেদন কৰিব"
+    },
+    "subheadline": {
+      "en": "A step-by-step guide to Assam's public services portal, from registering to downloading your certificate",
+      "as": "পঞ্জীয়নৰ পৰা প্ৰমাণপত্ৰ ডাউনলোডলৈকে, অসমৰ ৰাজহুৱা সেৱা পৰ্টেলৰ খোজে খোজে নিৰ্দেশনা"
+    },
+    "body": [
+      {
+        "en": "What it is: Sewa Setu (sewasetu.assam.gov.in) is the Assam government's portal for services covered by the Assam Right to Public Services (ARTPS) Act. It lists hundreds of services, such as certified copies of jamabandi and chitha, income certificates, trade licences and marriage registration.",
+        "as": "পৰ্টেলখন কি: ছেৱা সেতু (sewasetu.assam.gov.in) হৈছে অসম ৰাজহুৱা সেৱাৰ অধিকাৰ (ARTPS) আইনৰ অধীনৰ সেৱাসমূহৰ বাবে অসম চৰকাৰৰ পৰ্টেল। ইয়াত জমাবন্দী আৰু চিঠাৰ প্ৰমাণিত প্ৰতিলিপি, আয়ৰ প্ৰমাণপত্ৰ, ব্যৱসায়ৰ অনুজ্ঞাপত্ৰ আৰু বিবাহ পঞ্জীয়নৰ দৰে শ শ সেৱা আছে।"
+      },
+      {
+        "en": "Step 1, register: on the portal, choose Register and enter your name, mobile number, state and a password. Email is optional. Step 2, log in and open Apply Online, then pick your service and read its Requirements tab so you know which documents you need.",
+        "as": "১ম খোজ, পঞ্জীয়ন: পৰ্টেলত Register বাছি আপোনাৰ নাম, মোবাইল নম্বৰ, ৰাজ্য আৰু পাছৱৰ্ড দিয়ক। ইমেইল দিয়াটো বাধ্যতামূলক নহয়। ২য় খোজ, লগ ইন কৰি Apply Online খোলক, আপোনাৰ সেৱাটো বাছক আৰু কি কি নথি লাগিব জানিবলৈ Requirements অংশটো পঢ়ক।"
+      },
+      {
+        "en": "Step 3, apply: fill in the form, upload scanned documents and pay the fee if the service has one. You get an application reference number by SMS and email. Step 4, track: use Track with that number. If an official finds a problem, you are told by SMS and email and can correct the application.",
+        "as": "৩য় খোজ, আবেদন: প্ৰপত্ৰ পূৰণ কৰক, স্কেন কৰা নথি আপলোড কৰক আৰু মাচুল থাকিলে আদায় দিয়ক। SMS আৰু ইমেইলত এটা আবেদন ৰেফাৰেন্স নম্বৰ পাব। ৪ৰ্থ খোজ, অনুসৰণ: সেই নম্বৰেৰে Track ব্যৱহাৰ কৰক। কোনো বিষয়াই সমস্যা পালে SMS আৰু ইমেইলত জনোৱা হ'ব আৰু আপুনি আবেদন শুধৰাব পাৰিব।"
+      },
+      {
+        "en": "Step 5, download: once approved, the certificate is generated on the portal and you can download it. Each service has a fixed time limit under the ARTPS Act, shown on its page.",
+        "as": "৫ম খোজ, ডাউনলোড: অনুমোদনৰ পিছত পৰ্টেলতে প্ৰমাণপত্ৰ প্ৰস্তুত হয় আৰু আপুনি ডাউনলোড কৰিব পাৰে। ARTPS আইনৰ অধীনত প্ৰতিটো সেৱাৰ এটা নিৰ্দিষ্ট সময়সীমা আছে, যিটো সেই সেৱাৰ পৃষ্ঠাত দিয়া থাকে।"
+      },
+      {
+        "en": "No internet at home? You can apply at any Public Facilitation Centre (PFC) or Citizen Service Centre (CSC). For help, call the toll-free Sewa Setu helpline, 1800-345-3574.",
+        "as": "ঘৰত ইণ্টাৰনেট নাই? যিকোনো ৰাজহুৱা সুবিধা কেন্দ্ৰ (PFC) বা নাগৰিক সেৱা কেন্দ্ৰ (CSC) ত আবেদন কৰিব পাৰে। সহায়ৰ বাবে ছেৱা সেতুৰ বিনামূলীয়া হেল্পলাইন ১৮০০-৩৪৫-৩৫৭৪ ত ফোন কৰক।"
+      }
+    ],
+    "sources": [
+      { "name": "Sewa Setu: how to apply", "url": "https://sewasetu.assam.gov.in/site/service-apply/certificate-of-service" },
+      { "name": "Sewa Setu: list of services", "url": "https://sewasetu.assam.gov.in/site/online" }
+    ],
+    "tags": ["explainers", "assam"]
+  },
+  {
+    "slug": "who-was-bhupen-hazarika",
+    "category": "explainers",
+    "kind": "story",
+    "priority": 10,
+    "tone": "saffron",
+    "publishedAt": "2026-11-30T16:00:00+05:30",
+    "headline": {
+      "en": "Who was Bhupen Hazarika? A short guide to Sudhakantha",
+      "as": "ভূপেন হাজৰিকা কোন আছিল? সুধাকণ্ঠৰ এক চমু পৰিচয়"
+    },
+    "subheadline": {
+      "en": "Singer, composer, poet and filmmaker: the life, honours and memorial of Assam's best-known voice",
+      "as": "গায়ক, সুৰকাৰ, কবি আৰু চলচ্চিত্ৰ নিৰ্মাতা: অসমৰ আটাইতকৈ পৰিচিত কণ্ঠৰ জীৱন, সন্মান আৰু স্মৃতিস্থল"
+    },
+    "body": [
+      {
+        "en": "Early life: Bhupen Hazarika was born on September 8, 1926 in Sadiya, in today's Tinsukia district. He died in Mumbai on November 5, 2011, aged 85. People in Assam call him Sudhakantha, \"the one with the nectar voice\".",
+        "as": "প্ৰথম জীৱন: ১৯২৬ চনৰ ৮ ছেপ্তেম্বৰত আজিৰ তিনিচুকীয়া জিলাৰ শদিয়াত ভূপেন হাজৰিকাৰ জন্ম হৈছিল। ২০১১ চনৰ ৫ নৱেম্বৰত ৮৫ বছৰ বয়সত মুম্বাইত তেওঁৰ মৃত্যু হয়। অসমৰ মানুহে তেওঁক মৰমেৰে সুধাকণ্ঠ বুলি মাতে।"
+      },
+      {
+        "en": "His work: he wrote, composed and sang mainly in Assamese, and also worked in Bengali and Hindi. His songs often speak about humanity, the Brahmaputra and ordinary working people. He also directed films and composed film music, including for the Hindi film Rudaali.",
+        "as": "তেওঁৰ সৃষ্টি: তেওঁ মূলতঃ অসমীয়াত গীত লিখিছিল, সুৰ দিছিল আৰু গাইছিল; বাংলা আৰু হিন্দীতো কাম কৰিছিল। তেওঁৰ গীতত প্ৰায়ে মানৱতা, ব্ৰহ্মপুত্ৰ আৰু সাধাৰণ শ্ৰমজীৱী মানুহৰ কথা থাকে। তেওঁ চলচ্চিত্ৰ পৰিচালনা কৰিছিল আৰু হিন্দী চলচ্চিত্ৰ ৰুদালীকে ধৰি বহু ছবিত সংগীত দিছিল।"
+      },
+      {
+        "en": "Honours: he received the Dadasaheb Phalke Award in 1992, the Padma Vibhushan in 2012 after his death, and the Bharat Ratna, India's highest civilian award, in 2019.",
+        "as": "সন্মান: তেওঁ ১৯৯২ চনত দাদাচাহেব ফাল্কে বঁটা, মৃত্যুৰ পিছত ২০১২ চনত পদ্মবিভূষণ আৰু ২০১৯ চনত ভাৰতৰ সৰ্বোচ্চ অসামৰিক সন্মান ভাৰতৰত্ন লাভ কৰে।"
+      },
+      {
+        "en": "Where to remember him: his memorial, the Dr Bhupen Hazarika Samannay Tirtha, stands at Jalukbari near Gauhati University in Guwahati, where he was cremated.",
+        "as": "স্মৃতিস্থল: গুৱাহাটীৰ গুৱাহাটী বিশ্ববিদ্যালয়ৰ ওচৰৰ জালুকবাৰীত, য'ত তেওঁৰ অন্ত্যেষ্টিক্ৰিয়া সম্পন্ন হৈছিল, তাতেই ড° ভূপেন হাজৰিকা সমন্বয় তীৰ্থ অৱস্থিত।"
+      },
+      {
+        "en": "The centenary: Assam marked his 100th birth anniversary with a year of events that began on September 8, 2025 and closed in New Delhi on November 29, 2026. The state also created a national award in his name, first given to singer Usha Mangeshkar.",
+        "as": "শতবাৰ্ষিকী: ২০২৫ চনৰ ৮ ছেপ্তেম্বৰৰ পৰা ২০২৬ চনৰ ২৯ নৱেম্বৰত নতুন দিল্লীত সামৰণি পৰালৈকে বছৰজোৰা অনুষ্ঠানেৰে অসমে তেওঁৰ জন্ম শতবাৰ্ষিকী পালন কৰে। ৰাজ্য চৰকাৰে তেওঁৰ নামত এটা ৰাষ্ট্ৰীয় বঁটাও প্ৰৱৰ্তন কৰে, যিটো প্ৰথমে গায়িকা ঊষা মংগেশকাৰক দিয়া হয়।"
+      }
+    ],
+    "sources": [
+      { "name": "ThePrint: Assam begins year-long birth centenary celebrations", "url": "https://theprint.in/india/assam-bhupen-hazarikas-year-long-birth-centenary-celebrations-begin/2738382" },
+      { "name": "Wikipedia: Bhupen Hazarika", "url": "https://en.wikipedia.org/wiki/Bhupen_Hazarika" }
+    ],
+    "tags": ["explainers", "culture"]
+  }
+]

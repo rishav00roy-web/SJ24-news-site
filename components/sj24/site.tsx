@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { href, t, ui, type Lang } from "@/lib/sj24/i18n";
 import { longDate, dateTime } from "@/lib/sj24/format";
-import { categories, categoryOf, districtOf, type Category, type Story } from "@/lib/sj24/sample";
+import { categories, categoryOf, districtOf, type Category, type Story } from "@/lib/sj24/catalog";
+import { youtubeThumb } from "@/lib/sj24/content";
 import { CrowdVideo } from "./client/crowd-video";
 import { FloatingNav, LiveClock, NavMore, ThemeToggle } from "./client/header";
 
@@ -24,6 +25,10 @@ export function Picture({ story, lang, size = "md" }: { story: Story; lang: Lang
   return (
     <div className={`sj-pic sj-pic-${size}`} data-tone={story.tone}>
       <span className="sj-pic-fill" aria-hidden="true" />
+      {story.youtube && (
+        // eslint-disable-next-line @next/next/no-img-element -- YouTube's own still, not ours to resize
+        <img className="sj-pic-img" src={youtubeThumb(story.youtube.id)} alt="" loading="lazy" decoding="async" />
+      )}
       {story.kind === "video" && (
         <span className="sj-play" aria-hidden="true">
           <svg viewBox="0 0 24 24" width="22" height="22">
@@ -32,9 +37,11 @@ export function Picture({ story, lang, size = "md" }: { story: Story; lang: Lang
         </span>
       )}
       {story.kind === "photo" && <span className="sj-pic-badge">{t(ui.gallery, lang)}</span>}
-      <span className="sj-pic-label" aria-hidden="true">
-        {cat ? t(cat.name, lang) : ""}
-      </span>
+      {!story.youtube && (
+        <span className="sj-pic-label" aria-hidden="true">
+          {cat ? t(cat.name, lang) : ""}
+        </span>
+      )}
     </div>
   );
 }
@@ -200,7 +207,6 @@ export function SiteShell({
       <a href="#main" className="skip-link">
         Skip to content
       </a>
-      <p className="sj-preview-bar">{t(ui.preview, lang)}</p>
       <div className="sj-util">
         <div className="sj-wrap sj-util-inner">
           <span className="sj-date">{longDate(new Date(), lang)}</span>

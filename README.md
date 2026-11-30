@@ -13,8 +13,10 @@ Gramaya Foundation. Built with Next.js 15 (App Router) and Supabase.
 
 Assamese pages are the same addresses with `?lang=as`.
 
-**Sample content.** The public pages show sample stories from `lib/sj24/sample.ts`
-(a banner on every page says so) until the article database is built.
+**Stories.** Public pages read published stories from the Supabase `stories` table.
+If the table can't be reached (for example before migration `0005` is run), the site
+shows the bundled copy in `lib/sj24/stories.json` instead. Every story carries its
+sources, shown under the article.
 
 ## Code map
 
@@ -23,7 +25,7 @@ Assamese pages are the same addresses with `?lang=as`.
 - `components/sj24/site.tsx` – the public site's shell: masthead, floating navbar, footer, story cards.
 - `components/sj24/views.tsx` – one view per public page.
 - `components/sj24/client/` – the interactive parts, one file each: header (clock, theme, floating navbar, More menu), motion (rotating words, elastic divider), line figures, footer crowd video, newsletter form, print button.
-- `lib/sj24/` – languages and interface text (`i18n.ts`), date formatting, sample content.
+- `lib/sj24/` – sections and districts (`catalog.ts`), the story loader (`content.ts`), the bundled stories (`stories.json`), languages and interface text (`i18n.ts`), date formatting.
 - `lib/hairline/` – three line figures (dish, relay, loupe) copied from [Hairline](https://github.com/lucasmarkes/hairline), MIT (see `lib/hairline/LICENSE`).
 - `components/*.tsx`, `app/actions.ts` – the newsroom feed.
 - `public/footer/` – the footer crowd video (generated with Gemini) and its still.
@@ -44,6 +46,7 @@ Apply every file in `supabase/migrations/` in order (Supabase > SQL Editor):
 
 - `0001`–`0003` – the newsroom (profiles, posts, comments, reactions, approval, pins).
 - `0004_newsletter_signups.sql` – newsletter sign-ups. Anyone can add an email; nobody can read the list from the site (see it in Supabase > Table Editor). Until this is applied the sign-up form says sign-up isn't available.
+- `0005_stories.sql` – the stories table, the admin / editor / reporter roles and their permissions, and SJ24's first ten stories. Readers only ever see published stories whose publish time has passed.
 
 Sending the newsletter needs an email service (for example Resend or Brevo); it isn't built yet.
 

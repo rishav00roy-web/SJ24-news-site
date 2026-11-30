@@ -1547,6 +1547,10 @@
 .sj-footer-crowd {
   position: relative;
   overflow: hidden;
+  /* The page's own white in light mode, so there's no box around the crowd. */
+  background: var(--bg);
+}
+:root[data-theme="dark"] .sj-footer-crowd {
   background: #f7f7f6;
 }
 .sj-footer-mark {
@@ -1575,14 +1579,22 @@
   object-fit: cover;
   object-position: 50% 0%;
   mix-blend-mode: multiply;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+  /* Soft at the top and both sides, so its own light grey melts into the
+     page instead of showing as a box. */
+  -webkit-mask-image:
+    linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent),
+    linear-gradient(transparent, #000 22%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent),
+    linear-gradient(transparent, #000 22%);
+  mask-composite: intersect;
 }
 .sj-crowd-toggle {
   position: absolute;
   right: max(var(--gap), (100% - var(--wrap)) / 2);
-  /* Above the sheet's curve, which covers the crowd's feet. */
-  bottom: calc(var(--curve) + 12px);
+  /* Top corner, clear of the faces and the sheet's curve. */
+  top: 16px;
   display: grid;
   place-items: center;
   width: 44px;
@@ -1802,8 +1814,8 @@
   /* Phones: show the middle of the crowd, edge to edge. */
   .sj-crowd-video {
     height: 260px;
-    -webkit-mask-image: none;
-    mask-image: none;
+    -webkit-mask-image: linear-gradient(transparent, #000 22%);
+    mask-image: linear-gradient(transparent, #000 22%);
   }
   .sj-tagline {
     display: none;

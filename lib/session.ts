@@ -11,7 +11,7 @@ export async function getSession() {
   if (!user) redirect("/login");
   const { data } = await supabase
     .from("profiles")
-    .select("id, full_name, role, approved")
+    .select("id, full_name, role, approved, newsroom_request")
     .eq("id", user.id)
     .single<Profile>();
   const profile: Profile = data ?? {

@@ -48,7 +48,7 @@ export default async function FeedPage({
           .returns<Post[]>(),
     recentQuery.returns<Post[]>(),
     isAdmin
-      ? supabase.from("profiles").select("id", { count: "exact", head: true }).eq("approved", false)
+      ? supabase.from("profiles").select("id", { count: "exact", head: true }).eq("newsroom_request", true)
       : Promise.resolve({ count: 0 }),
   ]);
 

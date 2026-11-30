@@ -50,7 +50,8 @@ export function LoginForm({ linkExpired = false }: { linkExpired?: boolean }) {
       email,
       password,
       options: {
-        data: { full_name: name.trim() },
+        // Signing up here asks to join the newsroom; readers sign up on stories.
+        data: { full_name: name.trim(), newsroom: "true" },
         emailRedirectTo: `${window.location.origin}/auth/callback`,
       },
     });

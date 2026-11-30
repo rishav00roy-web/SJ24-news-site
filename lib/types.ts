@@ -1,17 +1,21 @@
-/** Newsroom roles. "member" is read-only (accounts from the old team feed). */
-export type Role = "admin" | "editor" | "reporter" | "member";
+/**
+ * Account roles. "member" is read-only (accounts from the old team feed).
+ * "reader" is a public reader: never approved, never in the newsroom.
+ */
+export type Role = "admin" | "editor" | "reporter" | "member" | "reader";
 
 export const ROLE_LABELS: Record<Role, string> = {
   admin: "Admin",
   editor: "Editor",
   reporter: "Reporter",
   member: "Member (read only)",
+  reader: "Reader",
 };
 export type ReactionKind = "like" | "celebrate" | "insightful";
 
-export type Profile = { id: string; full_name: string; role: Role; approved: boolean };
+export type Profile = { id: string; full_name: string; role: Role; approved: boolean; newsroom_request?: boolean };
 
-export type Member = Profile & { created_at: string };
+export type Member = Profile & { created_at: string; newsroom_request: boolean };
 
 export type Comment = {
   id: string;

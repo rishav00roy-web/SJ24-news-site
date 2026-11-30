@@ -70,15 +70,26 @@ export function MemberRow({ member, isSelf }: { member: Member; isSelf: boolean 
             ))}
           </select>
           {!member.approved ? (
-            <button
-              type="button"
-              className="btn btn-primary btn-sm"
-              disabled={pending}
-              aria-busy={pending}
-              onClick={() => run(role, true)}
-            >
-              Approve
-            </button>
+            <>
+              <button
+                type="button"
+                className="btn btn-primary btn-sm"
+                disabled={pending}
+                aria-busy={pending}
+                onClick={() => run(role, true)}
+              >
+                Approve
+              </button>
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm"
+                disabled={pending}
+                aria-busy={pending}
+                onClick={() => run("reader", false)}
+              >
+                Decline
+              </button>
+            </>
           ) : (
             <>
               <button
@@ -95,7 +106,7 @@ export function MemberRow({ member, isSelf }: { member: Member; isSelf: boolean 
                 className="btn btn-ghost btn-sm"
                 disabled={pending}
                 aria-busy={pending}
-                onClick={() => run("member", false)}
+                onClick={() => run("reader", false)}
               >
                 Remove access
               </button>

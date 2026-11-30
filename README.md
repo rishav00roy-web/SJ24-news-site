@@ -34,6 +34,14 @@ screen needs, straight from Wikimedia (`lib/sj24/photos.ts`); every photo shows 
 The floating navbar, rotating words and elastic divider are adapted from the
 Annnimate starter pack and rewritten without GSAP.
 
+## Sign up to keep reading
+
+Anyone can read the homepage's main story and two more stories. After that a story shows its
+first two paragraphs and asks for a free reader account (`components/sj24/client/read-gate.tsx`);
+signed-in readers read everything. The count is kept in the reader's browser. The full text stays
+in the page and is marked for search engines as sign-up content. Google sign-in appears once it is
+set up in Supabase and `GOOGLE_SIGN_IN` is turned on in that file.
+
 ## Newsroom permissions
 
 - The **first account** that signs up becomes the admin. Everyone after that must be **approved by an admin** (Members page) before they can see anything.
@@ -58,6 +66,7 @@ Apply every file in `supabase/migrations/` in order (Supabase > SQL Editor):
   - "Updated" on an article only moves when something readers see changes, not for lead, priority or status changes.
   - `stage` names each story's place for the dashboard: draft, sent back, in review, scheduled, live or archived.
 - `0009_story_photos.sql` – one photo per story (link, description in both languages, caption, credit). The database refuses a photo without a credit; changing a photo doesn't mark a story "Updated". Adds credited Wikimedia Commons photos to the first stories. Run after 0008.
+- `0010_reader_accounts.sql` – reader accounts for the sign-up wall (below). New sign-ups are readers; only people who sign up on the newsroom sign-in page ask to join the newsroom, and a reader can never be approved. Run after 0009.
 - `0008_centenary_corrections.sql` – corrections to two of the first stories: takes down a video story whose clip turned out to be a 21-second promo rather than the ceremony, and fixes the centenary story's sources. Run after 0007.
 
 Sending the newsletter needs an email service (for example Resend or Brevo); it isn't built yet.

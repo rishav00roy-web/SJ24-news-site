@@ -2,10 +2,11 @@ import Link from "next/link";
 import { href, t, ui, type Lang } from "@/lib/sj24/i18n";
 import { dateTime } from "@/lib/sj24/format";
 import { categoryOf, districtOf, districts, type Story } from "@/lib/sj24/catalog";
-import { topStories } from "@/lib/sj24/content";
+import { homepageLead, topStories } from "@/lib/sj24/content";
 import { LineFigure } from "./client/line-figure";
 import { BandMap } from "./client/band-map";
 import { HeroVideo } from "./client/hero-video";
+import { ReadGate } from "./client/read-gate";
 import { ElasticDivider } from "./client/motion";
 import { NewsletterForm } from "./client/newsletter-form";
 import { PrintButton } from "./client/print-button";
@@ -34,15 +35,9 @@ function TopStories({ lang, stories }: { lang: Lang; stories: Story[] }) {
 
 export function HomeView({ lang, stories }: { lang: Lang; stories: Story[] }) {
   // Stories arrive newest first.
-  const news = stories.filter((s) => s.kind !== "video" && s.category !== "explainers");
   const videos = stories.filter((s) => s.kind === "video");
-  // News in the editors' order, with the story they marked as lead first.
-  const ranked = topStories(news, news.length);
-  const leadNews = news.find((s) => s.lead) ?? ranked[0];
-  const ordered = leadNews ? [leadNews, ...ranked.filter((s) => s !== leadNews)] : ranked;
   // The newest video leads the page and plays; without one, the lead story does.
-  const heroVideo = videos.find((s) => s.youtube);
-  const lead = heroVideo ?? ordered[0] ?? stories[0];
+  const { lead, ordered, news, video: heroVideo } = homepageLead(stories);
   const side = ordered.filter((s) => s !== lead).slice(0, heroVideo ? 5 : 4);
   // Each story appears once on the page.
   const shown = new Set([lead, ...side]);
@@ -288,6 +283,8 @@ export function ArticleView({ story, lang, stories }: { story: Story; lang: Lang
   const more = [...related, ...others.filter((s) => !related.includes(s))].slice(0, 3);
   const url = `${SITE}/news/${story.slug}`;
   const title = t(story.headline, lang);
+  // The homepage's main story is always free to read.
+  const free = homepageLead(stories).lead?.slug === story.slug;
   const shares = [
     ["WhatsApp", `https://wa.me/?text=${encodeURIComponent(`${title} ${url}`)}`],
     ["Facebook", `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`],
@@ -362,11 +359,32 @@ export function ArticleView({ story, lang, stories }: { story: Story; lang: Lang
             </aside>
           )}
 
-          <div className="sj-article-body">
-            {story.body.map((p, i) => (
-              <p key={i}>{t(p, lang)}</p>
-            ))}
-          </div>
+          <ReadGate slug={story.slug} free={free} lang={lang}>
+            <div className="sj-article-body">
+              {story.body.map((p, i) => (
+                <p key={i}>{t(p, lang)}</p>
+              ))}
+            </div>
+          </ReadGate>
+          <script
+            type="application/ld+json"
+            // Tells search engines the story is behind a free sign-up, so the
+            // full text in the page isn't mistaken for hiding content.
+            dangerouslySetInnerHTML={{
+              __html: JSON.stringify({
+                "@context": "https://schema.org",
+                "@type": "NewsArticle",
+                headline: title,
+                datePublished: story.publishedAt,
+                ...(story.updatedAt ? { dateModified: story.updatedAt } : {}),
+                ...(story.photo ? { image: [story.photo.src] } : {}),
+                author: { "@type": "Organization", name: story.byline },
+                publisher: { "@type": "Organization", name: "SATYAMEV JAYATE 24" },
+                isAccessibleForFree: free,
+                ...(free ? {} : { hasPart: { "@type": "WebPageElement", isAccessibleForFree: false, cssSelector: ".sj-article-body" } }),
+              }).replace(/</g, "\\u003c"),
+            }}
+          />
 
           {story.sources.length > 0 && (
             <section className="sj-sources" aria-labelledby="src-h">

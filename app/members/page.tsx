@@ -12,13 +12,15 @@ export default async function MembersPage() {
 
   const { data, error } = await supabase
     .from("profiles")
-    .select("id, full_name, role, approved, created_at")
+    .select("id, full_name, role, approved, created_at, newsroom_request")
     .order("created_at", { ascending: false })
     .returns<Member[]>();
 
   const members = data ?? [];
-  const pending = members.filter((m) => !m.approved);
+  // Asked to join the newsroom. Everyone else not approved is a reader.
+  const pending = members.filter((m) => !m.approved && m.newsroom_request);
   const active = members.filter((m) => m.approved);
+  const readers = members.length - pending.length - active.length;
 
   return (
     <>
@@ -26,7 +28,9 @@ export default async function MembersPage() {
       <main className="feed">
         <div className="feed-head">
           <h1>Members</h1>
-          <p>{active.length} active</p>
+          <p>
+            {active.length} active · {readers} {readers === 1 ? "reader" : "readers"}
+          </p>
         </div>
 
         {error && (
@@ -40,7 +44,10 @@ export default async function MembersPage() {
             Waiting for approval
           </h2>
           {pending.length === 0 ? (
-            <p className="muted-line">Nobody is waiting. New sign-ups show up here.</p>
+            <p className="muted-line">
+              Nobody is waiting. People who sign up on the newsroom sign-in page show up here; readers who sign up on
+              stories don&apos;t.
+            </p>
           ) : (
             <ul>
               {pending.map((m) => (

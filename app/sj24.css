@@ -1837,3 +1837,120 @@
     display: block;
   }
 }
+
+/* Sign up to keep reading ------------------------------------------------ */
+.sj-gate-wrap[data-gate="locked"] .sj-article-body > p:nth-child(n + 3) {
+  display: none;
+}
+.sj-gate-wrap[data-gate="locked"] .sj-article-body > p:nth-child(2) {
+  -webkit-mask-image: linear-gradient(to bottom, #000 30%, transparent);
+  mask-image: linear-gradient(to bottom, #000 30%, transparent);
+}
+.sj-gate-meter {
+  margin-top: 20px;
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+.sj-gate {
+  margin-top: 8px;
+  padding: 28px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--soft);
+  max-width: 460px;
+}
+.sj-gate h2 {
+  font-family: var(--font-news), serif;
+  font-size: 1.5rem;
+  line-height: 1.2;
+  margin: 0 0 8px;
+}
+.sj-gate > p {
+  margin: 0 0 18px;
+  color: var(--muted);
+}
+.sj-gate-google,
+.sj-gate-submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 46px;
+  border-radius: var(--radius);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.sj-gate-google {
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+.sj-gate-submit {
+  margin-top: 6px;
+  background: var(--red);
+  color: #fff;
+  border: 0;
+}
+.sj-gate-submit:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+.sj-gate-or {
+  text-align: center;
+  margin: 12px 0 !important;
+  font-size: var(--fs-xs);
+}
+.sj-gate-form {
+  display: grid;
+  gap: 12px;
+}
+.sj-gate-form label {
+  display: grid;
+  gap: 4px;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+.sj-gate-form input {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+}
+.sj-gate-form input:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 1px;
+}
+.sj-gate-error {
+  margin: 0;
+  color: var(--red-ink);
+  font-size: var(--fs-sm);
+}
+.sj-gate-link {
+  margin-top: 14px;
+  padding: 6px 0;
+  background: none;
+  border: 0;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-sm);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.sj-gate-meter .sj-gate-link {
+  margin: 0;
+  padding: 0;
+  color: inherit;
+}
+.sj-gate-note {
+  margin: 14px 0 0 !important;
+  font-size: var(--fs-xs);
+}
+.sj-gate-note a {
+  color: inherit;
+}

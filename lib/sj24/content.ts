@@ -143,3 +143,18 @@ export function topStories(stories: Story[], n = 5) {
 export function youtubeThumb(id: string) {
   return `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
 }
+
+/**
+ * The homepage's main story, and the news in the editors' order after it.
+ * The newest video leads when there is one; otherwise the story editors
+ * marked as lead, else the top-ranked one. Readers can always open the
+ * main story without signing up.
+ */
+export function homepageLead(stories: Story[]) {
+  const news = stories.filter((s) => s.kind !== "video" && s.category !== "explainers");
+  const ranked = topStories(news, news.length);
+  const leadNews = news.find((s) => s.lead) ?? ranked[0];
+  const ordered = leadNews ? [leadNews, ...ranked.filter((s) => s !== leadNews)] : ranked;
+  const video = stories.find((s) => s.kind === "video" && s.youtube);
+  return { lead: video ?? ordered[0] ?? stories[0], ordered, news, video };
+}

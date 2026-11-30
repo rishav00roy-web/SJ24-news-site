@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { resetPassword } from "@/app/actions";
+import { MIN_PASSWORD } from "@/lib/passwords";
 
 /** New password, for someone who arrived from a reset email. */
 export function ResetPasswordForm() {
@@ -39,7 +40,7 @@ export function ResetPasswordForm() {
               className="input"
               type="password"
               autoComplete="new-password"
-              minLength={6}
+              minLength={MIN_PASSWORD}
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}

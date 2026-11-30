@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { RECOVERY_COOKIE } from "@/lib/recovery";
 import { createClient } from "@/lib/supabase/server";
 import type { ReactionKind, Role } from "@/lib/types";
+import { MIN_PASSWORD } from "@/lib/passwords";
 
 async function requireUser() {
   const supabase = await createClient();
@@ -141,7 +142,7 @@ export async function resetPassword(password: string) {
   if (!store.get(RECOVERY_COOKIE)) {
     return { error: "This reset link has expired. Ask for a new one from the sign-in page." };
   }
-  if (password.length < 6) return { error: "Use at least 6 characters." };
+  if (password.length < MIN_PASSWORD) return { error: `Use at least ${MIN_PASSWORD} characters.` };
   const { error } = await supabase.auth.updateUser({ password });
   if (error) return { error: error.message };
   store.delete(RECOVERY_COOKIE);

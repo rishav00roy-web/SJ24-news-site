@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { updateName } from "@/app/actions";
 import { createClient } from "@/lib/supabase/client";
+import { MIN_PASSWORD } from "@/lib/passwords";
 
 export function ProfileForm({ name, email }: { name: string; email: string }) {
   const [fullName, setFullName] = useState(name);
@@ -63,13 +64,13 @@ export function ProfileForm({ name, email }: { name: string; email: string }) {
             className="input"
             type="password"
             autoComplete="new-password"
-            minLength={6}
+            minLength={MIN_PASSWORD}
             required
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
         </div>
-        <button type="submit" className="btn btn-outline" disabled={pending || password.length < 6} aria-busy={pending}>
+        <button type="submit" className="btn btn-outline" disabled={pending || password.length < MIN_PASSWORD} aria-busy={pending}>
           Change password
         </button>
       </form>

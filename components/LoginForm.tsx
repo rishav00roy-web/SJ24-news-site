@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { MIN_PASSWORD } from "@/lib/passwords";
 
 const LINK_EXPIRED =
   "That email link has expired or was already used. Sign in below, or use “Forgot password?” to get a new link.";
@@ -109,7 +110,7 @@ export function LoginForm({ linkExpired = false }: { linkExpired?: boolean }) {
               className="input"
               type="password"
               autoComplete={signup ? "new-password" : "current-password"}
-              minLength={6}
+              minLength={signup ? MIN_PASSWORD : undefined}
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}

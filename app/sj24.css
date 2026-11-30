@@ -1425,11 +1425,15 @@
   margin-top: var(--section);
   color: var(--muted);
   font-size: var(--fs-sm);
+  /* Shows in the curve's corners, so it matches the crowd's strip. */
+  background: var(--bg);
+}
+:root[data-theme="dark"] .sj-footer {
+  background: #f7f7f6;
 }
 .sj-foot-sheet {
   position: relative;
   z-index: 1;
-  margin-top: calc(-1 * var(--curve));
   background: var(--foot);
   border-radius: 50% 50% 0 0 / var(--curve) var(--curve) 0 0;
 }

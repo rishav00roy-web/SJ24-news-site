@@ -5,6 +5,8 @@ import { categories, categoryOf, districtOf, type Category, type Story } from "@
 import { youtubeThumb } from "@/lib/sj24/content";
 import { PHOTO_SIZES, photoSources } from "@/lib/sj24/photos";
 import { CrowdVideo } from "./client/crowd-video";
+import { NewsletterForm } from "./client/newsletter-form";
+import { ReaderButton } from "./client/reader-button";
 import { FloatingNav, LiveClock, NavMore, ThemeToggle } from "./client/header";
 
 // Placeholder addresses: replace with SJ24's real accounts before launch.
@@ -250,6 +252,7 @@ export function SiteShell({
             </Link>
           </nav>
           <ThemeToggle label={t(ui.dark, lang)} />
+          <ReaderButton lang={lang} />
         </div>
       </div>
 
@@ -321,74 +324,122 @@ export const infoPages = [
   ["corrections", "Corrections and Clarifications"],
 ] as const;
 
+const aboutPages = new Set(["about", "publisher", "contact", "advertise", "join", "reporter-registration"]);
+
 function SiteFooter({ lang }: { lang: Lang }) {
   const as = lang === "as";
+  const columns = [
+    {
+      title: as ? "শাখা" : "Sections",
+      links: [
+        ...categories.slice(0, 8).map((c) => ({ to: `/category/${c.slug}`, label: t(c.name, lang) })),
+        { to: "/districts", label: t(ui.allDistricts, lang) },
+      ],
+    },
+    {
+      title: "SJ24",
+      links: infoPages.filter(([slug]) => aboutPages.has(slug)).map(([slug, title]) => ({ to: `/p/${slug}`, label: title })),
+    },
+    {
+      title: as ? "নীতি" : "Policies",
+      links: infoPages.filter(([slug]) => !aboutPages.has(slug)).map(([slug, title]) => ({ to: `/p/${slug}`, label: title })),
+    },
+  ];
   return (
     <footer className="sj-footer">
-      <div>
-        <div className="sj-wrap sj-footer-grid">
-          <div className="sj-footer-brand">
-            <p className="sj-footer-name">
-              SJ24<span>.</span>
-            </p>
-            <p>{t(ui.publisher, lang)}</p>
-          </div>
-          <nav aria-label="Sections" className="sj-footer-col">
-            <h2>{as ? "শাখা" : "Sections"}</h2>
-            <ul className="sj-footer-inline">
-              {categories.slice(0, 8).map((c) => (
-                <li key={c.slug}>
-                  <Link href={href(`/category/${c.slug}`, lang)}>{t(c.name, lang)}</Link>
-                </li>
-              ))}
-              <li>
-                <Link href={href("/districts", lang)}>{t(ui.allDistricts, lang)}</Link>
-              </li>
-            </ul>
-          </nav>
-          <nav aria-label="About SJ24" className="sj-footer-col">
-            <h2>SJ24</h2>
-            <ul className="sj-footer-inline">
-              {infoPages.map(([slug, title]) => (
-                <li key={slug}>
-                  <Link href={href(`/p/${slug}`, lang)}>{title}</Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-          <div className="sj-footer-col">
-            <h2>{as ? "অভিযোগ" : "Grievances"}</h2>
-            <p>
-              Grievance Officer: <em>name to be added</em>
-              <br />
-              Email: <em>to be added</em>
-            </p>
-          </div>
-        </div>
-        <div className="sj-wrap sj-footer-close">
-          <p className="sj-footer-statement">
-            {as ? "এখন দেশ, অজস্ৰ কণ্ঠ।" : "One country, countless voices."}
+      {/* Newsletter under a curved top edge, the crowd beneath it. */}
+      <section className="sj-foot-news" aria-labelledby="foot-news-h">
+        <div className="sj-wrap sj-foot-news-inner">
+          <p className="sj-foot-eyebrow">{as ? "দৈনিক বাতৰি-পত্ৰ" : "Daily newsletter"}</p>
+          <h2 id="foot-news-h">{as ? "প্ৰতিদিনে ৰাতিপুৱা SJ24" : "SJ24, every morning"}</h2>
+          <p className="sj-foot-lede">
+            {as
+              ? "অসম আৰু উত্তৰ-পূবৰ দিনটোৰ আটাইতকৈ গুৰুত্বপূৰ্ণ বাতৰি, প্ৰতিদিনে ৰাতিপুৱা এবাৰ, অসমীয়া বা ইংৰাজীত।"
+              : "The day's most important stories from Assam and the Northeast, once every morning, in English or Assamese."}
           </p>
+          <NewsletterForm lang={lang} />
+          <p className="sj-foot-small">
+            {as ? "বিনামূলীয়া। আপোনাৰ ইমেইল কেৱল বাতৰি-পত্ৰৰ বাবে ব্যৱহাৰ কৰা হ'ব।" : "Free. We use your email only to send the newsletter."}{" "}
+            <Link href={href("/p/privacy", lang)}>{as ? "গোপনীয়তা নীতি" : "Privacy Policy"}</Link>
+          </p>
+        </div>
+        <div className="sj-footer-crowd">
+          <p className="sj-footer-mark" aria-hidden="true">
+            SJ24
+          </p>
+          <CrowdVideo
+            pauseLabel={as ? "ভিডিঅ' ৰখাওক" : "Pause the crowd animation"}
+            playLabel={as ? "ভিডিঅ' চলাওক" : "Play the crowd animation"}
+          />
+        </div>
+      </section>
+
+      <div className="sj-wrap sj-foot-contact">
+        <div>
+          <h2>{as ? "আমাক লিখক" : "Write to us"}</h2>
+          <p>
+            {as ? "ইমেইল" : "Email"}: <em>to be added</em>
+          </p>
+        </div>
+        <div>
+          <h2>{as ? "অভিযোগ বিষয়া" : "Grievance Officer"}</h2>
+          <p>
+            <em>name to be added</em>
+            <br />
+            {as ? "ইমেইল" : "Email"}: <em>to be added</em>
+          </p>
+        </div>
+        <div>
+          <h2>{as ? "প্ৰকাশক" : "Published by"}</h2>
+          <p>{t(ui.publisher, lang)}</p>
+        </div>
+      </div>
+
+      <div className="sj-wrap sj-foot-links">
+        {columns.map((col) => (
+          <nav key={col.title} aria-label={col.title}>
+            <h2>{col.title}</h2>
+            <ul>
+              {col.links.map((l) => (
+                <li key={l.to}>
+                  <Link href={href(l.to, lang)}>{l.label}</Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))}
+      </div>
+
+      <div className="sj-wrap sj-foot-social">
+        <ul aria-label={as ? "সামাজিক মাধ্যমত SJ24" : "SJ24 on social media"}>
+          {social.map((s) => (
+            <li key={s.name}>
+              <a href={s.url} data-brand={s.name.toLowerCase()}>
+                <span className="sj-foot-ring">
+                  <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                    <path fill="currentColor" d={s.d} />
+                  </svg>
+                </span>
+                <span>{s.name}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <p className="sj-footer-statement">{as ? "এখন দেশ, অজস্ৰ কণ্ঠ।" : "One country, countless voices."}</p>
+        <p className="sj-foot-sub">
+          {as
+            ? "অসম, উত্তৰ-পূব, ভাৰত আৰু বিশ্বৰ পৰা SJ24-ৰ বাতৰি।"
+            : "SJ24 reports from Assam, the Northeast, India and the world."}
+        </p>
+      </div>
+
+      <div className="sj-footer-base">
+        <div className="sj-wrap">
+          <p>© {new Date().getFullYear()} SATYAMEV JAYATE 24 · www.sj24.in · Gousamuh Gramaya Foundation</p>
           <a href="#main" className="sj-totop">
             {as ? "ওপৰলৈ" : "Back to top"} <span aria-hidden="true">↑</span>
           </a>
         </div>
-      </div>
-
-      <div className="sj-footer-crowd">
-        <p className="sj-footer-mark" aria-hidden="true">
-          SJ24
-        </p>
-        <CrowdVideo
-          pauseLabel={as ? "ভিডিঅ' ৰখাওক" : "Pause the crowd animation"}
-          playLabel={as ? "ভিডিঅ' চলাওক" : "Play the crowd animation"}
-        />
-      </div>
-
-      <div className="sj-footer-base">
-        <p className="sj-wrap">
-          © {new Date().getFullYear()} SATYAMEV JAYATE 24 · www.sj24.in · Gousamuh Gramaya Foundation
-        </p>
       </div>
     </footer>
   );

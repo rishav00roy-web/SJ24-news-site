@@ -8,7 +8,6 @@ import { BandMap } from "./client/band-map";
 import { HeroVideo } from "./client/hero-video";
 import { ReadGate } from "./client/read-gate";
 import { ElasticDivider } from "./client/motion";
-import { NewsletterForm } from "./client/newsletter-form";
 import { PrintButton } from "./client/print-button";
 import { AdSlot, Kicker, Picture, SectionHead, SiteShell, StoryCard, infoPages } from "./site";
 
@@ -244,34 +243,6 @@ export function HomeView({ lang, stories }: { lang: Lang; stories: Story[] }) {
         )}
       </div>
 
-      <section className="sj-cta" aria-labelledby="cta-h">
-        <div className="sj-wrap sj-stage sj-cta-inner">
-          <div>
-            <p className="sj-eyebrow">{lang === "as" ? "দৈনিক বাতৰি-পত্ৰ" : "Daily newsletter"}</p>
-            <h2 id="cta-h">{lang === "as" ? "প্ৰতিদিনে ৰাতিপুৱা SJ24" : "SJ24, every morning"}</h2>
-            <p>
-              {lang === "as"
-                ? "অসম আৰু উত্তৰ-পূবৰ দিনটোৰ আটাইতকৈ গুৰুত্বপূৰ্ণ বাতৰি, প্ৰতিদিনে ৰাতিপুৱা এবাৰ, অসমীয়া বা ইংৰাজীত।"
-                : "The day's most important stories from Assam and the Northeast, once every morning, in English or Assamese."}
-            </p>
-            <NewsletterForm lang={lang} />
-            <p className="sj-news-small">
-              {lang === "as" ? "বিনামূলীয়া। আপোনাৰ ইমেইল কেৱল বাতৰি-পত্ৰৰ বাবে ব্যৱহাৰ কৰা হ'ব।" : "Free. We use your email only to send the newsletter."}{" "}
-              <Link href={href("/p/privacy", lang)}>{lang === "as" ? "গোপনীয়তা নীতি" : "Privacy Policy"}</Link>
-            </p>
-          </div>
-          <div className="sj-cta-figure">
-            <LineFigure
-              kind="dish"
-              label={
-                lang === "as"
-                  ? "সজ্জাৰ ৰেখাচিত্ৰ: এখন উপগ্ৰহ এণ্টেনা।"
-                  : "Decorative line drawing: a satellite dish that turns to follow the pointer."
-              }
-            />
-          </div>
-        </div>
-      </section>
     </SiteShell>
   );
 }

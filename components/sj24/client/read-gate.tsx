@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useId, useState, type FormEvent, type ReactNode } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { MIN_PASSWORD } from "@/lib/passwords";
 import type { Lang } from "@/lib/sj24/i18n";
@@ -28,6 +28,8 @@ const text = {
   en: {
     title: "Keep reading for free",
     lead: `You've read your ${FREE_STORIES} free stories. Create a free SJ24 account to read every story.`,
+    joinTitle: "Join SJ24 for free",
+    joinLead: "A free account lets you read every story, in English or Assamese.",
     google: "Continue with Google",
     or: "or",
     name: "Your name",
@@ -50,6 +52,8 @@ const text = {
   as: {
     title: "বিনামূলীয়াকৈ পঢ়ি থাকক",
     lead: "আপুনি ২টা বিনামূলীয়া বাতৰি পঢ়িলে। সকলো বাতৰি পঢ়িবলৈ বিনামূলীয়া SJ24 একাউণ্ট খোলক।",
+    joinTitle: "বিনামূলীয়াকৈ SJ24-ত যোগ দিয়ক",
+    joinLead: "বিনামূলীয়া একাউণ্টেৰে সকলো বাতৰি পঢ়িব পাৰিব, অসমীয়া বা ইংৰাজীত।",
     google: "Google-ৰ জৰিয়তে আগবাঢ়ক",
     or: "নহলে",
     name: "আপোনাৰ নাম",
@@ -142,7 +146,7 @@ export function ReadGate({ slug, free, lang, children }: { slug: string; free: b
           {gate.left > 0 ? tx.left(gate.left) : tx.none}
         </p>
       )}
-      {gate.state === "locked" && <Wall lang={lang} />}
+      {gate.state === "locked" && <ReaderSignup lang={lang} />}
       {reader !== null && (
         <p className="sj-gate-meter">
           {tx.signedIn}
@@ -156,8 +160,13 @@ export function ReadGate({ slug, free, lang, children }: { slug: string; free: b
   );
 }
 
-function Wall({ lang }: { lang: Lang }) {
+/**
+ * The free reader sign-up (and sign-in) box: under a locked story, or in the
+ * window the top bar's Sign up button opens ("join").
+ */
+export function ReaderSignup({ lang, variant = "wall" }: { lang: Lang; variant?: "wall" | "join" }) {
   const tx = text[lang];
+  const headingId = useId();
   const [mode, setMode] = useState<"signup" | "signin">("signup");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -206,9 +215,9 @@ function Wall({ lang }: { lang: Lang }) {
   }
 
   return (
-    <section className="sj-gate" aria-labelledby="gate-h">
-      <h2 id="gate-h">{tx.title}</h2>
-      <p>{tx.lead}</p>
+    <section className="sj-gate" aria-labelledby={headingId}>
+      <h2 id={headingId}>{variant === "join" ? tx.joinTitle : tx.title}</h2>
+      <p>{variant === "join" ? tx.joinLead : tx.lead}</p>
       {GOOGLE_SIGN_IN && (
         <>
           <button type="button" className="sj-gate-google" onClick={google}>

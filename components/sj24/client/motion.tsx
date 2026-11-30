@@ -1,26 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 
 /**
- * One word at a time on a turning drum (after Annnimate's rotating-words).
- * Runs through the list once and stops. Screen readers get the whole list.
+ * One word at a time on a turning drum (after Annnimate's rotating-words):
+ * the current word in place, the others above or below it. The caller says
+ * which word is showing. Screen readers get the whole list once.
  */
-export function RotatingWords({ words, prefix }: { words: string[]; prefix: string }) {
-  const [i, setI] = useState(0);
-  useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    // One pass through the list, landing on the last word: nothing keeps moving on its own.
-    const id = setInterval(
-      () =>
-        setI((n) => {
-          if (n + 1 >= words.length - 1) clearInterval(id);
-          return Math.min(n + 1, words.length - 1);
-        }),
-      1600,
-    );
-    return () => clearInterval(id);
-  }, [words.length]);
+export function WordDrum({ words, index, prefix }: { words: string[]; index: number; prefix: string }) {
   return (
     <p className="sj-rotate">
       <span className="visually-hidden">
@@ -30,7 +17,7 @@ export function RotatingWords({ words, prefix }: { words: string[]; prefix: stri
       <span className="sj-rotate-drum" aria-hidden="true">
         <span className="sj-rotate-sizer">{words.reduce((a, b) => (b.length > a.length ? b : a), "")}</span>
         {words.map((w, n) => {
-          const offset = (n - i + words.length) % words.length;
+          const offset = (n - index + words.length) % words.length;
           const pos = offset === 0 ? "now" : offset === words.length - 1 ? "past" : "next";
           return (
             <span key={w} className="sj-rotate-word" data-pos={pos}>

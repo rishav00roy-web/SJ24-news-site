@@ -4,7 +4,8 @@ import { dateTime } from "@/lib/sj24/format";
 import { categoryOf, districtOf, districts, type Story } from "@/lib/sj24/catalog";
 import { topStories } from "@/lib/sj24/content";
 import { LineFigure } from "./client/line-figure";
-import { ElasticDivider, RotatingWords } from "./client/motion";
+import { BandMap } from "./client/band-map";
+import { ElasticDivider } from "./client/motion";
 import { NewsletterForm } from "./client/newsletter-form";
 import { PrintButton } from "./client/print-button";
 import { AdSlot, Kicker, Picture, SectionHead, SiteShell, StoryCard, infoPages } from "./site";
@@ -96,7 +97,12 @@ export function HomeView({ lang, stories }: { lang: Lang; stories: Story[] }) {
 
       <section className="sj-band">
         <div className="sj-wrap">
-          <RotatingWords prefix={lang === "as" ? "SJ24 ৰ বাতৰি:" : "SJ24 reports from"} words={regions} />
+          <BandMap
+            prefix={lang === "as" ? "SJ24 ৰ বাতৰি:" : "SJ24 reports from"}
+            words={regions}
+            pauseLabel={lang === "as" ? "মানচিত্ৰ ৰখাওক" : "Pause the map animation"}
+            playLabel={lang === "as" ? "মানচিত্ৰ চলাওক" : "Play the map animation"}
+          />
         </div>
       </section>
 

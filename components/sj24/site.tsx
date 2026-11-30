@@ -231,10 +231,12 @@ export function SiteShell({
           <ul className="sj-social" aria-label="SJ24 on social media">
             {social.map((s) => (
               <li key={s.name}>
-                <a href={s.url} aria-label={s.name} title={s.name}>
-                  <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-                    <path fill="currentColor" d={s.d} />
-                  </svg>
+                <a href={s.url} aria-label={s.name} title={s.name} data-brand={s.name.toLowerCase()}>
+                  <span className="sj-social-tile">
+                    <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+                      <path fill="currentColor" d={s.d} />
+                    </svg>
+                  </span>
                 </a>
               </li>
             ))}

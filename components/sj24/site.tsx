@@ -99,7 +99,14 @@ export function SectionHead({ title, more, lang, id }: { title: string; more?: s
   );
 }
 
+/**
+ * Ad slots stay hidden until real ads are booked. Set this to true to show
+ * the placeholder boxes again (for example to check the layout).
+ */
+const SHOW_EMPTY_AD_SLOTS = false;
+
 export function AdSlot({ lang, size = "wide" }: { lang: Lang; size?: "wide" | "box" }) {
+  if (!SHOW_EMPTY_AD_SLOTS) return null;
   return (
     <aside className={`sj-ad sj-ad-${size}`} aria-label={t(ui.advert, lang)}>
       <span className="sj-ad-label">{t(ui.advert, lang)}</span>

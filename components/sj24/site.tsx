@@ -347,7 +347,18 @@ function SiteFooter({ lang }: { lang: Lang }) {
   ];
   return (
     <footer className="sj-footer">
-      {/* Newsletter under a curved top edge, the crowd beneath it. */}
+      {/* The crowd stands on its own light strip; the dark sheet rises over
+          their feet with a curved top edge and holds everything else. */}
+      <div className="sj-footer-crowd">
+        <p className="sj-footer-mark" aria-hidden="true">
+          SJ24
+        </p>
+        <CrowdVideo
+          pauseLabel={as ? "ভিডিঅ' ৰখাওক" : "Pause the crowd animation"}
+          playLabel={as ? "ভিডিঅ' চলাওক" : "Play the crowd animation"}
+        />
+      </div>
+      <div className="sj-foot-sheet">
       <section className="sj-foot-news" aria-labelledby="foot-news-h">
         <div className="sj-wrap sj-foot-news-inner">
           <p className="sj-foot-eyebrow">{as ? "দৈনিক বাতৰি-পত্ৰ" : "Daily newsletter"}</p>
@@ -362,15 +373,6 @@ function SiteFooter({ lang }: { lang: Lang }) {
             {as ? "বিনামূলীয়া। আপোনাৰ ইমেইল কেৱল বাতৰি-পত্ৰৰ বাবে ব্যৱহাৰ কৰা হ'ব।" : "Free. We use your email only to send the newsletter."}{" "}
             <Link href={href("/p/privacy", lang)}>{as ? "গোপনীয়তা নীতি" : "Privacy Policy"}</Link>
           </p>
-        </div>
-        <div className="sj-footer-crowd">
-          <p className="sj-footer-mark" aria-hidden="true">
-            SJ24
-          </p>
-          <CrowdVideo
-            pauseLabel={as ? "ভিডিঅ' ৰখাওক" : "Pause the crowd animation"}
-            playLabel={as ? "ভিডিঅ' চলাওক" : "Play the crowd animation"}
-          />
         </div>
       </section>
 
@@ -440,6 +442,7 @@ function SiteFooter({ lang }: { lang: Lang }) {
             {as ? "ওপৰলৈ" : "Back to top"} <span aria-hidden="true">↑</span>
           </a>
         </div>
+      </div>
       </div>
     </footer>
   );

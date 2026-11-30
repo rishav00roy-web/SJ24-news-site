@@ -1425,8 +1425,13 @@
   margin-top: var(--section);
   color: var(--muted);
   font-size: var(--fs-sm);
-  /* Clear above the curve, so the page shows in its corners. */
-  background: linear-gradient(transparent var(--curve), var(--foot) var(--curve));
+}
+.sj-foot-sheet {
+  position: relative;
+  z-index: 1;
+  margin-top: calc(-1 * var(--curve));
+  background: var(--foot);
+  border-radius: 50% 50% 0 0 / var(--curve) var(--curve) 0 0;
 }
 :root[data-theme="dark"] .sj-footer {
   --foot: #15171d;
@@ -1448,9 +1453,7 @@
 .sj-foot-news {
   position: relative;
   padding-top: clamp(56px, 8vw, 104px);
-  background: var(--foot);
-  /* The curved top: the page rounds into the footer. */
-  border-radius: 50% 50% 0 0 / var(--curve) var(--curve) 0 0;
+  padding-bottom: clamp(48px, 6vw, 72px);
 }
 .sj-foot-news-inner {
   position: relative;
@@ -1539,11 +1542,12 @@
   font-size: var(--fs-xs);
 }
 
-/* The crowd, light figures on the dark sheet, with SJ24 faint behind. */
+/* The crowd in its own colours on a light strip (in both themes), with a
+   faint SJ24 behind them. */
 .sj-footer-crowd {
   position: relative;
   overflow: hidden;
-  margin-top: clamp(24px, 4vw, 48px);
+  background: #f7f7f6;
 }
 .sj-footer-mark {
   position: absolute;
@@ -1551,7 +1555,7 @@
   top: -0.14em;
   margin: 0;
   transform: translateX(-50%);
-  color: rgb(255 255 255 / 0.035);
+  color: #e9e9e7;
   font-size: clamp(9rem, 26vw, 26rem);
   font-weight: 900;
   letter-spacing: -0.06em;
@@ -1570,29 +1574,28 @@
   margin: 0 auto;
   object-fit: cover;
   object-position: 50% 0%;
-  /* Drawn dark on white: inverted and screened it becomes light on dark. */
-  filter: invert(1) hue-rotate(180deg) brightness(0.85);
-  mix-blend-mode: screen;
+  mix-blend-mode: multiply;
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
   mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
 }
 .sj-crowd-toggle {
   position: absolute;
   right: max(var(--gap), (100% - var(--wrap)) / 2);
-  bottom: 16px;
+  /* Above the sheet's curve, which covers the crowd's feet. */
+  bottom: calc(var(--curve) + 12px);
   display: grid;
   place-items: center;
   width: 44px;
   height: 44px;
-  border: 1px solid rgb(255 255 255 / 0.2);
+  border: 1px solid rgb(0 0 0 / 0.12);
   border-radius: 50%;
-  background: rgb(0 0 0 / 0.55);
-  color: #fff;
+  background: rgb(255 255 255 / 0.9);
+  color: #111;
   cursor: pointer;
   transition: transform 150ms var(--ease);
 }
 .sj-crowd-toggle:hover {
-  background: rgb(0 0 0 / 0.75);
+  background: #fff;
 }
 .sj-crowd-toggle:active {
   transform: scale(0.94);

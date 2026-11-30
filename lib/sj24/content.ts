@@ -1,5 +1,6 @@
 import { cache } from "react";
-import type { Source, Story } from "./catalog";
+import type { Photo, Source, Story } from "./catalog";
+import type { Text } from "./i18n";
 import bundled from "./stories.json";
 
 /**
@@ -32,11 +33,12 @@ type Row = {
   published_at: string;
   updated_at: string | null;
   created_at: string;
+  photo: unknown;
 };
 
 const COLUMNS =
   "slug,kind,category,district,headline_en,headline_as,subheadline_en,subheadline_as,body,byline,sources,tags," +
-  "youtube_id,youtube_channel,tone,lead,priority,correction_en,correction_as,published_at,updated_at,created_at";
+  "youtube_id,youtube_channel,tone,lead,priority,correction_en,correction_as,published_at,updated_at,created_at,photo";
 
 /**
  * "Updated" only for a real edit after the story went out: later than its
@@ -47,6 +49,30 @@ function wasEdited(r: Row) {
   if (!r.updated_at) return false;
   const updated = Date.parse(r.updated_at);
   return updated - Date.parse(r.published_at) > 5 * 60_000 && updated - Date.parse(r.created_at) > 60_000;
+}
+
+function textFrom(v: unknown): Text | undefined {
+  if (!v || typeof v !== "object") return undefined;
+  const { en, as } = v as { en?: unknown; as?: unknown };
+  if (typeof en !== "string" || !en.trim()) return undefined;
+  return { en, as: typeof as === "string" && as.trim() ? as : en };
+}
+
+/** A photo from the database, only if it has an https link, a description and a credit. */
+export function photoFrom(v: unknown): Photo | undefined {
+  if (!v || typeof v !== "object") return undefined;
+  const p = v as Record<string, unknown>;
+  const alt = textFrom(p.alt);
+  const credit = typeof p.credit === "string" ? p.credit.trim() : "";
+  if (typeof p.src !== "string" || !p.src.startsWith("https://") || !alt || !credit) return undefined;
+  return {
+    src: p.src,
+    alt,
+    caption: textFrom(p.caption),
+    credit,
+    creditUrl: typeof p.creditUrl === "string" && p.creditUrl.startsWith("https://") ? p.creditUrl : undefined,
+    focus: p.focus === "top" || p.focus === "bottom" ? p.focus : undefined,
+  };
 }
 
 function fromRow(r: Row): Story {
@@ -68,6 +94,7 @@ function fromRow(r: Row): Story {
     correction: r.correction_en ? { en: r.correction_en, as: r.correction_as || r.correction_en } : undefined,
     publishedAt: r.published_at,
     updatedAt: wasEdited(r) ? r.updated_at! : undefined,
+    photo: photoFrom(r.photo),
   };
 }
 

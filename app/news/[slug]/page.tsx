@@ -22,7 +22,11 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
       description,
       publishedTime: story.publishedAt,
       siteName: "SATYAMEV JAYATE 24",
-      ...(story.youtube ? { images: [youtubeThumb(story.youtube.id)] } : {}),
+      ...(story.youtube
+        ? { images: [youtubeThumb(story.youtube.id)] }
+        : story.photo
+          ? { images: [{ url: story.photo.src, alt: t(story.photo.alt, lang) }] }
+          : {}),
     },
   };
 }

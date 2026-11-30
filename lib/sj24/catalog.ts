@@ -66,6 +66,25 @@ export const districts: District[] = [
 
 export type Source = { name: string; url: string };
 
+/**
+ * A story's photo. Someone else's photo is only ever used with its credit:
+ * a photo without one is not shown.
+ */
+export type Photo = {
+  /** https only. Wikimedia Commons, PIB and SJ24's own storage are resized by the site. */
+  src: string;
+  /** What the photo shows, for people who can't see it. */
+  alt: Text;
+  /** Shown under the photo on the article page. */
+  caption?: Text;
+  /** Who took it and under what licence, e.g. "PIB" or "Jane Doe / Wikimedia Commons, CC BY-SA 4.0". */
+  credit: string;
+  /** Where the credit links: the photo's own page, with its licence. */
+  creditUrl?: string;
+  /** Which part to keep when the photo is cropped to fit (default: the middle). */
+  focus?: "top" | "bottom";
+};
+
 export type Story = {
   slug: string;
   category: string;
@@ -78,8 +97,7 @@ export type Story = {
   publishedAt: string;
   updatedAt?: string;
   correction?: Text;
-  caption?: Text;
-  credit?: string;
+  photo?: Photo;
   /** Video stories play from YouTube. */
   youtube?: { id: string; channel: string };
   sources: Source[];
@@ -88,7 +106,7 @@ export type Story = {
   lead?: boolean;
   /** Order in "Top stories" (1 first). */
   priority?: number;
-  /** Tint of the picture area until stories have photos. */
+  /** Tint of the picture area while a story has no photo. */
   tone: "navy" | "red" | "saffron" | "green" | "teal" | "stone";
 };
 

@@ -499,6 +499,12 @@
   object-fit: cover;
   transition: transform 600ms var(--ease);
 }
+.sj-pic-img[data-focus="top"] {
+  object-position: center 15%;
+}
+.sj-pic-img[data-focus="bottom"] {
+  object-position: center 85%;
+}
 .sj-card:hover .sj-pic-img,
 .sj-lead:hover .sj-pic-img {
   transform: scale(1.03);
@@ -1227,6 +1233,15 @@
   margin-top: 10px;
   font-size: var(--fs-xs);
   color: var(--muted);
+}
+.sj-credit a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  text-underline-offset: 2px;
+}
+.sj-credit a:hover {
+  color: var(--ink);
 }
 .sj-correction {
   margin-top: 32px;

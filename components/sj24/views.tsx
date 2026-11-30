@@ -336,17 +336,21 @@ export function ArticleView({ story, lang, stories }: { story: Story; lang: Lang
               </figcaption>
             </figure>
           ) : (
-            story.caption && (
+            story.photo && (
               <figure className="sj-article-figure">
                 <Picture story={story} lang={lang} size="lg" />
                 <figcaption>
-                  {t(story.caption, lang)}
-                  {story.credit && (
-                    <span>
-                      {" "}
-                      · {lang === "as" ? "ছবি" : "Photo"}: {story.credit}
-                    </span>
-                  )}
+                  {story.photo.caption && <>{t(story.photo.caption, lang)} · </>}
+                  <span className="sj-credit">
+                    {lang === "as" ? "ছবি" : "Photo"}:{" "}
+                    {story.photo.creditUrl ? (
+                      <a href={story.photo.creditUrl} target="_blank" rel="noopener noreferrer">
+                        {story.photo.credit}
+                      </a>
+                    ) : (
+                      story.photo.credit
+                    )}
+                  </span>
                 </figcaption>
               </figure>
             )

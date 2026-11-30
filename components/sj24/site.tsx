@@ -3,6 +3,7 @@ import { href, t, ui, type Lang } from "@/lib/sj24/i18n";
 import { longDate, dateTime } from "@/lib/sj24/format";
 import { categories, categoryOf, districtOf, type Category, type Story } from "@/lib/sj24/catalog";
 import { youtubeThumb } from "@/lib/sj24/content";
+import { PHOTO_SIZES, photoSources } from "@/lib/sj24/photos";
 import { CrowdVideo } from "./client/crowd-video";
 import { FloatingNav, LiveClock, NavMore, ThemeToggle } from "./client/header";
 
@@ -25,9 +26,24 @@ export function Picture({ story, lang, size = "md" }: { story: Story; lang: Lang
   return (
     <div className={`sj-pic sj-pic-${size}`} data-tone={story.tone}>
       <span className="sj-pic-fill" aria-hidden="true" />
-      {story.youtube && (
+      {story.youtube ? (
         // eslint-disable-next-line @next/next/no-img-element -- YouTube's own still, not ours to resize
         <img className="sj-pic-img" src={youtubeThumb(story.youtube.id)} alt="" loading="lazy" decoding="async" />
+      ) : (
+        story.photo && (
+          // eslint-disable-next-line @next/next/no-img-element -- sizes come ready-made from the photo's host
+          <img
+            className="sj-pic-img"
+            {...photoSources(story.photo.src)}
+            sizes={PHOTO_SIZES[size]}
+            alt={t(story.photo.alt, lang)}
+            data-focus={story.photo.focus}
+            // The large picture is the first thing people see: fetch it first.
+            loading={size === "lg" ? "eager" : "lazy"}
+            fetchPriority={size === "lg" ? "high" : undefined}
+            decoding="async"
+          />
+        )
       )}
       {story.kind === "video" && (
         <span className="sj-play" aria-hidden="true">
@@ -37,7 +53,7 @@ export function Picture({ story, lang, size = "md" }: { story: Story; lang: Lang
         </span>
       )}
       {story.kind === "photo" && <span className="sj-pic-badge">{t(ui.gallery, lang)}</span>}
-      {!story.youtube && (
+      {!story.youtube && !story.photo && (
         <span className="sj-pic-label" aria-hidden="true">
           {cat ? t(cat.name, lang) : ""}
         </span>

@@ -6,6 +6,7 @@ import { youtubeThumb } from "@/lib/sj24/content";
 import { PHOTO_SIZES, photoSources } from "@/lib/sj24/photos";
 import { CrowdVideo } from "./client/crowd-video";
 import { NewsletterForm } from "./client/newsletter-form";
+import { titlesAs } from "@/lib/sj24/pages";
 import { ReaderButton } from "./client/reader-button";
 import { FloatingNav, LiveClock, NavMore, ThemeToggle } from "./client/header";
 
@@ -338,11 +339,15 @@ function SiteFooter({ lang }: { lang: Lang }) {
     },
     {
       title: "SJ24",
-      links: infoPages.filter(([slug]) => aboutPages.has(slug)).map(([slug, title]) => ({ to: `/p/${slug}`, label: title })),
+      links: infoPages
+        .filter(([slug]) => aboutPages.has(slug))
+        .map(([slug, title]) => ({ to: `/p/${slug}`, label: as ? (titlesAs[slug] ?? title) : title })),
     },
     {
       title: as ? "নীতি" : "Policies",
-      links: infoPages.filter(([slug]) => !aboutPages.has(slug)).map(([slug, title]) => ({ to: `/p/${slug}`, label: title })),
+      links: infoPages
+        .filter(([slug]) => !aboutPages.has(slug))
+        .map(([slug, title]) => ({ to: `/p/${slug}`, label: as ? (titlesAs[slug] ?? title) : title })),
     },
   ];
   return (

@@ -1404,14 +1404,48 @@
   font-weight: 700;
   cursor: pointer;
 }
-.sj-info p {
-  max-width: 62ch;
+.sj-info {
+  max-width: 760px;
+  padding-bottom: 24px;
+}
+.sj-info p,
+.sj-info li {
+  max-width: 66ch;
   font-size: var(--fs-lg);
+  line-height: 1.65;
   color: var(--ink-2);
 }
+.sj-info .sj-info-date {
+  margin-top: -8px;
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+.sj-info .sj-info-intro {
+  font-size: 1.2rem;
+  color: var(--ink);
+}
+.sj-info h2 {
+  margin: 36px 0 8px;
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.sj-info ul {
+  margin: 0;
+  padding-left: 1.2em;
+}
+.sj-info li + li {
+  margin-top: 6px;
+}
+.sj-info a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.sj-info em {
+  color: var(--muted);
+}
 
-/* Footer: one sheet of paper. The notes, the big line and the crowd video
-   all sit on the same off-white as the video, so nothing has an edge. */
 
 /* Footer: a dark sheet in both themes. The newsletter sits under a curved
    top edge with the crowd beneath it, then contact cards, link columns,

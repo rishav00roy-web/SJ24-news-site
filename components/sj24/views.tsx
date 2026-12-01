@@ -6,6 +6,7 @@ import { homepageLead, topStories } from "@/lib/sj24/content";
 import { LineFigure } from "./client/line-figure";
 import { BandMap } from "./client/band-map";
 import { HeroVideo } from "./client/hero-video";
+import { contact, pages, titlesAs, type ContactKey } from "@/lib/sj24/pages";
 import { ReadGate } from "./client/read-gate";
 import { ElasticDivider } from "./client/motion";
 import { PrintButton } from "./client/print-button";
@@ -487,18 +488,71 @@ export function DistrictsView({ lang, stories }: { lang: Lang; stories: Story[] 
   );
 }
 
+/** Fills {email} and the like from SJ24's details, or marks them "to be added". */
+function Filled({ text, lang }: { text: string; lang: Lang }) {
+  const parts = text.split(/\{(\w+)\}/);
+  return (
+    <>
+      {parts.map((part, i) => {
+        if (i % 2 === 0) return part;
+        const key = part as ContactKey;
+        const value = key === "ads" ? (contact.ads ?? contact.email) : contact[key];
+        if (!value) return <em key={i}>{lang === "as" ? "পিছত যোগ কৰা হ'ব" : "to be added"}</em>;
+        return value.includes("@") ? (
+          <a key={i} href={`mailto:${value}`}>
+            {value}
+          </a>
+        ) : (
+          value
+        );
+      })}
+    </>
+  );
+}
+
 export function InfoView({ lang, slug }: { lang: Lang; slug: string }) {
-  const page = infoPages.find(([s]) => s === slug);
-  if (!page) return null;
+  const entry = infoPages.find(([s]) => s === slug);
+  const page = pages[slug];
+  if (!entry || !page) return null;
+  const title = lang === "as" ? titlesAs[slug] ?? entry[1] : entry[1];
+  const date = new Date(page.updated).toLocaleDateString(lang === "as" ? "as-IN" : "en-IN", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
   return (
     <SiteShell lang={lang} path={`/p/${slug}`}>
-      <div className="sj-wrap sj-info">
-        <h1 className="sj-page-title">{page[1]}</h1>
-        <p>
-          The text for this page will come from SJ24. Publisher: Gousamuh Gramaya Foundation (GGF), a Section 8
-          company.
+      <article className="sj-wrap sj-info">
+        <h1 className="sj-page-title">{title}</h1>
+        <p className="sj-info-date">
+          {lang === "as" ? "শেষবাৰ আপডেট" : "Last updated"}: {date}
         </p>
-      </div>
+        {page.intro && (
+          <p className="sj-info-intro">
+            <Filled text={t(page.intro, lang)} lang={lang} />
+          </p>
+        )}
+        {page.sections.map((s, i) => (
+          <section key={i}>
+            <h2>{t(s.h, lang)}</h2>
+            {s.body.map((b, j) =>
+              Array.isArray(b) ? (
+                <ul key={j}>
+                  {b.map((item, k) => (
+                    <li key={k}>
+                      <Filled text={t(item, lang)} lang={lang} />
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p key={j}>
+                  <Filled text={t(b, lang)} lang={lang} />
+                </p>
+              ),
+            )}
+          </section>
+        ))}
+      </article>
     </SiteShell>
   );
 }

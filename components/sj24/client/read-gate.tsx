@@ -19,8 +19,8 @@ import type { Lang } from "@/lib/sj24/i18n";
  */
 const FREE_STORIES = 2;
 const READ_KEY = "sj24-free-reads";
-/** Turn on once Google sign-in is set up in Supabase (Authentication > Sign In / Providers > Google). */
-const GOOGLE_SIGN_IN = false;
+/** Google is set up in Supabase (Authentication > Sign In / Providers > Google); set to false to hide the button. */
+const GOOGLE_SIGN_IN = true;
 
 type Gate = { state: "open" } | { state: "counted"; left: number } | { state: "locked" };
 

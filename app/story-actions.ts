@@ -4,6 +4,7 @@ import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { categories, districts } from "@/lib/sj24/catalog";
 import { createClient } from "@/lib/supabase/server";
+import { translateTexts } from "@/lib/translate";
 import {
   NEXT_STATUS,
   SLUG_RE,
@@ -80,7 +81,7 @@ function buildRow(input: StoryInput, action: StoryAction, isEditor: boolean) {
     return `The English text has ${en.length} paragraphs and the Assamese ${as.length}. Give both the same number, separated by blank lines.`;
   }
   const going = action === "submit" || action === "publish";
-  if (going && !headlineEn) return "Add the English headline before sending the story on.";
+  if (going && !headlineEn) return "Add the English headline before sending the story on. Press \"Translate Assamese to English\" to fill it in.";
   if (going && !en.length && input.kind === "story") return "Write the story's text before sending it on.";
 
   if (!categories.some((c) => c.slug === input.category)) return "Choose a section.";
@@ -251,4 +252,57 @@ export async function deleteStory(id: string): Promise<StoryResult> {
   if (!data?.length) return { error: "This story was already deleted." };
   refresh();
   return { error: null };
+}
+
+/** The Assamese the editor sends to be put into English. */
+export type TranslateInput = {
+  headlineAs: string;
+  subheadlineAs: string;
+  bodyAs: string;
+  photoAltAs: string;
+  photoCaptionAs: string;
+  correctionAs: string;
+};
+
+export type TranslateOutput =
+  | { error: string }
+  | {
+      error: null;
+      engine: "bhashini" | "google";
+      headlineEn: string;
+      subheadlineEn: string;
+      bodyEn: string;
+      photoAltEn: string;
+      photoCaptionEn: string;
+      correctionEn: string;
+    };
+
+/**
+ * Machine-translates a story's Assamese into English, paragraph by paragraph, so the
+ * English keeps the same number of paragraphs. Staff only: it spends the shared quota.
+ */
+export async function translateToEnglish(input: TranslateInput): Promise<TranslateOutput> {
+  const { role } = await staff();
+  if (role !== "admin" && role !== "editor" && role !== "reporter") {
+    return { error: "Only SJ24's reporters, editors and admins can translate stories." };
+  }
+  const paragraphs = splitParagraphs(input.bodyAs);
+  const fields = [input.headlineAs, input.subheadlineAs, input.photoAltAs, input.photoCaptionAs, input.correctionAs];
+  if (![...fields, ...paragraphs].some((t) => t.trim())) return { error: "Write the Assamese first." };
+  const total = [...fields, ...paragraphs].reduce((n, t) => n + t.length, 0);
+  if (total > 60_000) return { error: "This story is too long to translate in one go. Translate it in parts." };
+
+  const res = await translateTexts([...fields, ...paragraphs], "as", "en");
+  if ("error" in res) return { error: res.error };
+  const [headlineEn, subheadlineEn, photoAltEn, photoCaptionEn, correctionEn, ...body] = res.texts;
+  return {
+    error: null,
+    engine: res.engine,
+    headlineEn: headlineEn ?? "",
+    subheadlineEn: subheadlineEn ?? "",
+    bodyEn: body.join("\n\n"),
+    photoAltEn: photoAltEn ?? "",
+    photoCaptionEn: photoCaptionEn ?? "",
+    correctionEn: correctionEn ?? "",
+  };
 }

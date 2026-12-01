@@ -23,7 +23,7 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://www.sj24.in"),
   title: { default: "SATYAMEV JAYATE 24 | The truth is rising.", template: "%s | SJ24" },
   description: "News from Assam, the Northeast, India and the world, in Assamese and English.",
-  openGraph: { siteName: "SATYAMEV JAYATE 24", images: ["/sj24-icon.png"] },
+  openGraph: { siteName: "SATYAMEV JAYATE 24", images: [{ url: "/brand/sj24-share.jpg", width: 1200, height: 630 }] },
 };
 
 export const viewport: Viewport = {

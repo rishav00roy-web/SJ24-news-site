@@ -141,13 +141,6 @@ export function AdSlot({ lang, size = "wide" }: { lang: Lang; size?: "wide" | "b
   );
 }
 
-function Wordmark() {
-  return (
-    <span className="sj-wordmark">
-      Satyamev Jayate <span className="sj-wordmark-24">24</span>
-    </span>
-  );
-}
 
 function SearchIcon() {
   return (
@@ -262,9 +255,16 @@ export function SiteShell({
         <div className="sj-masthead">
           <div className="sj-wrap sj-masthead-inner">
             <Link href={href("/", lang)} className="sj-brand" aria-label="SATYAMEV JAYATE 24, home">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/sj24-icon-96.png" alt="" width={56} height={56} className="sj-badge" />
-              <Wordmark />
+              {/* eslint-disable-next-line @next/next/no-img-element -- already sized; 1x and 2x */}
+              <img
+                src="/brand/sj24-wordmark-112.webp"
+                srcSet="/brand/sj24-wordmark-112.webp 1x, /brand/sj24-wordmark-224.webp 2x"
+                alt=""
+                width={257}
+                height={112}
+                className="sj-logo"
+                fetchPriority="high"
+              />
             </Link>
             <p className="sj-tagline">{t(ui.tagline, lang)}</p>
             <span className="sj-spacer" />

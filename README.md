@@ -1,4 +1,4 @@
-# SATYAMEV JAYATE 24 (SJ24)
+# SJ24 News (SATYAMEV JAYATE 24)
 
 The SJ24 digital news portal: a public news site in English and Assamese, and
 a signed-in newsroom for SJ24's reporters and editors. Published by Gousamuh
@@ -42,8 +42,12 @@ Anyone can read the homepage's main story and two more stories. After that a sto
 first two paragraphs and asks for a free reader account (`components/sj24/client/read-gate.tsx`);
 signed-in readers read everything. The count is kept in the reader's browser. The full text stays
 in the page and is marked for search engines as sign-up content. Readers can also continue with Google
-(`GOOGLE_SIGN_IN` in that file); it needs the Google provider switched on in Supabase, with
-`https://sj24.in/auth/callback` in Supabase's allowed redirect URLs.
+(`GOOGLE_SIGN_IN` in that file). The button is Google's own (Google Identity Services,
+`components/sj24/client/google-button.tsx`), so Google's window opens on sj24.in and names SJ24 rather
+than the Supabase address; the result goes to Supabase with `signInWithIdToken`. If Google's script can't
+load, the old redirect button shows instead. It needs the Google provider switched on in Supabase, and
+`https://sj24.in` as an authorised JavaScript origin on the Google client (Google Cloud project "SJ24 News").
+The client ID is in that file; `NEXT_PUBLIC_GOOGLE_CLIENT_ID` overrides it.
 
 ## Stories desk
 
@@ -102,6 +106,7 @@ the email link, for 15 minutes; an expired or used link sends people back to sig
 1. `cp .env.example .env.local` and fill in your Supabase URL and publishable key.
 2. Apply the SQL in `supabase/migrations/` to your Supabase project.
 3. `npm install` then `npm run dev`, and open http://localhost:3000.
+4. `npm run lint` checks the code (ESLint with Next's rules); `npx tsc --noEmit` checks types.
 
 ## Deploying
 

@@ -1,4 +1,4 @@
--- Bartalab: organization news feed. Only admins post; members comment and react.
+-- SJ24 newsroom feed (started as Bartalab). Only admins post; members comment and react.
 
 -- Profiles -----------------------------------------------------------------
 create table public.profiles (

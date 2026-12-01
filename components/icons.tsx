@@ -23,4 +23,3 @@ export const Pencil = wrap(K.Pencil, 16);
 export const Users = wrap(K.Users, 18);
 export const Newspaper = wrap(K.Newspaper, 18);
 export const LogOut = wrap(K.LogOut, 16);
-export const MessageCircle = wrap(K.MessageCircle, 16);

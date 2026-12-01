@@ -21,10 +21,10 @@ export function LiveClock({ lang }: { lang: Lang }) {
 
 function readTheme(): "light" | "dark" {
   try {
-    const saved = localStorage.getItem("sj24-theme");
-    if (saved === "light" || saved === "dark") return saved;
+    if (localStorage.getItem("sj24-theme") === "dark") return "dark";
   } catch {}
-  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  // Light unless the reader chose dark, whatever the device's setting.
+  return "light";
 }
 
 /** Light and dark reading modes, remembered on this device. */

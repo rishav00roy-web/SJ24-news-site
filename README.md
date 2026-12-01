@@ -12,7 +12,8 @@ Gramaya Foundation. Built with Next.js 15 (App Router) and Supabase.
 | `/newsroom`, `/members`, `/profile` | Newsroom feed, members and profile (sign-in required) |
 | `/login` | Newsroom sign-in |
 
-Assamese pages are the same addresses with `?lang=as`.
+Assamese pages are the same addresses with `?lang=as`. The site opens in English and light mode; a reader's
+choice of Assamese (cookie `sj24-lang`) or dark mode (browser storage) is remembered on later visits.
 
 **Stories.** Public pages read published stories from the Supabase `stories` table.
 If the table can't be reached (for example before migration `0005` is run), the site

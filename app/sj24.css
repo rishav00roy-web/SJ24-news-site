@@ -2321,6 +2321,19 @@
   color: var(--muted);
   overflow-wrap: anywhere;
 }
+.sj-reader-link {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+.sj-reader-link:hover,
+.sj-reader-link:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .sj-reader-pop button {
   min-height: 40px;
   padding: 0;

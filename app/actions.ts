@@ -148,3 +148,13 @@ export async function resetPassword(password: string) {
   store.delete(RECOVERY_COOKIE);
   return { error: null };
 }
+
+/** A reader asks to join the newsroom; an admin approves them on Members. */
+export async function requestNewsroom() {
+  const { supabase } = await requireUser();
+  const { error } = await supabase.rpc("request_newsroom");
+  if (error) return { error: "Couldn't send your request. Try again in a moment." };
+  revalidatePath("/newsroom");
+  revalidatePath("/members");
+  return { error: null };
+}

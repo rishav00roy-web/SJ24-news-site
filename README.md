@@ -65,6 +65,12 @@ photo (upload or link, with its credit), YouTube video, sources and byline.
 - The database enforces all of this (0005–0007); the desk only offers the buttons each person may use.
   Photo uploads need migration `0011`.
 
+**How a reporter joins:** either sign up at `/login` → "Join the SJ24 newsroom" (linked from the site
+footer), or sign up as a reader on the site (Google works) and pick **Join the newsroom** in the account
+menu, then press **Ask to join**. The admin approves them on **Members** and picks a role, usually
+Reporter. After that the account menu on the site shows **Stories desk** (and **Members** for admins).
+The menu button needs migration `0013`.
+
 ## Newsroom permissions
 
 - The **first account** that signs up becomes the admin. Everyone after that must be **approved by an admin** (Members page) before they can see anything.
@@ -93,6 +99,7 @@ Apply every file in `supabase/migrations/` in order (Supabase > SQL Editor):
 - `0010_reader_accounts.sql` – reader accounts for the sign-up wall (below). New sign-ups are readers; only people who sign up on the newsroom sign-in page ask to join the newsroom, and a reader can never be approved. Run after 0009.
 - `0011_story_media.sql` – the `story-media` bucket for photos uploaded from the stories desk (staff upload to their own folder), and the rule that picks the newest live story as homepage lead when the lead is taken down. Run after 0010.
 - `0012_story_rules_live.sql` – the story rules as they run on the live project: a reporter's editor-only fields are refused rather than dropped, a story in review can only be taken back by its reporter, a photo change counts as an edit, and only a live story can lead. Run after 0011.
+- `0013_newsroom_request.sql` – `request_newsroom()`: a signed-in reader (for example one who signed up with Google on a story) asks to join the newsroom; an admin then approves them on Members with a role. Run after 0012.
 
 Sending the newsletter needs an email service (for example Resend or Brevo); it isn't built yet.
 

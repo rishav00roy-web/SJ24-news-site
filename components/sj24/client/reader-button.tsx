@@ -12,14 +12,50 @@ import { ReaderSignup } from "./read-gate";
  *   loading -> out (Sign up) -> dialog open -> in (account)
  */
 const text = {
-  en: { signUp: "Sign up", account: "Your account", signOut: "Sign out", close: "Close" },
-  as: { signUp: "ছাইন আপ", account: "আপোনাৰ একাউণ্ট", signOut: "ছাইন আউট", close: "বন্ধ কৰক" },
+  en: {
+    signUp: "Sign up",
+    account: "Your account",
+    signOut: "Sign out",
+    close: "Close",
+    stories: "Stories desk",
+    members: "Members",
+    newsroom: "Newsroom",
+    join: "Join the newsroom",
+    waiting: "Newsroom request sent",
+  },
+  as: {
+    signUp: "ছাইন আপ",
+    account: "আপোনাৰ একাউণ্ট",
+    signOut: "ছাইন আউট",
+    close: "বন্ধ কৰক",
+    stories: "Stories desk",
+    members: "Members",
+    newsroom: "Newsroom",
+    join: "Join the newsroom",
+    waiting: "Newsroom request sent",
+  },
 };
+
+type Access = { role: string; approved: boolean; newsroom_request: boolean } | null;
+
+/** Where this account goes in the newsroom, if anywhere. */
+function newsroomLinks(a: Access, tx: (typeof text)["en"]) {
+  if (!a) return [];
+  if (a.approved && a.role === "admin")
+    return [
+      { href: "/newsroom/stories", label: tx.stories },
+      { href: "/members", label: tx.members },
+    ];
+  if (a.approved && (a.role === "editor" || a.role === "reporter")) return [{ href: "/newsroom/stories", label: tx.stories }];
+  if (a.approved) return [{ href: "/newsroom", label: tx.newsroom }];
+  return [{ href: "/newsroom", label: a.newsroom_request ? tx.waiting : tx.join }];
+}
 
 export function ReaderButton({ lang }: { lang: Lang }) {
   const tx = text[lang];
   // undefined: still checking; null: signed out; string: signed-in email.
   const [reader, setReader] = useState<string | null | undefined>(undefined);
+  const [access, setAccess] = useState<Access>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const menu = useRef<HTMLDetailsElement>(null);
 
@@ -31,9 +67,23 @@ export function ReaderButton({ lang }: { lang: Lang }) {
       setReader(null);
       return;
     }
-    supabase.auth.getSession().then(({ data }) => setReader(data.session?.user.email ?? null));
+    // Everyone can read their own profile row; it says whether to show the newsroom links.
+    const loadAccess = (id: string | undefined) => {
+      if (!id) return setAccess(null);
+      supabase
+        .from("profiles")
+        .select("role, approved, newsroom_request")
+        .eq("id", id)
+        .maybeSingle()
+        .then(({ data }) => setAccess((data as Access) ?? null));
+    };
+    supabase.auth.getSession().then(({ data }) => {
+      setReader(data.session?.user.email ?? null);
+      loadAccess(data.session?.user.id);
+    });
     const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
       setReader(session?.user.email ?? null);
+      loadAccess(session?.user.id);
       // Signed in from the window: close it.
       if (session?.user) dialog.current?.close();
     });
@@ -44,6 +94,7 @@ export function ReaderButton({ lang }: { lang: Lang }) {
     menu.current?.removeAttribute("open");
     await createClient().auth.signOut();
     setReader(null);
+    setAccess(null);
   }
 
   // Keep the space while checking, so the bar doesn't jump.
@@ -59,6 +110,11 @@ export function ReaderButton({ lang }: { lang: Lang }) {
         </summary>
         <div className="sj-reader-pop">
           <p>{reader}</p>
+          {newsroomLinks(access, tx).map((l) => (
+            <a key={l.href} href={l.href} className="sj-reader-link">
+              {l.label}
+            </a>
+          ))}
           <button type="button" onClick={signOut}>
             {tx.signOut}
           </button>

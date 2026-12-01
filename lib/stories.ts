@@ -84,7 +84,8 @@ export function isEditor(role: Role) {
 /** Whether this person may change this story at all (the database has the final say). */
 export function canEditStory(role: Role, userId: string, s: Pick<StoryRow, "author_id" | "status">) {
   if (isEditor(role)) return true;
-  return role === "reporter" && s.author_id === userId && (s.status === "draft" || s.status === "review");
+  // A story in review is the editors'; the reporter can only take it back (the database refuses edits).
+  return role === "reporter" && s.author_id === userId && s.status === "draft";
 }
 
 /** What a button asks the database to do with a story. */

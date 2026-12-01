@@ -200,6 +200,17 @@ export async function saveStory(id: string | null, input: StoryInput, action: St
     return { error: "Only an editor can do that." };
   }
 
+  // Taking a story back from review only moves it: the database refuses a reporter's
+  // edits while it's in review, and the form may differ in ways the reporter didn't mean.
+  if (action === "withdraw") {
+    if (!id) return { error: "Save the story first." };
+    const { data, error } = await supabase.from("stories").update({ status: "draft" }).eq("id", id).select("id");
+    if (error) return { error: friendly(error) };
+    if (!data?.length) return { error: "This story was deleted, or you can no longer change it. Refresh the page." };
+    refresh(id);
+    return { error: null, id };
+  }
+
   const built = buildRow(input, action, isEditor);
   if (typeof built === "string") return { error: built };
   const row = built;

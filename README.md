@@ -92,6 +92,7 @@ Apply every file in `supabase/migrations/` in order (Supabase > SQL Editor):
 - `0009_story_photos.sql` – one photo per story (link, description in both languages, caption, credit). The database refuses a photo without a credit; changing a photo doesn't mark a story "Updated". Adds credited Wikimedia Commons photos to the first stories. Run after 0008.
 - `0010_reader_accounts.sql` – reader accounts for the sign-up wall (below). New sign-ups are readers; only people who sign up on the newsroom sign-in page ask to join the newsroom, and a reader can never be approved. Run after 0009.
 - `0011_story_media.sql` – the `story-media` bucket for photos uploaded from the stories desk (staff upload to their own folder), and the rule that picks the newest live story as homepage lead when the lead is taken down. Run after 0010.
+- `0012_story_rules_live.sql` – the story rules as they run on the live project: a reporter's editor-only fields are refused rather than dropped, a story in review can only be taken back by its reporter, a photo change counts as an edit, and only a live story can lead. Run after 0011.
 
 Sending the newsletter needs an email service (for example Resend or Brevo); it isn't built yet.
 

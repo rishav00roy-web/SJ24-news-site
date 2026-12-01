@@ -2378,3 +2378,56 @@
   width: 100%;
   min-height: 46px;
 }
+
+/* Small phones: keep the top bar and section bar inside the screen. */
+@media (max-width: 640px) {
+  /* Sections scroll sideways if they don't fit; More stays at the end. */
+  .sj-nav-list {
+    flex: 1;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .sj-nav-list::-webkit-scrollbar {
+    display: none;
+  }
+  .sj-nav .sj-more-menu {
+    flex: none;
+  }
+}
+.sj-more-list [data-small] {
+  display: none;
+}
+@media (max-width: 440px) {
+  /* One more section moves into More, in both bars. */
+  .sj-nav-list [data-small],
+  .sj-float-links [data-small] {
+    display: none;
+  }
+  .sj-more-list [data-small] {
+    display: list-item;
+  }
+  .sj-float-mark {
+    margin-right: 0;
+  }
+  .sj-float-search {
+    margin-left: 0;
+  }
+  .sj-util-inner {
+    gap: 8px;
+  }
+  .sj-clock {
+    display: none;
+  }
+  .sj-util-inner .sj-lang {
+    margin-left: 0;
+  }
+  .sj-reader-btn {
+    margin-left: auto;
+    padding: 0 12px;
+  }
+  .sj-nav-list a,
+  .sj-nav .sj-more-menu summary {
+    padding: 0 8px;
+  }
+}

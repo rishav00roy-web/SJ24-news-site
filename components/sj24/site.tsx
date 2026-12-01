@@ -170,7 +170,8 @@ function CategoryLinks({ lang, active, onPhone, className, withHome }: NavProps 
         </li>
       )}
       {primary.map((c, i) => (
-        <li key={c.slug} data-wide={i >= onPhone || undefined}>
+        // data-small: the last one on phones also leaves on small phones.
+        <li key={c.slug} data-wide={i >= onPhone || undefined} data-small={i === onPhone - 1 || undefined}>
           <Link href={href(`/category/${c.slug}`, lang)} aria-current={active === c.slug ? "page" : undefined}>
             {t(c.name, lang)}
           </Link>
@@ -182,8 +183,8 @@ function CategoryLinks({ lang, active, onPhone, className, withHome }: NavProps 
 
 /** "More": the other sections, plus on phones the main ones that left the bar. */
 function MoreMenu({ lang, active, onPhone }: NavProps) {
-  const link = (c: Category, narrow?: boolean) => (
-    <li key={c.slug} data-narrow={narrow || undefined}>
+  const link = (c: Category, narrow?: boolean, small?: boolean) => (
+    <li key={c.slug} data-narrow={narrow || undefined} data-small={small || undefined}>
       <Link href={href(`/category/${c.slug}`, lang)} aria-current={active === c.slug ? "page" : undefined}>
         {t(c.name, lang)}
       </Link>
@@ -192,6 +193,7 @@ function MoreMenu({ lang, active, onPhone }: NavProps) {
   return (
     <NavMore label={lang === "as" ? "আৰু" : "More"} current={secondary.some((c) => c.slug === active)}>
       <ul className="sj-more-list">
+        {onPhone > 1 && link(primary[onPhone - 1], false, true)}
         {primary.slice(onPhone).map((c) => link(c, true))}
         {secondary.map((c) => link(c))}
         <li className="sj-more-districts">

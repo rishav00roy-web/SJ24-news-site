@@ -445,7 +445,10 @@ function SiteFooter({ lang }: { lang: Lang }) {
 
       <div className="sj-footer-base">
         <div className="sj-wrap">
-          <p>© {new Date().getFullYear()} SATYAMEV JAYATE 24 · www.sj24.in · Gousamuh Gramaya Foundation</p>
+          <p>
+            © {new Date().getFullYear()} SATYAMEV JAYATE 24 · www.sj24.in · Gousamuh Gramaya Foundation ·{" "}
+            <a href="/login">{as ? "নিউজৰুম (সাংবাদিকৰ বাবে)" : "Newsroom sign-in for reporters"}</a>
+          </p>
           <a href="#main" className="sj-totop">
             {as ? "ওপৰলৈ" : "Back to top"} <span aria-hidden="true">↑</span>
           </a>

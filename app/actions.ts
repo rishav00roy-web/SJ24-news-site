@@ -7,6 +7,7 @@ import { RECOVERY_COOKIE } from "@/lib/recovery";
 import { createClient } from "@/lib/supabase/server";
 import type { ReactionKind, Role } from "@/lib/types";
 import { MIN_PASSWORD } from "@/lib/passwords";
+import { checkDetails, cleanPhone, type NewsroomDetails } from "@/lib/newsroom-details";
 
 async function requireUser() {
   const supabase = await createClient();
@@ -150,6 +151,26 @@ export async function resetPassword(password: string) {
 }
 
 /** A reader asks to join the newsroom; an admin approves them on Members. */
+/** Save newsroom details (and ask to join, if not in the newsroom yet). */
+export async function submitNewsroomDetails(d: NewsroomDetails) {
+  const problem = checkDetails(d);
+  if (problem) return { error: problem };
+  const { supabase } = await requireUser();
+  const { error } = await supabase.rpc("submit_newsroom_details", {
+    p_phone: cleanPhone(d.phone),
+    p_address_line: d.addressLine,
+    p_city: d.city,
+    p_district: d.district,
+    p_pincode: d.pincode,
+    p_requested_role: d.requestedRole,
+    p_beat: d.beat,
+  });
+  if (error) return { error: "Couldn't save your details. Check them and try again." };
+  revalidatePath("/newsroom");
+  revalidatePath("/members");
+  return { error: null };
+}
+
 export async function requestNewsroom() {
   const { supabase } = await requireUser();
   const { error } = await supabase.rpc("request_newsroom");

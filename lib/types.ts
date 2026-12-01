@@ -17,6 +17,18 @@ export type Profile = { id: string; full_name: string; role: Role; approved: boo
 
 export type Member = Profile & { created_at: string; newsroom_request: boolean };
 
+/** A newsroom applicant's details, readable only by them and admins. */
+export type MemberDetails = {
+  user_id: string;
+  phone: string;
+  address_line: string;
+  city: string;
+  district: string;
+  pincode: string;
+  requested_role: "reporter" | "editor";
+  beat: string | null;
+};
+
 export type Comment = {
   id: string;
   body: string;

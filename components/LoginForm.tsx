@@ -2,6 +2,9 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { NewsroomDetailsFields } from "./NewsroomDetailsFields";
+import { checkDetails, emptyDetails, type NewsroomDetails } from "@/lib/newsroom-details";
+import { submitNewsroomDetails } from "@/app/actions";
 import { createClient } from "@/lib/supabase/client";
 import { MIN_PASSWORD } from "@/lib/passwords";
 
@@ -18,6 +21,7 @@ export function LoginForm({ linkExpired = false }: { linkExpired?: boolean }) {
   const [error, setError] = useState<string | null>(linkExpired ? LINK_EXPIRED : null);
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [details, setDetails] = useState<NewsroomDetails>(emptyDetails);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -46,6 +50,11 @@ export function LoginForm({ linkExpired = false }: { linkExpired?: boolean }) {
       return;
     }
 
+    const problem = checkDetails(details);
+    if (problem) {
+      setBusy(false);
+      return setError(problem);
+    }
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
@@ -55,13 +64,20 @@ export function LoginForm({ linkExpired = false }: { linkExpired?: boolean }) {
         emailRedirectTo: `${window.location.origin}/auth/callback`,
       },
     });
-    setBusy(false);
-    if (error) return setError(error.message);
+    if (error) {
+      setBusy(false);
+      return setError(error.message);
+    }
     if (data.session) {
-      router.replace("/newsroom/stories");
+      // Signed in straight away: save the details now. If that fails, the
+      // waiting page asks for them again.
+      await submitNewsroomDetails(details).catch(() => null);
+      setBusy(false);
+      router.replace("/newsroom");
       router.refresh();
     } else {
-      setNotice("Check your email for a confirmation link, then sign in.");
+      setBusy(false);
+      setNotice("Check your email for a confirmation link, then sign in to finish your application.");
       setMode("signin");
     }
   }
@@ -103,6 +119,7 @@ export function LoginForm({ linkExpired = false }: { linkExpired?: boolean }) {
               onChange={(e) => setEmail(e.target.value)}
             />
           </div>
+          {signup && <NewsroomDetailsFields value={details} onChange={setDetails} />}
           {!forgot && (
           <div className="field">
             <label htmlFor="password">Password</label>

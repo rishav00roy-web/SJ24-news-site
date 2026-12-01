@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { MemberRow } from "@/components/MemberRow";
 import { TopBar } from "@/components/TopBar";
 import { getSession } from "@/lib/session";
-import type { Member } from "@/lib/types";
+import type { Member, MemberDetails } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
@@ -17,6 +17,16 @@ export default async function MembersPage() {
     .returns<Member[]>();
 
   const members = data ?? [];
+  const waitingIds = members.filter((m) => !m.approved && m.newsroom_request).map((m) => m.id);
+  // Their details (phone, address, role wanted). Only admins can read these.
+  const { data: detailRows } = waitingIds.length
+    ? await supabase
+        .from("newsroom_details")
+        .select("user_id, phone, address_line, city, district, pincode, requested_role, beat")
+        .in("user_id", waitingIds)
+        .returns<MemberDetails[]>()
+    : { data: [] as MemberDetails[] };
+  const detailsOf = new Map<string, MemberDetails>((detailRows ?? []).map((d: MemberDetails) => [d.user_id, d]));
   // Asked to join the newsroom. Everyone else not approved is a reader.
   const pending = members.filter((m) => !m.approved && m.newsroom_request);
   const active = members.filter((m) => m.approved);
@@ -51,7 +61,7 @@ export default async function MembersPage() {
           ) : (
             <ul>
               {pending.map((m) => (
-                <MemberRow key={m.id} member={m} isSelf={m.id === profile.id} />
+                <MemberRow key={m.id} member={m} isSelf={m.id === profile.id} details={detailsOf.get(m.id) ?? null} />
               ))}
             </ul>
           )}

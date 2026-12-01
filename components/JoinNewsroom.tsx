@@ -1,42 +1,45 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState, useTransition, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { requestNewsroom } from "@/app/actions";
+import { submitNewsroomDetails } from "@/app/actions";
+import { NewsroomDetailsFields } from "./NewsroomDetailsFields";
+import { checkDetails, emptyDetails, type NewsroomDetails } from "@/lib/newsroom-details";
 
-/** The reader's "Ask to join" button on the newsroom's waiting page. */
+/** Asking to join the newsroom: the reader's details, then an admin decides. */
 export function JoinNewsroom() {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
+  const [details, setDetails] = useState<NewsroomDetails>(emptyDetails);
+
+  function submit(e: FormEvent) {
+    e.preventDefault();
+    const problem = checkDetails(details);
+    if (problem) return setError(problem);
+    setError(null);
+    startTransition(async () => {
+      try {
+        const res = await submitNewsroomDetails(details);
+        if (res.error) setError(res.error);
+        else router.refresh();
+      } catch {
+        setError("Couldn't send your request. Check your connection and try again.");
+      }
+    });
+  }
 
   return (
-    <>
-      <button
-        type="button"
-        className="btn btn-primary"
-        disabled={pending}
-        aria-busy={pending}
-        onClick={() =>
-          startTransition(async () => {
-            setError(null);
-            try {
-              const res = await requestNewsroom();
-              if (res.error) setError(res.error);
-              else router.refresh();
-            } catch {
-              setError("Couldn't send your request. Check your connection and try again.");
-            }
-          })
-        }
-      >
-        {pending ? "Sending…" : "Ask to join the newsroom"}
-      </button>
+    <form className="join-form" onSubmit={submit} noValidate>
+      <NewsroomDetailsFields value={details} onChange={setDetails} />
       {error && (
         <p className="error" role="alert">
           {error}
         </p>
       )}
-    </>
+      <button type="submit" className="btn btn-primary" disabled={pending} aria-busy={pending}>
+        {pending ? "Sending…" : "Ask to join the newsroom"}
+      </button>
+    </form>
   );
 }

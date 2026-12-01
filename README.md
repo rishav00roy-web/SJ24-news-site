@@ -94,6 +94,7 @@ Apply every file in `supabase/migrations/` in order (Supabase > SQL Editor):
   - Unpublishing clears the publish time, so a story put back up shows its new time.
   - "Updated" on an article only moves when something readers see changes, not for lead, priority or status changes.
   - `stage` names each story's place for the dashboard: draft, sent back, in review, scheduled, live or archived.
+- `0014_newsroom_details.sql` – contact details from people asking to join the newsroom (mobile, address, district, PIN, role wanted, beat), in their own table that only the person and admins can read. No government ID is collected. Run after 0013.
 - `0008_centenary_corrections.sql` – corrections to two of the first stories: takes down a video story whose clip turned out to be a 21-second promo rather than the ceremony, and fixes the centenary story's sources. Run after 0007.
 - `0009_story_photos.sql` – one photo per story (link, description in both languages, caption, credit). The database refuses a photo without a credit; changing a photo doesn't mark a story "Updated". Adds credited Wikimedia Commons photos to the first stories. Run after 0008.
 - `0010_reader_accounts.sql` – reader accounts for the sign-up wall (below). New sign-ups are readers; only people who sign up on the newsroom sign-in page ask to join the newsroom, and a reader can never be approved. Run after 0009.

@@ -127,7 +127,7 @@ export function Composer({ userId, name }: { userId: string; name: string }) {
           {initials(name)}
         </span>
         <label htmlFor={ids.body} className="visually-hidden">
-          What's the news?
+          What&apos;s the news?
         </label>
         <textarea
           id={ids.body}
@@ -141,7 +141,13 @@ export function Composer({ userId, name }: { userId: string; name: string }) {
 
       {preview && (
         <div className="composer-preview">
-          {isVideo ? <video src={preview} controls /> : <img src={preview} alt="Selected picture" />}
+          {isVideo ? (
+            <video src={preview} controls />
+          ) : (
+            // A local blob: preview, which next/image can't load.
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={preview} alt="Selected picture" />
+          )}
           <button type="button" className="btn btn-outline btn-sm remove" onClick={clearFile}>
             <X /> Remove
           </button>

@@ -244,11 +244,12 @@ export function SiteShell({
               </li>
             ))}
           </ul>
+          {/* Not prefetched: following a language link remembers (or forgets) the choice. */}
           <nav className="sj-lang" aria-label="Language">
-            <Link href={href(path, "en")} aria-current={lang === "en" ? "true" : undefined} hrefLang="en">
+            <Link href={path.includes("?") ? `${path}&lang=en` : `${path}?lang=en`} prefetch={false} aria-current={lang === "en" ? "true" : undefined} hrefLang="en">
               English
             </Link>
-            <Link href={href(path, "as")} aria-current={lang === "as" ? "true" : undefined} hrefLang="as" lang="as">
+            <Link href={href(path, "as")} prefetch={false} aria-current={lang === "as" ? "true" : undefined} hrefLang="as" lang="as">
               অসমীয়া
             </Link>
           </nav>

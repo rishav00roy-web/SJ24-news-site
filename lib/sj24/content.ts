@@ -59,7 +59,7 @@ function textFrom(v: unknown): Text | undefined {
 }
 
 /** A photo from the database, only if it has an https link, a description and a credit. */
-export function photoFrom(v: unknown): Photo | undefined {
+function photoFrom(v: unknown): Photo | undefined {
   if (!v || typeof v !== "object") return undefined;
   const p = v as Record<string, unknown>;
   const alt = textFrom(p.alt);

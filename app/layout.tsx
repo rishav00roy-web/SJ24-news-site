@@ -29,14 +29,11 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#0b0c0f" },
-  ],
+  themeColor: "#ffffff",
 };
 
-// Applies the saved reading mode before the first paint, so dark mode doesn't flash.
-const themeScript = `try{var t=localStorage.getItem("sj24-theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t}catch(e){}`;
+// The site opens light. A reader who picked dark mode gets it back before the first paint, so it doesn't flash.
+const themeScript = `try{var t=localStorage.getItem("sj24-theme");document.documentElement.dataset.theme=t==="dark"?"dark":"light"}catch(e){}`;
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   // Set by middleware from ?lang=as, so screen readers and search engines get the right language.

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { TopBar } from "./TopBar";
 import type { Profile } from "@/lib/types";
 
@@ -11,7 +12,7 @@ export function Pending({ profile }: { profile: Profile }) {
             <>
               <h1 className="empty-title">This is a reader account</h1>
               <p>
-                You can read every story on <a href="/">SJ24</a>. The newsroom is for SJ24&apos;s team; to join it,
+                You can read every story on <Link href="/">SJ24</Link>. The newsroom is for SJ24&apos;s team; to join it,
                 ask an SJ24 admin.
               </p>
             </>

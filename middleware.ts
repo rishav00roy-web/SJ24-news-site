@@ -2,19 +2,47 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 const PRIVATE = ["/newsroom", "/members", "/profile", "/reset-password"];
+/** Public addresses that aren't news pages: no language memory there. */
+const NOT_NEWS = ["/login", "/auth", "/api"];
+const LANG_COOKIE = "sj24-lang";
 
 export async function middleware(request: NextRequest) {
   const path = request.nextUrl.pathname;
   // The news site is public; only the newsroom tools and sign-in need the session.
   const isPrivate = PRIVATE.some((p) => path === p || path.startsWith(`${p}/`));
+  const isNews = !isPrivate && !NOT_NEWS.some((p) => path === p || path.startsWith(`${p}/`));
+
+  // The site opens in English. A reader who picks Assamese gets it again on later visits
+  // (remembered in a cookie); picking English (?lang=en) forgets it.
+  const asked = request.nextUrl.searchParams.get("lang");
+  if (isNews && request.method === "GET") {
+    if (asked === "en") {
+      const url = request.nextUrl.clone();
+      url.searchParams.delete("lang");
+      const res = NextResponse.redirect(url);
+      res.cookies.delete(LANG_COOKIE);
+      return res;
+    }
+    if (!asked && request.cookies.get(LANG_COOKIE)?.value === "as") {
+      const url = request.nextUrl.clone();
+      url.searchParams.set("lang", "as");
+      return NextResponse.redirect(url);
+    }
+  }
   // Tell the root layout which language the page is in, for <html lang>.
-  const lang = request.nextUrl.searchParams.get("lang") === "as" ? "as" : "en";
+  const lang = asked === "as" ? "as" : "en";
   const withLang = () => {
     const h = new Headers(request.headers);
     h.set("x-sj-lang", lang);
     return h;
   };
-  if (!isPrivate && !path.startsWith("/login")) return NextResponse.next({ request: { headers: withLang() } });
+  if (!isPrivate && !path.startsWith("/login")) {
+    const res = NextResponse.next({ request: { headers: withLang() } });
+    if (isNews && asked === "as") {
+      res.cookies.set(LANG_COOKIE, "as", { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
+    }
+    return res;
+  }
 
   let response = NextResponse.next({ request: { headers: withLang() } });
 

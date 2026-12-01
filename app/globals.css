@@ -942,3 +942,234 @@ time,
     margin-left: 0.25rem;
   }
 }
+
+/* Stories desk (/newsroom/stories) ------------------------------------------ */
+.desk {
+  max-width: 56rem;
+}
+.desk-lead,
+.desk-status {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+.desk-search {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.desk-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+.desk-tabs a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 36px;
+  padding: 0 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+.desk-tabs a:hover {
+  border-color: var(--muted);
+}
+.desk-tabs a[aria-current="page"] {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: var(--on-brand);
+}
+.desk-count {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.75;
+}
+.desk-list {
+  padding: 0.25rem 1rem;
+}
+.desk-list ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.desk-row {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.875rem 0;
+  border-top: 1px solid var(--line);
+}
+.desk-row:first-child {
+  border-top: none;
+}
+.desk-title {
+  font-weight: 600;
+  color: var(--text);
+  text-decoration: none;
+}
+.desk-title:hover {
+  text-decoration: underline;
+}
+.desk-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+.desk-note {
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--signal-ink);
+}
+.stage {
+  padding: 0.0625rem 0.5rem;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: var(--fs-xs);
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+.stage-sent_back {
+  background: color-mix(in srgb, var(--signal) 16%, transparent);
+  color: var(--signal-ink);
+}
+.stage-live {
+  background: #e7f6ec;
+  color: #14632f;
+}
+.stage-scheduled {
+  background: #eaf2fd;
+  color: #1d4f91;
+}
+.stage-archived {
+  background: var(--line);
+  color: var(--muted);
+}
+
+.desk-form {
+  padding: 1.25rem;
+  display: grid;
+  gap: 1.25rem;
+}
+.desk-fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  display: grid;
+  gap: 1.5rem;
+}
+.desk-fieldset:disabled {
+  opacity: 0.75;
+}
+.desk-section {
+  display: grid;
+  gap: 0.75rem;
+}
+.desk-pair,
+.desk-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem 1rem;
+}
+.desk-wide {
+  grid-column: 1 / -1;
+}
+.desk-body {
+  min-height: 18rem;
+  line-height: 1.6;
+}
+.desk-short {
+  min-height: 72px;
+}
+.desk-help {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+.desk-photo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}
+.desk-photo-preview,
+.desk-photo-empty {
+  width: 12rem;
+  aspect-ratio: 16 / 10;
+  border-radius: var(--radius-m);
+  border: 1px solid var(--line);
+  object-fit: cover;
+}
+.desk-photo-empty {
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  background: var(--brand-soft);
+}
+.desk-photo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.desk-photo-actions label {
+  cursor: pointer;
+}
+.desk-slug {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+.desk-check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600;
+  font-size: var(--fs-sm);
+}
+.desk-check input {
+  width: 1.125rem;
+  height: 1.125rem;
+  accent-color: var(--brand);
+}
+.desk-sent-back {
+  margin: 0;
+}
+.desk-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--line);
+}
+.desk-delete {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: var(--fs-sm);
+}
+
+@media (max-width: 40rem) {
+  .desk-pair,
+  .desk-grid {
+    grid-template-columns: 1fr;
+  }
+  .desk-form {
+    padding: 1rem;
+  }
+}

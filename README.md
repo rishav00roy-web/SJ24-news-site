@@ -8,7 +8,8 @@ Gramaya Foundation. Built with Next.js 15 (App Router) and Supabase.
 | --- | --- |
 | `/` | Public homepage |
 | `/news/[slug]`, `/category/[slug]`, `/district/[slug]`, `/districts`, `/search`, `/p/[slug]` | Public article, section, district, search and information pages |
-| `/newsroom`, `/members`, `/profile` | Newsroom (sign-in required) |
+| `/newsroom/stories` | Stories desk: reporters write and send stories for review, editors publish (sign-in required) |
+| `/newsroom`, `/members`, `/profile` | Newsroom feed, members and profile (sign-in required) |
 | `/login` | Newsroom sign-in |
 
 Assamese pages are the same addresses with `?lang=as`.
@@ -28,6 +29,7 @@ screen needs, straight from Wikimedia (`lib/sj24/photos.ts`); every photo shows 
 - `components/sj24/client/` – the interactive parts, one file each: header (clock, theme, floating navbar, More menu), motion (rotating words, elastic divider), line figures, homepage lead video, map band, footer crowd video (the band and crowd share their play and pause rules in `use-screen-video.ts`), newsletter form, print button.
 - `lib/sj24/` – sections and districts (`catalog.ts`), the story loader (`content.ts`), the bundled stories (`stories.json`), languages and interface text (`i18n.ts`), date formatting.
 - `lib/hairline/` – three line figures (dish, relay, loupe) copied from [Hairline](https://github.com/lucasmarkes/hairline), MIT (see `lib/hairline/LICENSE`).
+- `app/newsroom/stories/`, `components/StoryEditor.tsx`, `app/story-actions.ts`, `lib/stories.ts` – the stories desk.
 - `components/*.tsx`, `app/actions.ts` – the newsroom feed.
 - `public/footer/`, `public/band/` – the footer crowd video and the map band video (both generated with Gemini), with their stills.
 
@@ -41,6 +43,21 @@ first two paragraphs and asks for a free reader account (`components/sj24/client
 signed-in readers read everything. The count is kept in the reader's browser. The full text stays
 in the page and is marked for search engines as sign-up content. Google sign-in appears once it is
 set up in Supabase and `GOOGLE_SIGN_IN` is turned on in that file.
+
+## Stories desk
+
+Reporters, editors and admins land on **Stories** (`/newsroom/stories`) after signing in. It changes the
+news, never the site's layout: headline, summary and text in English and Assamese, section, district,
+photo (upload or link, with its credit), YouTube video, sources and byline.
+
+- **Reporters** see only their own stories. They save drafts and **send them for review**, can take a
+  story back while it waits, and see the editor's note when one is sent back. Once published, only an
+  editor can change it.
+- **Editors and admins** see every story by stage (needs review, drafts, scheduled, live, archived).
+  They can edit anything, **publish now or schedule**, **send back** with a note, unpublish, archive,
+  restore, set the **homepage lead** and the top-stories order, and add corrections. Admins can delete.
+- The database enforces all of this (0005–0007); the desk only offers the buttons each person may use.
+  Photo uploads need migration `0011`.
 
 ## Newsroom permissions
 
@@ -65,9 +82,10 @@ Apply every file in `supabase/migrations/` in order (Supabase > SQL Editor):
   - Unpublishing clears the publish time, so a story put back up shows its new time.
   - "Updated" on an article only moves when something readers see changes, not for lead, priority or status changes.
   - `stage` names each story's place for the dashboard: draft, sent back, in review, scheduled, live or archived.
+- `0008_centenary_corrections.sql` – corrections to two of the first stories: takes down a video story whose clip turned out to be a 21-second promo rather than the ceremony, and fixes the centenary story's sources. Run after 0007.
 - `0009_story_photos.sql` – one photo per story (link, description in both languages, caption, credit). The database refuses a photo without a credit; changing a photo doesn't mark a story "Updated". Adds credited Wikimedia Commons photos to the first stories. Run after 0008.
 - `0010_reader_accounts.sql` – reader accounts for the sign-up wall (below). New sign-ups are readers; only people who sign up on the newsroom sign-in page ask to join the newsroom, and a reader can never be approved. Run after 0009.
-- `0008_centenary_corrections.sql` – corrections to two of the first stories: takes down a video story whose clip turned out to be a 21-second promo rather than the ceremony, and fixes the centenary story's sources. Run after 0007.
+- `0011_story_media.sql` – the `story-media` bucket for photos uploaded from the stories desk (staff upload to their own folder), and the rule that picks the newest live story as homepage lead when the lead is taken down. Run after 0010.
 
 Sending the newsletter needs an email service (for example Resend or Brevo); it isn't built yet.
 

@@ -1,0 +1,180 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { Pending } from "@/components/Pending";
+import { TopBar } from "@/components/TopBar";
+import { categoryOf, districtOf } from "@/lib/sj24/catalog";
+import { getSession } from "@/lib/session";
+import { LIST_COLUMNS, STAGE_LABELS, isEditor, isStaff, istLabel, type Stage, type StoryRow } from "@/lib/stories";
+
+export const dynamic = "force-dynamic";
+
+type Row = Pick<
+  StoryRow,
+  | "id"
+  | "slug"
+  | "status"
+  | "stage"
+  | "kind"
+  | "category"
+  | "district"
+  | "headline_en"
+  | "headline_as"
+  | "lead"
+  | "editor_note"
+  | "author_id"
+  | "published_at"
+  | "status_changed_at"
+  | "author"
+>;
+
+type View = { key: string; label: string; stages: Stage[]; mine?: boolean; empty: string };
+
+const EDITOR_VIEWS: View[] = [
+  { key: "review", label: "Needs review", stages: ["review"], empty: "Nothing is waiting for review." },
+  { key: "drafts", label: "Drafts", stages: ["draft", "sent_back"], empty: "No drafts." },
+  { key: "scheduled", label: "Scheduled", stages: ["scheduled"], empty: "Nothing is scheduled." },
+  { key: "live", label: "Live", stages: ["live"], empty: "No live stories." },
+  { key: "archived", label: "Archived", stages: ["archived"], empty: "Nothing is archived." },
+  {
+    key: "mine",
+    label: "Mine",
+    stages: ["draft", "sent_back", "review", "scheduled", "live", "archived"],
+    mine: true,
+    empty: "You haven't written any stories yet.",
+  },
+];
+
+const REPORTER_VIEWS: View[] = [
+  { key: "working", label: "Working on", stages: ["draft", "sent_back"], mine: true, empty: "No drafts. Start a new story." },
+  { key: "review", label: "Sent for review", stages: ["review"], mine: true, empty: "Nothing is waiting for an editor." },
+  { key: "live", label: "Published", stages: ["scheduled", "live"], mine: true, empty: "None of your stories is live yet." },
+  { key: "archived", label: "Archived", stages: ["archived"], mine: true, empty: "Nothing is archived." },
+];
+
+export default async function StoriesDashboard({ searchParams }: { searchParams: Promise<{ view?: string; q?: string }> }) {
+  const { supabase, profile } = await getSession();
+  if (!profile.approved) return <Pending profile={profile} />;
+  if (!isStaff(profile.role)) redirect("/newsroom");
+
+  const editor = isEditor(profile.role);
+  const views = editor ? EDITOR_VIEWS : REPORTER_VIEWS;
+  const params = await searchParams;
+  const q = (params.q ?? "").trim();
+
+  let query = supabase.from("stories").select(LIST_COLUMNS).order("status_changed_at", { ascending: false }).limit(500);
+  // Reporters also see everyone's live stories (row security lets readers read them); the dashboard shows their own.
+  if (!editor) query = query.eq("author_id", profile.id);
+  const [{ data, error }, pendingRes] = await Promise.all([
+    query.returns<Row[]>(),
+    profile.role === "admin"
+      ? supabase.from("profiles").select("id", { count: "exact", head: true }).eq("newsroom_request", true)
+      : Promise.resolve({ count: 0 }),
+  ]);
+  const rows = data ?? [];
+
+  const inView = (v: View) => rows.filter((r) => v.stages.includes(r.stage) && (!v.mine || r.author_id === profile.id));
+  const counts = Object.fromEntries(views.map((v) => [v.key, inView(v).length]));
+  // Editors open on the review queue when something waits there, else on drafts.
+  const fallback = editor ? (counts.review ? "review" : "drafts") : counts.working || !counts.review ? "working" : "review";
+  const view = views.find((v) => v.key === params.view) ?? views.find((v) => v.key === fallback)!;
+
+  const needle = q.toLowerCase();
+  const list = q
+    ? rows.filter((r) => `${r.headline_en} ${r.headline_as} ${r.slug}`.toLowerCase().includes(needle))
+    : inView(view);
+  const lead = rows.find((r) => r.lead);
+
+  return (
+    <>
+      <a href="#stories" className="skip-link">
+        Skip to stories
+      </a>
+      <TopBar profile={profile} current="stories" pendingCount={pendingRes.count ?? 0} />
+      <main className="feed desk" id="stories">
+        <div className="feed-head">
+          <h1>Stories</h1>
+          <Link href="/newsroom/stories/new" className="btn btn-cta">
+            New story
+          </Link>
+        </div>
+
+        {editor && (
+          <p className="desk-lead">
+            {lead ? (
+              <>
+                Homepage lead: <Link href={`/newsroom/stories/${lead.id}`}>{lead.headline_en || lead.headline_as}</Link>
+              </>
+            ) : (
+              "No story is set as the homepage lead. Open a live story and tick “Homepage lead”."
+            )}
+          </p>
+        )}
+
+        {error && (
+          <p className="error" role="alert">
+            Couldn&apos;t load stories: {error.message}. Refresh the page to try again.
+          </p>
+        )}
+
+        <form className="desk-search" action="/newsroom/stories" role="search">
+          <label htmlFor="desk-q" className="visually-hidden">
+            Search stories
+          </label>
+          <input id="desk-q" name="q" type="search" className="input" placeholder="Search headlines" defaultValue={q} />
+          {q && (
+            <Link href="/newsroom/stories" className="btn btn-ghost btn-sm">
+              Clear
+            </Link>
+          )}
+        </form>
+
+        {!q && (
+          <nav className="desk-tabs" aria-label="Story stages">
+            {views.map((v) => (
+              <Link
+                key={v.key}
+                href={`/newsroom/stories?view=${v.key}`}
+                aria-current={v.key === view.key ? "page" : undefined}
+              >
+                {v.label}
+                <span className="desk-count">{counts[v.key]}</span>
+              </Link>
+            ))}
+          </nav>
+        )}
+
+        <section className="card desk-list" aria-label={q ? `Stories matching ${q}` : view.label}>
+          {list.length === 0 ? (
+            <p className="muted-line">{q ? `No story matches “${q}”.` : view.empty}</p>
+          ) : (
+            <ul>
+              {list.map((r) => (
+                <li key={r.id} className="desk-row">
+                  <Link href={`/newsroom/stories/${r.id}`} className="desk-title">
+                    {r.headline_en || r.headline_as || "Untitled story"}
+                  </Link>
+                  <span className="desk-meta">
+                    <span className={`stage stage-${r.stage}`}>{STAGE_LABELS[r.stage]}</span>
+                    {r.lead && <span className="pin-tag">Lead</span>}
+                    {r.kind !== "story" && <span>{r.kind === "video" ? "Video" : "Photo"}</span>}
+                    <span>{categoryOf(r.category)?.name.en ?? r.category}</span>
+                    {r.district && <span>{districtOf(r.district)?.name.en ?? r.district}</span>}
+                    {editor && <span>{r.author?.full_name ?? "SJ24 Desk"}</span>}
+                    <span>
+                      {r.stage === "scheduled" && r.published_at
+                        ? `Goes live ${istLabel(r.published_at)}`
+                        : r.stage === "live" && r.published_at
+                          ? `Live since ${istLabel(r.published_at)}`
+                          : `Changed ${istLabel(r.status_changed_at)}`}
+                    </span>
+                  </span>
+                  {r.stage === "sent_back" && r.editor_note && <p className="desk-note">Editor: {r.editor_note}</p>}
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </main>
+    </>
+  );
+}

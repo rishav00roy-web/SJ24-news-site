@@ -41,8 +41,9 @@ Annnimate starter pack and rewritten without GSAP.
 Anyone can read the homepage's main story and two more stories. After that a story shows its
 first two paragraphs and asks for a free reader account (`components/sj24/client/read-gate.tsx`);
 signed-in readers read everything. The count is kept in the reader's browser. The full text stays
-in the page and is marked for search engines as sign-up content. Google sign-in appears once it is
-set up in Supabase and `GOOGLE_SIGN_IN` is turned on in that file.
+in the page and is marked for search engines as sign-up content. Readers can also continue with Google
+(`GOOGLE_SIGN_IN` in that file); it needs the Google provider switched on in Supabase, with
+`https://sj24.in/auth/callback` in Supabase's allowed redirect URLs.
 
 ## Stories desk
 

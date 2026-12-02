@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useRef, useState, useTransition } from "react";
-import { deleteStory, saveStory, translateToEnglish, type StoryInput } from "@/app/story-actions";
+import { deleteStory, saveStory, translateStory, type StoryInput } from "@/app/story-actions";
 import { categories, districts } from "@/lib/sj24/catalog";
 import { createClient } from "@/lib/supabase/client";
 import {
@@ -145,45 +145,54 @@ export function StoryEditor({
     });
   }
 
-  const hasAssamese = [form.headlineAs, form.subheadlineAs, form.bodyAs, form.photoAltAs, form.photoCaptionAs, form.correctionAs].some((t) =>
-    t.trim(),
-  );
-  const hasEnglish = [form.headlineEn, form.subheadlineEn, form.bodyEn, form.photoAltEn, form.photoCaptionEn, form.correctionEn].some((t) =>
-    t.trim(),
-  );
+  const KEYS = {
+    en: { headline: "headlineEn", subheadline: "subheadlineEn", body: "bodyEn", photoAlt: "photoAltEn", photoCaption: "photoCaptionEn", correction: "correctionEn" },
+    as: { headline: "headlineAs", subheadline: "subheadlineAs", body: "bodyAs", photoAlt: "photoAltAs", photoCaption: "photoCaptionAs", correction: "correctionAs" },
+  } as const;
+  const LANG_LABEL = { en: "English", as: "অসমীয়া" } as const;
+  // The button translates from the tab you're on into the other language.
+  const from = lang;
+  const to = lang === "as" ? "en" : "as";
+  const hasText = (l: "en" | "as") => Object.values(KEYS[l]).some((k) => form[k].trim());
+  const hasSource = hasText(from);
 
-  /** Fills the English fields from the Assamese, for a person to check before publishing. */
+  /** Fills the other language's fields from this one, for a person to check before publishing. */
   async function translate() {
     setError(null);
     setDone(null);
     setConfirmTranslate(false);
     setTranslating(true);
+    const src = KEYS[from];
+    const dst = KEYS[to];
     try {
-      const res = await translateToEnglish({
-        headlineAs: form.headlineAs,
-        subheadlineAs: form.subheadlineAs,
-        bodyAs: form.bodyAs,
-        photoAltAs: form.photoAltAs,
-        photoCaptionAs: form.photoCaptionAs,
-        correctionAs: editor ? form.correctionAs : "",
-      });
+      const res = await translateStory(
+        {
+          headline: form[src.headline],
+          subheadline: form[src.subheadline],
+          body: form[src.body],
+          photoAlt: form[src.photoAlt],
+          photoCaption: form[src.photoCaption],
+          correction: editor ? form[src.correction] : "",
+        },
+        from,
+      );
       if (res.error !== null) return setError(res.error);
       setForm((f) => {
-        const next = {
+        const next: StoryInput = {
           ...f,
-          headlineEn: res.headlineEn,
-          subheadlineEn: res.subheadlineEn,
-          bodyEn: res.bodyEn,
-          photoAltEn: res.photoAltEn,
-          photoCaptionEn: res.photoCaptionEn,
-          ...(editor ? { correctionEn: res.correctionEn } : {}),
+          [dst.headline]: res.headline,
+          [dst.subheadline]: res.subheadline,
+          [dst.body]: res.body,
+          [dst.photoAlt]: res.photoAlt,
+          [dst.photoCaption]: res.photoCaption,
+          ...(editor ? { [dst.correction]: res.correction } : {}),
         };
-        if (!slugTouched) next.slug = slugify(res.headlineEn);
+        if (to === "en" && !slugTouched) next.slug = slugify(res.headline);
         return next;
       });
-      setLang("en");
+      setLang(to);
       setDone(
-        `English filled in by machine translation (${ENGINE_NAMES[res.engine]}). Read it through and fix names and facts, then save.`,
+        `${to === "en" ? "English" : "Assamese"} filled in by machine translation (${ENGINE_NAMES[res.engine]}). Read it through and fix names and facts, then save.`,
       );
     } catch {
       setError("Couldn't translate. Check your connection and try again.");
@@ -292,17 +301,17 @@ export function StoryEditor({
       >
         <div className="desk-langbar" role="group" aria-label="Language you're writing in">
           <div className="desk-seg">
-            <button type="button" aria-pressed={!as} onClick={() => setLang("en")}>
+            <button type="button" aria-pressed={!as} onClick={() => { setLang("en"); setConfirmTranslate(false); }}>
               English
             </button>
-            <button type="button" aria-pressed={as} onClick={() => setLang("as")} lang="as">
+            <button type="button" aria-pressed={as} onClick={() => { setLang("as"); setConfirmTranslate(false); }} lang="as">
               অসমীয়া {asDone ? <span aria-label="written">✓</span> : <small>optional</small>}
             </button>
           </div>
           <div className="desk-translate">
             {confirmTranslate ? (
               <>
-                <span>Replace the English that&apos;s already written?</span>
+                <span lang={to === "as" ? "as" : undefined}>Replace the {LANG_LABEL[to]} that&apos;s already written?</span>
                 <button type="button" className="btn btn-outline btn-sm" disabled={busy} onClick={translate}>
                   Replace
                 </button>
@@ -314,12 +323,12 @@ export function StoryEditor({
               <button
                 type="button"
                 className="btn btn-outline btn-sm"
-                disabled={!editable || busy || !hasAssamese}
+                disabled={!editable || busy || !hasSource}
                 aria-busy={translating}
-                title={hasAssamese ? "Fill the English from the Assamese" : "Write the Assamese first"}
-                onClick={() => (hasEnglish ? setConfirmTranslate(true) : translate())}
+                title={hasSource ? `Fill the ${LANG_LABEL[to]} from the ${LANG_LABEL[from]}` : `Write the ${LANG_LABEL[from]} first`}
+                onClick={() => (hasText(to) ? setConfirmTranslate(true) : translate())}
               >
-                {translating ? "Translating…" : "Translate অসমীয়া → English"}
+                {translating ? "Translating…" : `Translate ${LANG_LABEL[from]} → ${LANG_LABEL[to]}`}
               </button>
             )}
           </div>
@@ -373,7 +382,7 @@ export function StoryEditor({
               <small id={id("bhelp")} className="desk-help">
                 {as
                   ? "Use the same number of paragraphs as the English. Readers see the English wherever the Assamese is empty."
-                  : "Writing in Assamese? Switch to অসমীয়া at the top, write there, then press Translate to fill the English."}
+                  : "Write in either language, then press Translate at the top to fill the other one."}
               </small>
             </div>
           </section>

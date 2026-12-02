@@ -81,6 +81,8 @@ function buildRow(input: StoryInput, action: StoryAction, isEditor: boolean) {
     return `The English text has ${en.length} paragraphs and the Assamese ${as.length}. Give both the same number, separated by blank lines.`;
   }
   const going = action === "submit" || action === "publish";
+  if (going && !headlineAs) return "Add the Assamese headline before sending the story on.";
+  if (going && !as.length && input.kind === "story") return "Write the story in Assamese before sending it on.";
   if (going && !headlineEn) return "Add the English headline before sending the story on. Press \"Translate Assamese to English\" to fill it in.";
   if (going && !en.length && input.kind === "story") return "Write the story's text before sending it on.";
 

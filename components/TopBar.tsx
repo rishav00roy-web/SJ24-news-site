@@ -5,6 +5,9 @@ import { LogOut, Newspaper, Pencil, Users } from "./icons";
 import { isStaff } from "@/lib/stories";
 import type { Profile } from "@/lib/types";
 
+/** The Feed button is hidden for now; the page still works at /newsroom. Set to true to bring it back. */
+const SHOW_FEED = false;
+
 export function TopBar({
   profile,
   current,
@@ -30,8 +33,7 @@ export function TopBar({
                 <Pencil /> Stories
               </Link>
             )}
-            {/* Feed hidden for now (Rishav, 2026-12-02); /newsroom still works for members. */}
-            {!isStaff(profile.role) && (
+            {SHOW_FEED && (
               <Link href="/newsroom" aria-current={current === "feed" ? "page" : undefined}>
                 <Newspaper /> Feed
               </Link>

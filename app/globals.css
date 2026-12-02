@@ -1167,6 +1167,10 @@ time,
 
 /* English / Assamese switch: stays under the top bar while you write. */
 .desk-langbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
   position: sticky;
   top: var(--topbar-h, 57px);
   z-index: 3;
@@ -1333,6 +1337,14 @@ time,
   align-items: center;
   gap: 0.25rem;
 }
+.desk-translate {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem 0.75rem;
+  font-size: var(--fs-sm);
+}
+
 .desk-delete {
   margin-left: auto;
   display: inline-flex;

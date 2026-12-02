@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useRef, useState, useTransition } from "react";
-import { deleteStory, saveStory, type StoryInput } from "@/app/story-actions";
+import { deleteStory, saveStory, translateToEnglish, type StoryInput } from "@/app/story-actions";
 import { categories, districts } from "@/lib/sj24/catalog";
 import { createClient } from "@/lib/supabase/client";
 import {
@@ -55,6 +55,8 @@ function initialInput(story: StoryRow | null, userName: string): StoryInput {
   };
 }
 
+const ENGINE_NAMES = { bhashini: "Bhashini", google: "Google", mymemory: "MyMemory" } as const;
+
 const DONE: Partial<Record<StoryAction, string>> = {
   save: "Saved.",
   submit: "Sent to the editors for review.",
@@ -87,6 +89,8 @@ export function StoryEditor({
   const [uploading, setUploading] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [lang, setLang] = useState<"en" | "as">("en");
+  const [translating, setTranslating] = useState(false);
+  const [confirmTranslate, setConfirmTranslate] = useState(false);
   const [pending, startTransition] = useTransition();
   const fileRef = useRef<HTMLInputElement>(null);
   const uid = useId();
@@ -98,7 +102,7 @@ export function StoryEditor({
   const editable = !story || canEditStory(role, userId, story);
   // A live story's address is already shared; changing it breaks links.
   const slugLocked = status === "published" || status === "archived";
-  const busy = pending || uploading;
+  const busy = pending || uploading || translating;
 
   function set<K extends keyof StoryInput>(key: K, value: StoryInput[K]) {
     setDone(null);
@@ -139,6 +143,53 @@ export function StoryEditor({
       if (res.error) return setError(res.error);
       router.replace("/newsroom/stories");
     });
+  }
+
+  const hasAssamese = [form.headlineAs, form.subheadlineAs, form.bodyAs, form.photoAltAs, form.photoCaptionAs, form.correctionAs].some((t) =>
+    t.trim(),
+  );
+  const hasEnglish = [form.headlineEn, form.subheadlineEn, form.bodyEn, form.photoAltEn, form.photoCaptionEn, form.correctionEn].some((t) =>
+    t.trim(),
+  );
+
+  /** Fills the English fields from the Assamese, for a person to check before publishing. */
+  async function translate() {
+    setError(null);
+    setDone(null);
+    setConfirmTranslate(false);
+    setTranslating(true);
+    try {
+      const res = await translateToEnglish({
+        headlineAs: form.headlineAs,
+        subheadlineAs: form.subheadlineAs,
+        bodyAs: form.bodyAs,
+        photoAltAs: form.photoAltAs,
+        photoCaptionAs: form.photoCaptionAs,
+        correctionAs: editor ? form.correctionAs : "",
+      });
+      if (res.error !== null) return setError(res.error);
+      setForm((f) => {
+        const next = {
+          ...f,
+          headlineEn: res.headlineEn,
+          subheadlineEn: res.subheadlineEn,
+          bodyEn: res.bodyEn,
+          photoAltEn: res.photoAltEn,
+          photoCaptionEn: res.photoCaptionEn,
+          ...(editor ? { correctionEn: res.correctionEn } : {}),
+        };
+        if (!slugTouched) next.slug = slugify(res.headlineEn);
+        return next;
+      });
+      setLang("en");
+      setDone(
+        `English filled in by machine translation (${ENGINE_NAMES[res.engine]}). Read it through and fix names and facts, then save.`,
+      );
+    } catch {
+      setError("Couldn't translate. Check your connection and try again.");
+    } finally {
+      setTranslating(false);
+    }
   }
 
   async function upload(file: File | undefined) {
@@ -248,6 +299,30 @@ export function StoryEditor({
               অসমীয়া {asDone ? <span aria-label="written">✓</span> : <small>optional</small>}
             </button>
           </div>
+          <div className="desk-translate">
+            {confirmTranslate ? (
+              <>
+                <span>Replace the English that&apos;s already written?</span>
+                <button type="button" className="btn btn-outline btn-sm" disabled={busy} onClick={translate}>
+                  Replace
+                </button>
+                <button type="button" className="btn btn-ghost btn-sm" onClick={() => setConfirmTranslate(false)}>
+                  Keep
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                className="btn btn-outline btn-sm"
+                disabled={!editable || busy || !hasAssamese}
+                aria-busy={translating}
+                title={hasAssamese ? "Fill the English from the Assamese" : "Write the Assamese first"}
+                onClick={() => (hasEnglish ? setConfirmTranslate(true) : translate())}
+              >
+                {translating ? "Translating…" : "Translate অসমীয়া → English"}
+              </button>
+            )}
+          </div>
         </div>
 
         <fieldset disabled={!editable || busy} className="desk-fieldset">
@@ -298,7 +373,7 @@ export function StoryEditor({
               <small id={id("bhelp")} className="desk-help">
                 {as
                   ? "Use the same number of paragraphs as the English. Readers see the English wherever the Assamese is empty."
-                  : "Assamese is optional: switch to অসমীয়া at the top to add it."}
+                  : "Writing in Assamese? Switch to অসমীয়া at the top, write there, then press Translate to fill the English."}
               </small>
             </div>
           </section>

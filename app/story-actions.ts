@@ -4,7 +4,7 @@ import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { categories, districts } from "@/lib/sj24/catalog";
 import { createClient } from "@/lib/supabase/server";
-import { translateTexts } from "@/lib/translate";
+import { translateTexts, type Engine } from "@/lib/translate";
 import {
   NEXT_STATUS,
   SLUG_RE,
@@ -268,7 +268,7 @@ export type TranslateOutput =
   | { error: string }
   | {
       error: null;
-      engine: "bhashini" | "google";
+      engine: Engine;
       headlineEn: string;
       subheadlineEn: string;
       bodyEn: string;

@@ -55,6 +55,8 @@ function initialInput(story: StoryRow | null, userName: string): StoryInput {
   };
 }
 
+const ENGINE_NAMES = { bhashini: "Bhashini", google: "Google", mymemory: "MyMemory" } as const;
+
 const DONE: Partial<Record<StoryAction, string>> = {
   save: "Saved.",
   submit: "Sent to the editors for review.",
@@ -179,7 +181,7 @@ export function StoryEditor({
         return next;
       });
       setDone(
-        `English filled in by machine translation (${res.engine === "bhashini" ? "Bhashini" : "Google"}). Read it through and fix names and facts, then save.`,
+        `English filled in by machine translation (${ENGINE_NAMES[res.engine]}). Read it through and fix names and facts, then save.`,
       );
     } catch {
       setError("Couldn't translate. Check your connection and try again.");

@@ -20,10 +20,15 @@ const assameseSerif = Noto_Serif_Bengali({
 const figtree = Figtree({ subsets: ["latin"], variable: "--font-figtree", display: "swap", preload: false });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://www.sj24.in"),
+  metadataBase: new URL("https://sj24.in"),
   title: { default: "SATYAMEV JAYATE 24 | The truth is rising.", template: "%s | SJ24" },
   description: "News from Assam, the Northeast, India and the world, in Assamese and English.",
-  openGraph: { siteName: "SATYAMEV JAYATE 24", images: [{ url: "/brand/sj24-share.jpg", width: 1200, height: 630 }] },
+  openGraph: {
+    type: "website",
+    siteName: "SATYAMEV JAYATE 24",
+    images: [{ url: "/brand/sj24-share.jpg", width: 1200, height: 630, alt: "SATYAMEV JAYATE 24" }],
+  },
+  twitter: { card: "summary_large_image", images: ["/brand/sj24-share.jpg"] },
 };
 
 export const viewport: Viewport = {

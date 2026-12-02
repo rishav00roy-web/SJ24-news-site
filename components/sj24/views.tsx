@@ -9,10 +9,10 @@ import { HeroVideo } from "./client/hero-video";
 import { contact, pages, titlesAs, type ContactKey } from "@/lib/sj24/pages";
 import { ReadGate } from "./client/read-gate";
 import { ElasticDivider } from "./client/motion";
-import { PrintButton } from "./client/print-button";
+import { ShareBar } from "./client/share-bar";
 import { AdSlot, Kicker, Picture, SectionHead, SiteShell, StoryCard, infoPages } from "./site";
 
-const SITE = "https://www.sj24.in";
+const SITE = "https://sj24.in";
 
 function TopStories({ lang, stories }: { lang: Lang; stories: Story[] }) {
   const top = topStories(stories);
@@ -257,11 +257,13 @@ export function ArticleView({ story, lang, stories }: { story: Story; lang: Lang
   const title = t(story.headline, lang);
   // The homepage's main story is always free to read.
   const free = homepageLead(stories).lead?.slug === story.slug;
-  const shares = [
-    ["WhatsApp", `https://wa.me/?text=${encodeURIComponent(`${title} ${url}`)}`],
-    ["Facebook", `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`],
-    ["X", `https://x.com/intent/post?text=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}`],
-  ];
+  const shareUrl = lang === "as" ? `${url}?lang=as` : url;
+  const shareLabels = {
+    share: t(ui.share, lang),
+    copy: t(ui.copyLink, lang),
+    copied: t(ui.copied, lang),
+    more: t(ui.moreShare, lang),
+  };
   return (
     <SiteShell lang={lang} path={`/news/${story.slug}`} active={story.category}>
       <div className="sj-wrap sj-article-layout">
@@ -287,6 +289,7 @@ export function ArticleView({ story, lang, stories }: { story: Story; lang: Lang
               )}
             </p>
           </div>
+          <ShareBar url={shareUrl} title={title} labels={shareLabels} compact />
 
           {story.youtube ? (
             <figure className="sj-article-figure">
@@ -373,15 +376,7 @@ export function ArticleView({ story, lang, stories }: { story: Story; lang: Lang
             </section>
           )}
 
-          <div className="sj-share" aria-label={t(ui.share, lang)}>
-            <span>{t(ui.share, lang)}</span>
-            {shares.map(([name, link]) => (
-              <a key={name} href={link} className="sj-share-btn" target="_blank" rel="noopener noreferrer">
-                {name}
-              </a>
-            ))}
-            <PrintButton label={t(ui.print, lang)} />
-          </div>
+          <ShareBar url={shareUrl} title={title} labels={{ ...shareLabels, print: t(ui.print, lang) }} />
 
           <ul className="sj-tags" aria-label="Tags">
             {story.tags.map((tag) => {

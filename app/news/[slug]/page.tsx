@@ -12,6 +12,13 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const lang = getLang((await searchParams).lang);
   const title = t(story.headline, lang);
   const description = t(story.subheadline, lang);
+  const path = lang === "as" ? `/news/${story.slug}?lang=as` : `/news/${story.slug}`;
+  // Link previews (WhatsApp, Facebook, X) use the story's own picture, else the SJ24 card.
+  const image = story.youtube
+    ? { url: youtubeThumb(story.youtube.id), alt: title }
+    : story.photo
+      ? { url: story.photo.src, alt: t(story.photo.alt, lang) }
+      : { url: "/brand/sj24-share.jpg", width: 1200, height: 630, alt: "SATYAMEV JAYATE 24" };
   return {
     title,
     description,
@@ -20,14 +27,14 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
       type: "article",
       title,
       description,
+      url: path,
       publishedTime: story.publishedAt,
+      ...(story.updatedAt ? { modifiedTime: story.updatedAt } : {}),
       siteName: "SATYAMEV JAYATE 24",
-      ...(story.youtube
-        ? { images: [youtubeThumb(story.youtube.id)] }
-        : story.photo
-          ? { images: [{ url: story.photo.src, alt: t(story.photo.alt, lang) }] }
-          : {}),
+      locale: lang === "as" ? "as_IN" : "en_IN",
+      images: [image],
     },
+    twitter: { card: "summary_large_image", title, description, images: [image.url] },
   };
 }
 

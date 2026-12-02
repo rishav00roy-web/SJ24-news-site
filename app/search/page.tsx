@@ -15,5 +15,5 @@ export default async function Search({ searchParams }: Props) {
         ),
       )
     : [];
-  return <ListView lang={lang} title={`${t(ui.results, lang)}: “${sp.q ?? ""}”`} path="/search" items={items} />;
+  return <ListView lang={lang} title={q ? `${t(ui.results, lang)}: “${(sp.q ?? "").trim()}”` : t(ui.search, lang)} path="/search" items={items} />;
 }

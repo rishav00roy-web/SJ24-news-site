@@ -18,7 +18,7 @@ export function TopBar({
   return (
     <header className="topbar">
       <div className="topbar-inner">
-        <Link href="/newsroom" className="brand" aria-label="SJ24 newsroom home">
+        <Link href={isStaff(profile.role) ? "/newsroom/stories" : "/newsroom"} className="brand" aria-label="SJ24 newsroom home">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/sj24-icon-96.png" alt="" width={32} height={32} />
           <span className="brand-name">SJ24 Newsroom</span>
@@ -30,9 +30,12 @@ export function TopBar({
                 <Pencil /> Stories
               </Link>
             )}
-            <Link href="/newsroom" aria-current={current === "feed" ? "page" : undefined}>
-              <Newspaper /> Feed
-            </Link>
+            {/* Feed hidden for now (Rishav, 2026-12-02); /newsroom still works for members. */}
+            {!isStaff(profile.role) && (
+              <Link href="/newsroom" aria-current={current === "feed" ? "page" : undefined}>
+                <Newspaper /> Feed
+              </Link>
+            )}
             {isAdmin && (
               <Link href="/members" aria-current={current === "members" ? "page" : undefined}>
                 <Users /> Members

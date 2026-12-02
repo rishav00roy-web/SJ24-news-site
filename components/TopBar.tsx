@@ -5,6 +5,9 @@ import { LogOut, Newspaper, Pencil, Users } from "./icons";
 import { isStaff } from "@/lib/stories";
 import type { Profile } from "@/lib/types";
 
+/** The Feed button is hidden for now; the page still works at /newsroom. Set to true to bring it back. */
+const SHOW_FEED = false;
+
 export function TopBar({
   profile,
   current,
@@ -18,7 +21,7 @@ export function TopBar({
   return (
     <header className="topbar">
       <div className="topbar-inner">
-        <Link href="/newsroom" className="brand" aria-label="SJ24 newsroom home">
+        <Link href={isStaff(profile.role) ? "/newsroom/stories" : "/newsroom"} className="brand" aria-label="SJ24 newsroom home">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/sj24-icon-96.png" alt="" width={32} height={32} />
           <span className="brand-name">SJ24 Newsroom</span>
@@ -30,9 +33,11 @@ export function TopBar({
                 <Pencil /> Stories
               </Link>
             )}
-            <Link href="/newsroom" aria-current={current === "feed" ? "page" : undefined}>
-              <Newspaper /> Feed
-            </Link>
+            {SHOW_FEED && (
+              <Link href="/newsroom" aria-current={current === "feed" ? "page" : undefined}>
+                <Newspaper /> Feed
+              </Link>
+            )}
             {isAdmin && (
               <Link href="/members" aria-current={current === "members" ? "page" : undefined}>
                 <Users /> Members

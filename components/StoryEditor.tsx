@@ -88,7 +88,7 @@ export function StoryEditor({
   const [done, setDone] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const [lang, setLang] = useState<"en" | "as">("en");
+  const [lang, setLang] = useState<"en" | "as">("as");
   const [translating, setTranslating] = useState(false);
   const [confirmTranslate, setConfirmTranslate] = useState(false);
   const [pending, startTransition] = useTransition();
@@ -237,7 +237,8 @@ export function StoryEditor({
   // The English and Assamese versions of one field share a slot; the switch at the top picks which.
   const L = <E extends keyof StoryInput, A extends keyof StoryInput>(en: E, asKey: A) => (as ? asKey : en);
   const langAttr = as ? "as" : undefined;
-  const asDone = Boolean(form.headlineAs.trim() || form.bodyAs.trim());
+  const asDone = Boolean(form.headlineAs.trim() && form.bodyAs.trim());
+  const enDone = Boolean(form.headlineEn.trim() && form.bodyEn.trim());
 
   // The one or two buttons that move the story on; everything rarer sits below the form.
   const primary: { label: string; action: StoryAction | "note"; tone: "cta" | "outline" | "ghost" }[] = [];
@@ -301,11 +302,11 @@ export function StoryEditor({
       >
         <div className="desk-langbar" role="group" aria-label="Language you're writing in">
           <div className="desk-seg">
-            <button type="button" aria-pressed={!as} onClick={() => { setLang("en"); setConfirmTranslate(false); }}>
-              English
-            </button>
             <button type="button" aria-pressed={as} onClick={() => { setLang("as"); setConfirmTranslate(false); }} lang="as">
-              অসমীয়া {asDone ? <span aria-label="written">✓</span> : <small>optional</small>}
+              অসমীয়া {asDone && <span aria-label="written">✓</span>}
+            </button>
+            <button type="button" aria-pressed={!as} onClick={() => { setLang("en"); setConfirmTranslate(false); }}>
+              English {enDone && <span aria-label="written">✓</span>}
             </button>
           </div>
           <div className="desk-translate">
@@ -381,8 +382,8 @@ export function StoryEditor({
               />
               <small id={id("bhelp")} className="desk-help">
                 {as
-                  ? "Use the same number of paragraphs as the English. Readers see the English wherever the Assamese is empty."
-                  : "Write in either language, then press Translate at the top to fill the other one."}
+                  ? "Write in Assamese, then press Translate at the top to fill the English. Both are needed before the story goes on."
+                  : "Check the English, or write it here and press Translate to fill the Assamese. Keep the same number of paragraphs in both."}
               </small>
             </div>
           </section>

@@ -145,30 +145,37 @@ export default async function StoriesDashboard({ searchParams }: { searchParams:
 
         <section className="card desk-list" aria-label={q ? `Stories matching ${q}` : view.label}>
           {list.length === 0 ? (
-            <p className="muted-line">{q ? `No story matches “${q}”.` : view.empty}</p>
+            <div className="desk-empty">
+              <p>{q ? `No story matches “${q}”.` : view.empty}</p>
+              {!q && (view.key === "working" || view.key === "drafts" || view.key === "mine") && (
+                <Link href="/newsroom/stories/new" className="btn btn-primary">
+                  Write a story
+                </Link>
+              )}
+            </div>
           ) : (
             <ul>
               {list.map((r) => (
                 <li key={r.id} className="desk-row">
-                  <Link href={`/newsroom/stories/${r.id}`} className="desk-title">
-                    {r.headline_en || r.headline_as || "Untitled story"}
-                  </Link>
-                  <span className="desk-meta">
-                    <span className={`stage stage-${r.stage}`}>{STAGE_LABELS[r.stage]}</span>
-                    {r.lead && <span className="pin-tag">Lead</span>}
-                    {r.kind !== "story" && <span>{r.kind === "video" ? "Video" : "Photo"}</span>}
-                    <span>{categoryOf(r.category)?.name.en ?? r.category}</span>
-                    {r.district && <span>{districtOf(r.district)?.name.en ?? r.district}</span>}
-                    {editor && <span>{r.author?.full_name ?? "SJ24 Desk"}</span>}
-                    <span>
-                      {r.stage === "scheduled" && r.published_at
-                        ? `Goes live ${istLabel(r.published_at)}`
-                        : r.stage === "live" && r.published_at
-                          ? `Live since ${istLabel(r.published_at)}`
-                          : `Changed ${istLabel(r.status_changed_at)}`}
+                  <Link href={`/newsroom/stories/${r.id}`}>
+                    <span className="desk-title">{r.headline_en || r.headline_as || "Untitled story"}</span>
+                    <span className="desk-meta">
+                      <span className={`stage stage-${r.stage}`}>{STAGE_LABELS[r.stage]}</span>
+                      {r.lead && <span className="pin-tag">Lead</span>}
+                      {r.kind !== "story" && <span>{r.kind === "video" ? "Video" : "Photo"}</span>}
+                      <span>{categoryOf(r.category)?.name.en ?? r.category}</span>
+                      {r.district && <span>{districtOf(r.district)?.name.en ?? r.district}</span>}
+                      {editor && <span>{r.author?.full_name ?? "SJ24 Desk"}</span>}
+                      <span>
+                        {r.stage === "scheduled" && r.published_at
+                          ? `Goes live ${istLabel(r.published_at)}`
+                          : r.stage === "live" && r.published_at
+                            ? `Live since ${istLabel(r.published_at)}`
+                            : `Changed ${istLabel(r.status_changed_at)}`}
+                      </span>
                     </span>
-                  </span>
-                  {r.stage === "sent_back" && r.editor_note && <p className="desk-note">Editor: {r.editor_note}</p>}
+                    {r.stage === "sent_back" && r.editor_note && <span className="desk-note">Editor: {r.editor_note}</span>}
+                  </Link>
                 </li>
               ))}
             </ul>

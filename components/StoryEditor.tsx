@@ -86,6 +86,7 @@ export function StoryEditor({
   const [done, setDone] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [lang, setLang] = useState<"en" | "as">("en");
   const [pending, startTransition] = useTransition();
   const fileRef = useRef<HTMLInputElement>(null);
   const uid = useId();
@@ -172,13 +173,31 @@ export function StoryEditor({
   }
 
   const kinds = Object.keys(KIND_LABELS) as StoryKind[];
+  const as = lang === "as";
+  // The English and Assamese versions of one field share a slot; the switch at the top picks which.
+  const L = <E extends keyof StoryInput, A extends keyof StoryInput>(en: E, asKey: A) => (as ? asKey : en);
+  const langAttr = as ? "as" : undefined;
+  const asDone = Boolean(form.headlineAs.trim() || form.bodyAs.trim());
+
+  // The one or two buttons that move the story on; everything rarer sits below the form.
+  const primary: { label: string; action: StoryAction | "note"; tone: "cta" | "outline" | "ghost" }[] = [];
+  if (!editor && editable && status === "draft") primary.push({ label: "Send for review", action: "submit", tone: "cta" });
+  if (!editor && story && status === "review" && story.author_id === userId)
+    primary.push({ label: "Take back to drafts", action: "withdraw", tone: "outline" });
+  if (editor && status === "review")
+    primary.push(showNote ? { label: "Send back with note", action: "send_back", tone: "outline" } : { label: "Send back…", action: "note", tone: "outline" });
+  if (editor && status !== "published" && status !== "archived")
+    primary.push({ label: form.publishAt ? "Schedule" : "Publish now", action: "publish", tone: "cta" });
+  if (editor && status === "archived") primary.push({ label: "Restore to drafts", action: "restore", tone: "outline" });
+
+  const hasMore: boolean = Boolean(story) && ((editor && status !== "archived") || role === "admin");
 
   return (
     <main className="feed desk desk-editor">
       <div className="feed-head">
         <h1>{story ? "Edit story" : "New story"}</h1>
         <Link href="/newsroom/stories" className="btn btn-ghost btn-sm">
-          All stories
+          ← All stories
         </Link>
       </div>
 
@@ -214,53 +233,92 @@ export function StoryEditor({
       )}
 
       <form
-        className="card desk-form"
+        className="desk-form"
         onSubmit={(e) => {
           e.preventDefault();
           run("save");
         }}
       >
+        <div className="desk-langbar" role="group" aria-label="Language you're writing in">
+          <div className="desk-seg">
+            <button type="button" aria-pressed={!as} onClick={() => setLang("en")}>
+              English
+            </button>
+            <button type="button" aria-pressed={as} onClick={() => setLang("as")} lang="as">
+              অসমীয়া {asDone ? <span aria-label="written">✓</span> : <small>optional</small>}
+            </button>
+          </div>
+        </div>
+
         <fieldset disabled={!editable || busy} className="desk-fieldset">
-          <section className="desk-section" aria-labelledby={id("words")}>
-            <h2 id={id("words")} className="section-title">
-              Headline and text
+          <section className="card desk-card" aria-labelledby={id("words")}>
+            <h2 id={id("words")} className="visually-hidden">
+              Headline and story
             </h2>
-            <div className="desk-pair">
-              <div className="field">
-                <label htmlFor={id("hen")}>Headline (English)</label>
-                <input id={id("hen")} className="input" value={form.headlineEn} onChange={(e) => set("headlineEn", e.target.value)} maxLength={200} />
-              </div>
-              <div className="field">
-                <label htmlFor={id("has")}>Headline (Assamese)</label>
-                <input id={id("has")} className="input" lang="as" value={form.headlineAs} onChange={(e) => set("headlineAs", e.target.value)} maxLength={200} />
-              </div>
-              <div className="field">
-                <label htmlFor={id("sen")}>Summary line (English)</label>
-                <textarea id={id("sen")} className="textarea desk-short" value={form.subheadlineEn} onChange={(e) => set("subheadlineEn", e.target.value)} maxLength={400} />
-              </div>
-              <div className="field">
-                <label htmlFor={id("sas")}>Summary line (Assamese)</label>
-                <textarea id={id("sas")} className="textarea desk-short" lang="as" value={form.subheadlineAs} onChange={(e) => set("subheadlineAs", e.target.value)} maxLength={400} />
-              </div>
-              <div className="field">
-                <label htmlFor={id("ben")}>Story (English)</label>
-                <textarea id={id("ben")} className="textarea desk-body" value={form.bodyEn} onChange={(e) => set("bodyEn", e.target.value)} aria-describedby={id("bhelp")} />
-              </div>
-              <div className="field">
-                <label htmlFor={id("bas")}>Story (Assamese)</label>
-                <textarea id={id("bas")} className="textarea desk-body" lang="as" value={form.bodyAs} onChange={(e) => set("bodyAs", e.target.value)} aria-describedby={id("bhelp")} />
-              </div>
+            <div className="field">
+              <label htmlFor={id("h")}>Headline</label>
+              <input
+                key={`h-${lang}`}
+                id={id("h")}
+                className="input desk-headline"
+                lang={langAttr}
+                placeholder={as ? "অসমীয়া শিৰোনাম" : "What happened, in one line"}
+                value={form[L("headlineEn", "headlineAs")]}
+                onChange={(e) => set(L("headlineEn", "headlineAs"), e.target.value)}
+                maxLength={200}
+              />
             </div>
-            <p id={id("bhelp")} className="desk-help">
-              Leave a blank line between paragraphs. If you write both languages, give them the same number of paragraphs.
-              Assamese is optional: readers see the English where it&apos;s missing.
-            </p>
+            <div className="field">
+              <label htmlFor={id("s")}>
+                Summary <span className="optional">(optional)</span>
+              </label>
+              <textarea
+                key={`s-${lang}`}
+                id={id("s")}
+                className="textarea desk-short"
+                lang={langAttr}
+                placeholder="One or two sentences under the headline"
+                value={form[L("subheadlineEn", "subheadlineAs")]}
+                onChange={(e) => set(L("subheadlineEn", "subheadlineAs"), e.target.value)}
+                maxLength={400}
+              />
+            </div>
+            <div className="field">
+              <label htmlFor={id("b")}>Story</label>
+              <textarea
+                key={`b-${lang}`}
+                id={id("b")}
+                className="textarea desk-body"
+                lang={langAttr}
+                placeholder="Write the story here. Leave an empty line between paragraphs."
+                value={form[L("bodyEn", "bodyAs")]}
+                onChange={(e) => set(L("bodyEn", "bodyAs"), e.target.value)}
+                aria-describedby={id("bhelp")}
+              />
+              <small id={id("bhelp")} className="desk-help">
+                {as
+                  ? "Use the same number of paragraphs as the English. Readers see the English wherever the Assamese is empty."
+                  : "Assamese is optional: switch to অসমীয়া at the top to add it."}
+              </small>
+            </div>
           </section>
 
-          <section className="desk-section" aria-labelledby={id("place")}>
+          <section className="card desk-card" aria-labelledby={id("place")}>
             <h2 id={id("place")} className="section-title">
-              Section and place
+              Details
             </h2>
+            <div className="field">
+              <span className="desk-label" id={id("kindl")}>
+                Kind
+              </span>
+              <div className="desk-seg desk-seg-wide" role="group" aria-labelledby={id("kindl")}>
+                {kinds.map((k) => (
+                  <button key={k} type="button" aria-pressed={form.kind === k} onClick={() => set("kind", k)}>
+                    {k === "photo" ? "Photo" : KIND_LABELS[k]}
+                  </button>
+                ))}
+              </div>
+            </div>
             <div className="desk-grid">
               <div className="field">
                 <label htmlFor={id("cat")}>Section</label>
@@ -275,7 +333,7 @@ export function StoryEditor({
               <div className="field">
                 <label htmlFor={id("dist")}>District</label>
                 <select id={id("dist")} className="input" value={form.district} onChange={(e) => set("district", e.target.value)}>
-                  <option value="">None (not about one district)</option>
+                  <option value="">None</option>
                   {districts.map((d) => (
                     <option key={d.slug} value={d.slug}>
                       {d.name.en}
@@ -283,97 +341,86 @@ export function StoryEditor({
                   ))}
                 </select>
               </div>
-              <div className="field">
-                <label htmlFor={id("kind")}>Kind</label>
-                <select id={id("kind")} className="input" value={form.kind} onChange={(e) => set("kind", e.target.value as StoryKind)}>
-                  {kinds.map((k) => (
-                    <option key={k} value={k}>
-                      {KIND_LABELS[k]}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div className="field">
+              <div className="field desk-wide">
                 <label htmlFor={id("by")}>Byline</label>
                 <input id={id("by")} className="input" value={form.byline} onChange={(e) => set("byline", e.target.value)} maxLength={120} />
               </div>
             </div>
+            {form.kind === "video" && (
+              <div className="field">
+                <label htmlFor={id("yt")}>YouTube link</label>
+                <input id={id("yt")} className="input" type="url" inputMode="url" placeholder="https://www.youtube.com/watch?v=…" value={form.youtube} onChange={(e) => set("youtube", e.target.value)} />
+              </div>
+            )}
           </section>
 
-          <section className="desk-section" aria-labelledby={id("media")}>
+          <section className="card desk-card" aria-labelledby={id("media")}>
             <h2 id={id("media")} className="section-title">
-              Photo and video
+              Photo{form.kind === "photo" ? "" : <span className="optional"> (optional)</span>}
             </h2>
-            <div className="desk-photo">
-              {form.photoSrc ? (
-                // eslint-disable-next-line @next/next/no-img-element
+            <input
+              ref={fileRef}
+              id={id("file")}
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              className="file-input"
+              onChange={(e) => upload(e.target.files?.[0])}
+            />
+            {form.photoSrc ? (
+              <>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={form.photoSrc} alt={form.photoAltEn || "Story photo"} className="desk-photo-preview" />
-              ) : (
-                <div className="desk-photo-empty">No photo</div>
-              )}
-              <div className="desk-photo-actions">
-                <input
-                  ref={fileRef}
-                  id={id("file")}
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp"
-                  className="file-input"
-                  onChange={(e) => upload(e.target.files?.[0])}
-                />
-                <label htmlFor={id("file")} className="btn btn-outline btn-sm">
-                  {uploading ? "Uploading…" : form.photoSrc ? "Replace photo" : "Upload photo"}
-                </label>
-                {form.photoSrc && (
+                <div className="desk-photo-actions">
+                  <label htmlFor={id("file")} className="btn btn-outline btn-sm">
+                    {uploading ? "Uploading…" : "Replace"}
+                  </label>
                   <button type="button" className="btn btn-ghost btn-sm" onClick={() => set("photoSrc", "")}>
-                    Remove photo
+                    Remove
                   </button>
-                )}
-              </div>
-            </div>
-            <div className="desk-pair">
-              <div className="field desk-wide">
-                <label htmlFor={id("psrc")}>Or paste a photo link</label>
-                <input id={id("psrc")} className="input" type="url" placeholder="https://" value={form.photoSrc} onChange={(e) => set("photoSrc", e.target.value)} />
-              </div>
-              <div className="field">
-                <label htmlFor={id("palt")}>What the photo shows (English)</label>
-                <input id={id("palt")} className="input" value={form.photoAltEn} onChange={(e) => set("photoAltEn", e.target.value)} maxLength={300} />
-              </div>
-              <div className="field">
-                <label htmlFor={id("palta")}>What the photo shows (Assamese)</label>
-                <input id={id("palta")} className="input" lang="as" value={form.photoAltAs} onChange={(e) => set("photoAltAs", e.target.value)} maxLength={300} />
-              </div>
-              <div className="field">
-                <label htmlFor={id("pcap")}>Caption (English)</label>
-                <input id={id("pcap")} className="input" value={form.photoCaptionEn} onChange={(e) => set("photoCaptionEn", e.target.value)} maxLength={300} />
-              </div>
-              <div className="field">
-                <label htmlFor={id("pcapa")}>Caption (Assamese)</label>
-                <input id={id("pcapa")} className="input" lang="as" value={form.photoCaptionAs} onChange={(e) => set("photoCaptionAs", e.target.value)} maxLength={300} />
-              </div>
-              <div className="field">
-                <label htmlFor={id("pcr")}>Photo credit</label>
-                <input id={id("pcr")} className="input" placeholder="SJ24 / Your name, or the photographer and licence" value={form.photoCredit} onChange={(e) => set("photoCredit", e.target.value)} maxLength={200} />
-              </div>
-              <div className="field">
-                <label htmlFor={id("pcru")}>Credit link (optional)</label>
-                <input id={id("pcru")} className="input" type="url" placeholder="https://" value={form.photoCreditUrl} onChange={(e) => set("photoCreditUrl", e.target.value)} />
-              </div>
-              <div className="field">
-                <label htmlFor={id("yt")}>YouTube link{form.kind === "video" ? "" : " (optional)"}</label>
-                <input id={id("yt")} className="input" type="url" placeholder="https://www.youtube.com/watch?v=…" value={form.youtube} onChange={(e) => set("youtube", e.target.value)} />
-              </div>
-              <div className="field">
-                <label htmlFor={id("ytc")}>YouTube channel name</label>
-                <input id={id("ytc")} className="input" value={form.youtubeChannel} onChange={(e) => set("youtubeChannel", e.target.value)} maxLength={120} />
-              </div>
-            </div>
+                </div>
+                <div className="field">
+                  <label htmlFor={id("palt")}>What the photo shows</label>
+                  <input
+                    key={`palt-${lang}`}
+                    id={id("palt")}
+                    className="input"
+                    lang={langAttr}
+                    placeholder="For readers who can't see it"
+                    value={form[L("photoAltEn", "photoAltAs")]}
+                    onChange={(e) => set(L("photoAltEn", "photoAltAs"), e.target.value)}
+                    maxLength={300}
+                  />
+                </div>
+                <div className="field">
+                  <label htmlFor={id("pcap")}>
+                    Caption <span className="optional">(optional)</span>
+                  </label>
+                  <input
+                    key={`pcap-${lang}`}
+                    id={id("pcap")}
+                    className="input"
+                    lang={langAttr}
+                    value={form[L("photoCaptionEn", "photoCaptionAs")]}
+                    onChange={(e) => set(L("photoCaptionEn", "photoCaptionAs"), e.target.value)}
+                    maxLength={300}
+                  />
+                </div>
+                <div className="field">
+                  <label htmlFor={id("pcr")}>Photo credit</label>
+                  <input id={id("pcr")} className="input" placeholder="SJ24 / Your name, or the photographer and licence" value={form.photoCredit} onChange={(e) => set("photoCredit", e.target.value)} maxLength={200} />
+                </div>
+              </>
+            ) : (
+              <label htmlFor={id("file")} className="desk-drop">
+                <strong>{uploading ? "Uploading…" : "Add a photo"}</strong>
+                <span>JPG, PNG or WebP, up to 10 MB</span>
+              </label>
+            )}
           </section>
 
-          <section className="desk-section" aria-labelledby={id("facts")}>
-            <h2 id={id("facts")} className="section-title">
-              Sources and address
-            </h2>
+          <details className="card desk-card desk-more">
+            <summary>More options</summary>
+            <p className="desk-help">Sources, web address, links. All optional.</p>
             <div className="field">
               <label htmlFor={id("src")}>Sources, one per line</label>
               <textarea
@@ -384,27 +431,47 @@ export function StoryEditor({
                 onChange={(e) => set("sources", e.target.value)}
               />
             </div>
+            <div className="field">
+              <label htmlFor={id("slug")}>Web address</label>
+              <div className="desk-slug">
+                <span aria-hidden="true">sj24.in/news/</span>
+                <input
+                  id={id("slug")}
+                  className="input"
+                  value={form.slug}
+                  disabled={slugLocked}
+                  onChange={(e) => {
+                    setSlugTouched(true);
+                    set("slug", e.target.value.toLowerCase());
+                  }}
+                  maxLength={120}
+                />
+              </div>
+              <small className="desk-help">
+                {slugLocked ? "The address can't change once a story has been published." : "Made from the English headline. Change it only if you need to."}
+              </small>
+            </div>
             <div className="desk-grid">
-              <div className="field desk-wide">
-                <label htmlFor={id("slug")}>Web address</label>
-                <div className="desk-slug">
-                  <span aria-hidden="true">sj24.in/news/</span>
-                  <input
-                    id={id("slug")}
-                    className="input"
-                    value={form.slug}
-                    disabled={slugLocked}
-                    onChange={(e) => {
-                      setSlugTouched(true);
-                      set("slug", e.target.value.toLowerCase());
-                    }}
-                    maxLength={120}
-                  />
+              {form.kind !== "video" && (
+                <div className="field">
+                  <label htmlFor={id("yt")}>YouTube link</label>
+                  <input id={id("yt")} className="input" type="url" inputMode="url" placeholder="https://www.youtube.com/watch?v=…" value={form.youtube} onChange={(e) => set("youtube", e.target.value)} />
                 </div>
-                {slugLocked && <small className="desk-help">The address can&apos;t change once a story has been published.</small>}
+              )}
+              <div className="field">
+                <label htmlFor={id("ytc")}>YouTube channel name</label>
+                <input id={id("ytc")} className="input" value={form.youtubeChannel} onChange={(e) => set("youtubeChannel", e.target.value)} maxLength={120} />
               </div>
               <div className="field">
-                <label htmlFor={id("tone")}>Colour while there&apos;s no photo</label>
+                <label htmlFor={id("psrc")}>Photo link instead of uploading</label>
+                <input id={id("psrc")} className="input" type="url" inputMode="url" placeholder="https://" value={form.photoSrc} onChange={(e) => set("photoSrc", e.target.value)} />
+              </div>
+              <div className="field">
+                <label htmlFor={id("pcru")}>Photo credit link</label>
+                <input id={id("pcru")} className="input" type="url" inputMode="url" placeholder="https://" value={form.photoCreditUrl} onChange={(e) => set("photoCreditUrl", e.target.value)} />
+              </div>
+              <div className="field">
+                <label htmlFor={id("tone")}>Colour when there&apos;s no photo</label>
                 <select id={id("tone")} className="input" value={form.tone} onChange={(e) => set("tone", e.target.value as StoryInput["tone"])}>
                   {TONES.map((t) => (
                     <option key={t} value={t}>
@@ -414,127 +481,111 @@ export function StoryEditor({
                 </select>
               </div>
             </div>
-          </section>
+          </details>
 
           {editor && (
-            <section className="desk-section" aria-labelledby={id("ed")}>
-              <h2 id={id("ed")} className="section-title">
-                Editors only
-              </h2>
+            <details className="card desk-card desk-more" open={Boolean(form.publishAt || form.lead || form.priority || form.correctionEn || form.correctionAs)}>
+              <summary>Publishing (editors)</summary>
               <div className="desk-grid">
                 <div className="field">
                   <label htmlFor={id("at")}>Publish time (India time)</label>
                   <input id={id("at")} className="input" type="datetime-local" value={form.publishAt} onChange={(e) => set("publishAt", e.target.value)} />
-                  <small className="desk-help">Leave empty to publish now. A future time schedules it.</small>
+                  <small className="desk-help">Empty publishes now. A future time schedules it.</small>
                 </div>
                 <div className="field">
                   <label htmlFor={id("prio")}>Top-stories order</label>
                   <input id={id("prio")} className="input" inputMode="numeric" placeholder="1 shows first" value={form.priority} onChange={(e) => set("priority", e.target.value)} />
                 </div>
-                <label className="desk-check desk-wide">
-                  <input type="checkbox" checked={form.lead} disabled={status !== "published"} onChange={(e) => set("lead", e.target.checked)} />
-                  Homepage lead {status !== "published" && "(publish the story first)"}
-                </label>
-                <div className="field">
-                  <label htmlFor={id("cen")}>Correction (English)</label>
-                  <textarea id={id("cen")} className="textarea desk-short" value={form.correctionEn} onChange={(e) => set("correctionEn", e.target.value)} />
-                </div>
-                <div className="field">
-                  <label htmlFor={id("cas")}>Correction (Assamese)</label>
-                  <textarea id={id("cas")} className="textarea desk-short" lang="as" value={form.correctionAs} onChange={(e) => set("correctionAs", e.target.value)} />
-                </div>
               </div>
-            </section>
+              <label className="desk-check">
+                <input type="checkbox" checked={form.lead} disabled={status !== "published"} onChange={(e) => set("lead", e.target.checked)} />
+                Homepage lead {status !== "published" && <span className="optional">(publish the story first)</span>}
+              </label>
+              <div className="field">
+                <label htmlFor={id("cor")}>Correction</label>
+                <textarea
+                  key={`cor-${lang}`}
+                  id={id("cor")}
+                  className="textarea desk-short"
+                  lang={langAttr}
+                  placeholder="Shown under the story when you fix a mistake"
+                  value={form[L("correctionEn", "correctionAs")] ?? ""}
+                  onChange={(e) => set(L("correctionEn", "correctionAs"), e.target.value)}
+                />
+              </div>
+            </details>
           )}
         </fieldset>
 
-        {showNote && (
-          <div className="field desk-section">
-            <label htmlFor={id("note")}>Note to the reporter</label>
-            <textarea id={id("note")} className="textarea desk-short" value={note} onChange={(e) => setNote(e.target.value)} autoFocus />
+        {hasMore && (
+          <div className="desk-rare">
+            {editor && status === "published" && (
+              <button type="button" className="btn btn-ghost btn-sm" disabled={busy} onClick={() => run("unpublish")}>
+                Unpublish
+              </button>
+            )}
+            {editor && story && status !== "archived" && (
+              <button type="button" className="btn btn-ghost btn-sm" disabled={busy} onClick={() => run("archive")}>
+                Archive
+              </button>
+            )}
+            {role === "admin" && story && (
+              <span className="desk-delete">
+                {confirmDelete ? (
+                  <>
+                    <span>Delete for good?</span>
+                    <button type="button" className="btn btn-danger btn-sm" disabled={busy} onClick={remove}>
+                      Delete
+                    </button>
+                    <button type="button" className="btn btn-ghost btn-sm" onClick={() => setConfirmDelete(false)}>
+                      Keep
+                    </button>
+                  </>
+                ) : (
+                  <button type="button" className="btn btn-ghost btn-sm" disabled={busy} onClick={() => setConfirmDelete(true)}>
+                    Delete
+                  </button>
+                )}
+              </span>
+            )}
           </div>
         )}
 
-        {error && (
-          <p className="error" role="alert">
-            {error}
-          </p>
-        )}
-        {done && (
-          <p className="note" role="status">
-            {done}
-          </p>
-        )}
-
         <div className="desk-actions">
-          {editable && (
-            <button type="submit" className="btn btn-outline" disabled={busy} aria-busy={pending}>
-              {status === "published" ? "Save changes" : "Save draft"}
-            </button>
+          {showNote && (
+            <div className="field desk-note-field">
+              <label htmlFor={id("note")}>Note to the reporter</label>
+              <textarea id={id("note")} className="textarea desk-short" value={note} onChange={(e) => setNote(e.target.value)} autoFocus />
+            </div>
           )}
-
-          {/* Reporters */}
-          {!editor && editable && status === "draft" && (
-            <button type="button" className="btn btn-cta" disabled={busy} onClick={() => run("submit")}>
-              Send for review
-            </button>
+          {error && (
+            <p className="error" role="alert">
+              {error}
+            </p>
           )}
-          {!editor && story && status === "review" && story.author_id === userId && (
-            <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => run("withdraw")}>
-              Take back to drafts
-            </button>
+          {done && (
+            <p className="note" role="status">
+              {done}
+            </p>
           )}
-
-          {/* Editors */}
-          {editor && status !== "published" && status !== "archived" && (
-            <button type="button" className="btn btn-cta" disabled={busy} onClick={() => run("publish")}>
-              {form.publishAt ? "Schedule" : "Publish now"}
-            </button>
-          )}
-          {editor && status === "review" &&
-            (showNote ? (
-              <button type="button" className="btn btn-outline" disabled={busy} onClick={() => run("send_back")}>
-                Send back with note
+          <div className="desk-buttons">
+            {editable && (
+              <button type="submit" className="btn btn-outline" disabled={busy} aria-busy={pending}>
+                {status === "published" ? "Save changes" : "Save draft"}
               </button>
-            ) : (
-              <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => setShowNote(true)}>
-                Send back…
+            )}
+            {primary.map((b) => (
+              <button
+                key={b.label}
+                type="button"
+                className={`btn btn-${b.tone}`}
+                disabled={busy}
+                onClick={() => (b.action === "note" ? setShowNote(true) : run(b.action))}
+              >
+                {b.label}
               </button>
             ))}
-          {editor && status === "published" && (
-            <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => run("unpublish")}>
-              Unpublish
-            </button>
-          )}
-          {editor && story && status !== "archived" && (
-            <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => run("archive")}>
-              Archive
-            </button>
-          )}
-          {editor && status === "archived" && (
-            <button type="button" className="btn btn-outline" disabled={busy} onClick={() => run("restore")}>
-              Restore to drafts
-            </button>
-          )}
-          {role === "admin" && story && (
-            <span className="desk-delete">
-              {confirmDelete ? (
-                <>
-                  <span>Delete for good?</span>
-                  <button type="button" className="btn btn-danger btn-sm" disabled={busy} onClick={remove}>
-                    Delete
-                  </button>
-                  <button type="button" className="btn btn-ghost btn-sm" onClick={() => setConfirmDelete(false)}>
-                    Keep
-                  </button>
-                </>
-              ) : (
-                <button type="button" className="btn btn-ghost btn-sm" disabled={busy} onClick={() => setConfirmDelete(true)}>
-                  Delete
-                </button>
-              )}
-            </span>
-          )}
+          </div>
         </div>
       </form>
     </main>

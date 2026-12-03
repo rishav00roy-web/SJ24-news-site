@@ -45,7 +45,7 @@ export function LoginForm({ linkExpired = false }: { linkExpired?: boolean }) {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       setBusy(false);
       if (error) return setError(error.message);
-      router.replace("/newsroom/morning");
+      router.replace("/newsroom/stories");
       router.refresh();
       return;
     }

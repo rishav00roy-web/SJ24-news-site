@@ -22,5 +22,4 @@ export const Pin = wrap(K.Pin, 16);
 export const Pencil = wrap(K.Pencil, 16);
 export const Users = wrap(K.Users, 18);
 export const Newspaper = wrap(K.Newspaper, 18);
-export const Sunrise = wrap(K.Sunrise, 18);
 export const LogOut = wrap(K.LogOut, 16);

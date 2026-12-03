@@ -23,7 +23,7 @@ import {
 } from "@/lib/stories";
 import type { Role } from "@/lib/types";
 
-/** What a new story can start with, e.g. a lead picked on the morning desk. */
+/** What a new story can start with, e.g. a lead picked on SJ24 Desk. */
 export type StoryPrefill = { district?: string; sources?: string };
 
 function initialInput(story: StoryRow | null, userName: string, prefill?: StoryPrefill): StoryInput {

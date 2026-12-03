@@ -8,7 +8,7 @@ import { isStaff } from "@/lib/stories";
 
 export const dynamic = "force-dynamic";
 
-/** A lead picked on the morning desk arrives as ?src=<link>&srcname=<outlet>&district=<slug>. */
+/** A lead picked on SJ24 Desk arrives as ?src=<link>&srcname=<outlet>&district=<slug>. */
 function prefillFrom(params: { src?: string; srcname?: string; district?: string }): StoryPrefill {
   const prefill: StoryPrefill = {};
   if (districtOf(params.district)) prefill.district = params.district;

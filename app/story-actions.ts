@@ -254,13 +254,14 @@ export async function saveStory(id: string | null, input: StoryInput, action: St
 
   try {
     // Where the story stands now, to check the version and work out the homepage spot.
-    let current: { status: StoryStatus; version: number; published_at: string | null } | null = null;
+    type Current = { status: StoryStatus; version: number; published_at: string | null };
+    let current: Current | null = null;
     if (id) {
       const { data, error } = await supabase.from("stories").select("status, version, published_at").eq("id", id).maybeSingle();
       if (error) return { error: friendly(error) };
       if (!data) return { error: "This story was deleted, or you can no longer change it. Refresh the page." };
-      current = data as typeof current;
-      if (input.version !== null && current!.version !== input.version) return { error: CONFLICT };
+      current = data as Current;
+      if (input.version !== null && current.version !== input.version) return { error: CONFLICT };
     }
 
     // The main spot: the lead now if the story will be live, or the lead the moment it goes live

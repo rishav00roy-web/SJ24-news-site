@@ -71,6 +71,10 @@ const DONE: Partial<Record<StoryAction, string>> = {
   restore: "Back in drafts.",
 };
 
+function ordinal(n: number) {
+  return ["", "1st", "2nd", "3rd", "4th", "5th"][n] ?? `${n}th`;
+}
+
 export function StoryEditor({
   story,
   role,
@@ -108,6 +112,15 @@ export function StoryEditor({
   // A live story's address is already shared; changing it breaks links.
   const slugLocked = status === "published" || status === "archived";
   const busy = pending || uploading || translating;
+
+  // The homepage spot: "lead" for the main spot, "1".."5" for Top stories, "" for none.
+  const slot = form.lead ? "lead" : form.priority.trim();
+  const customSlot = !form.lead && slot !== "" && !["1", "2", "3", "4", "5"].includes(slot);
+  const needsYoutube = form.lead && !form.youtube.trim();
+  function pickSlot(value: string) {
+    setDone(null);
+    setForm((f) => (value === "lead" ? { ...f, lead: true, priority: "" } : { ...f, lead: false, priority: value }));
+  }
 
   function set<K extends keyof StoryInput>(key: K, value: StoryInput[K]) {
     setDone(null);
@@ -582,15 +595,37 @@ export function StoryEditor({
                   <input id={id("at")} className="input" type="datetime-local" value={form.publishAt} onChange={(e) => set("publishAt", e.target.value)} />
                   <small className="desk-help">Empty publishes now. A future time schedules it.</small>
                 </div>
-                <div className="field">
-                  <label htmlFor={id("prio")}>Top-stories order</label>
-                  <input id={id("prio")} className="input" inputMode="numeric" placeholder="1 shows first" value={form.priority} onChange={(e) => set("priority", e.target.value)} />
-                </div>
               </div>
-              <label className="desk-check">
-                <input type="checkbox" checked={form.lead} disabled={status !== "published"} onChange={(e) => set("lead", e.target.checked)} />
-                Homepage lead {status !== "published" && <span className="optional">(publish the story first)</span>}
-              </label>
+              <div className="field">
+                <label htmlFor={id("slot")}>Where it shows on the homepage</label>
+                <select id={id("slot")} className="input" value={slot} onChange={(e) => pickSlot(e.target.value)}>
+                  <option value="lead" disabled={status !== "published"}>
+                    Main spot (big video at the top) – needs a YouTube link{status !== "published" ? " – publish first" : ""}
+                  </option>
+                  {[1, 2, 3, 4, 5].map((n) => (
+                    <option key={n} value={String(n)}>
+                      Top stories #{n} – {n === 1 ? "first in the list beside the main spot" : `${ordinal(n)} in the list beside the main spot`}
+                    </option>
+                  ))}
+                  {customSlot && <option value={form.priority}>Order {form.priority} – below the top 5</option>}
+                  <option value="">None – shows by time, newest first</option>
+                </select>
+                <small className="desk-help">
+                  {slot === "lead"
+                    ? needsYoutube
+                      ? "Add the YouTube link below. The main spot plays the video."
+                      : "Replaces the current main story. Only one story holds this spot."
+                    : slot
+                      ? "If two stories share a number, the newer one goes first. Article pages list the top 5 too."
+                      : "Goes in Latest news and its section, not in Top stories."}
+                </small>
+              </div>
+              {slot === "lead" && form.kind !== "video" && (
+                <div className="field">
+                  <label htmlFor={id("yt2")}>YouTube link for the main spot</label>
+                  <input id={id("yt2")} className="input" type="url" inputMode="url" placeholder="https://www.youtube.com/watch?v=…" value={form.youtube} onChange={(e) => set("youtube", e.target.value)} />
+                </div>
+              )}
               <div className="field">
                 <label htmlFor={id("cor")}>Correction</label>
                 <textarea

@@ -17,6 +17,7 @@ const text = {
     account: "Your account",
     signOut: "Sign out",
     close: "Close",
+    morning: "Morning desk",
     stories: "Stories desk",
     members: "Members",
     newsroom: "Newsroom",
@@ -28,6 +29,7 @@ const text = {
     account: "আপোনাৰ একাউণ্ট",
     signOut: "ছাইন আউট",
     close: "বন্ধ কৰক",
+    morning: "Morning desk",
     stories: "Stories desk",
     members: "Members",
     newsroom: "Newsroom",
@@ -43,10 +45,14 @@ function newsroomLinks(a: Access, tx: (typeof text)["en"]) {
   if (!a) return [];
   if (a.approved && a.role === "admin")
     return [
+      { href: "/newsroom/morning", label: tx.morning },
       { href: "/newsroom/stories", label: tx.stories },
       { href: "/members", label: tx.members },
     ];
-  if (a.approved && (a.role === "editor" || a.role === "reporter")) return [{ href: "/newsroom/stories", label: tx.stories }];
+  if (a.approved && (a.role === "editor" || a.role === "reporter")) return [
+      { href: "/newsroom/morning", label: tx.morning },
+      { href: "/newsroom/stories", label: tx.stories },
+    ];
   if (a.approved) return [{ href: "/newsroom", label: tx.newsroom }];
   return [{ href: "/newsroom", label: a.newsroom_request ? tx.waiting : tx.join }];
 }

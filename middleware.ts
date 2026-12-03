@@ -77,8 +77,8 @@ export async function middleware(request: NextRequest) {
   }
   if (user && path.startsWith("/login")) {
     const url = request.nextUrl.clone();
-    // Reporters and editors land on their stories; everyone else is sent on to the feed.
-    url.pathname = "/newsroom/stories";
+    // Reporters and editors land on the morning desk; everyone else is sent on to the feed.
+    url.pathname = "/newsroom/morning";
     return NextResponse.redirect(url);
   }
 

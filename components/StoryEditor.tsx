@@ -23,12 +23,15 @@ import {
 } from "@/lib/stories";
 import type { Role } from "@/lib/types";
 
-function initialInput(story: StoryRow | null, userName: string): StoryInput {
+/** What a new story can start with, e.g. a lead picked on the morning desk. */
+export type StoryPrefill = { district?: string; sources?: string };
+
+function initialInput(story: StoryRow | null, userName: string, prefill?: StoryPrefill): StoryInput {
   return {
     slug: story?.slug ?? "",
     kind: story?.kind ?? "story",
     category: story?.category ?? "assam",
-    district: story?.district ?? "",
+    district: story ? (story.district ?? "") : (prefill?.district ?? ""),
     headlineEn: story?.headline_en ?? "",
     headlineAs: story?.headline_as ?? "",
     subheadlineEn: story?.subheadline_en ?? "",
@@ -36,7 +39,7 @@ function initialInput(story: StoryRow | null, userName: string): StoryInput {
     bodyEn: (story?.body ?? []).map((p) => p.en).filter(Boolean).join("\n\n"),
     bodyAs: (story?.body ?? []).map((p) => p.as).filter(Boolean).join("\n\n"),
     byline: story?.byline ?? userName,
-    sources: (story?.sources ?? []).map((s) => `${s.name} | ${s.url}`).join("\n"),
+    sources: story ? (story.sources ?? []).map((s) => `${s.name} | ${s.url}`).join("\n") : (prefill?.sources ?? ""),
     youtube: story?.youtube_id ? `https://www.youtube.com/watch?v=${story.youtube_id}` : "",
     youtubeChannel: story?.youtube_channel ?? "",
     tone: story?.tone ?? "navy",
@@ -73,14 +76,16 @@ export function StoryEditor({
   role,
   userId,
   userName,
+  prefill,
 }: {
   story: StoryRow | null;
   role: Role;
   userId: string;
   userName: string;
+  prefill?: StoryPrefill;
 }) {
   const router = useRouter();
-  const [form, setForm] = useState<StoryInput>(() => initialInput(story, userName));
+  const [form, setForm] = useState<StoryInput>(() => initialInput(story, userName, prefill));
   const [slugTouched, setSlugTouched] = useState(Boolean(story));
   const [note, setNote] = useState("");
   const [showNote, setShowNote] = useState(false);

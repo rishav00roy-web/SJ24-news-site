@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { signOut } from "@/app/actions";
 import { initials } from "@/lib/format";
-import { LogOut, Newspaper, Pencil, Users } from "./icons";
+import { LogOut, Newspaper, Pencil, Sunrise, Users } from "./icons";
 import { isStaff } from "@/lib/stories";
 import type { Profile } from "@/lib/types";
 
@@ -14,7 +14,7 @@ export function TopBar({
   pendingCount = 0,
 }: {
   profile: Profile;
-  current?: "feed" | "stories" | "members" | "profile";
+  current?: "feed" | "morning" | "stories" | "members" | "profile";
   pendingCount?: number;
 }) {
   const isAdmin = profile.role === "admin";
@@ -28,6 +28,11 @@ export function TopBar({
         </Link>
         {profile.approved && (
           <nav className="topnav" aria-label="Main">
+            {isStaff(profile.role) && (
+              <Link href="/newsroom/morning" aria-current={current === "morning" ? "page" : undefined}>
+                <Sunrise /> Morning
+              </Link>
+            )}
             {isStaff(profile.role) && (
               <Link href="/newsroom/stories" aria-current={current === "stories" ? "page" : undefined}>
                 <Pencil /> Stories

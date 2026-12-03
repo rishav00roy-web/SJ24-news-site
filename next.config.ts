@@ -8,6 +8,9 @@ const nextConfig: NextConfig = {
   images: supabaseHost
     ? { remotePatterns: [{ protocol: "https", hostname: supabaseHost }] }
     : undefined,
+  async rewrites() {
+    return [{ source: "/.well-known/mcp/server-card.json", destination: "/api/mcp/server-card" }];
+  },
 };
 
 export default nextConfig;

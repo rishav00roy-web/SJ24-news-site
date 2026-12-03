@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { Figtree, Inter, Newsreader, Noto_Sans_Bengali, Noto_Serif_Bengali } from "next/font/google";
 import "./globals.css";
 import "./sj24.css";
+import { AgentTools } from "@/components/sj24/client/agent-tools";
 
 // Inter for interface text, Newsreader (a serif drawn for news) for headlines.
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
@@ -23,6 +24,8 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://sj24.in"),
   title: { default: "SATYAMEV JAYATE 24 | The truth is rising.", template: "%s | SJ24" },
   description: "News from Assam, the Northeast, India and the world, in Assamese and English.",
+  // Every page points to its own address; story pages set theirs.
+  alternates: { canonical: "./" },
   openGraph: {
     type: "website",
     siteName: "SATYAMEV JAYATE 24",
@@ -52,7 +55,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body>{children}</body>
+      <body>{children}
+        <AgentTools /></body>
     </html>
   );
 }

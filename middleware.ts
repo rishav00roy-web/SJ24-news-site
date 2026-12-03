@@ -3,7 +3,19 @@ import { NextResponse, type NextRequest } from "next/server";
 
 const PRIVATE = ["/newsroom", "/members", "/profile", "/reset-password"];
 /** Public addresses that aren't news pages: no language memory there. */
-const NOT_NEWS = ["/login", "/auth", "/api"];
+const NOT_NEWS = ["/login", "/auth", "/api", "/robots.txt", "/sitemap.xml", "/llms.txt", "/.well-known"];
+
+/** An agent asking for Markdown (Accept: text/markdown) rather than a browser asking for HTML. */
+function wantsMarkdown(accept: string | null) {
+  if (!accept) return false;
+  const q = (type: string) => {
+    const part = accept.split(",").find((p) => p.trim().toLowerCase().startsWith(type));
+    if (!part) return -1;
+    const m = part.match(/;\s*q=([\d.]+)/);
+    return m ? Number(m[1]) : 1;
+  };
+  return q("text/markdown") > 0 && q("text/markdown") >= q("text/html");
+}
 const LANG_COOKIE = "sj24-lang";
 
 export async function middleware(request: NextRequest) {
@@ -15,6 +27,17 @@ export async function middleware(request: NextRequest) {
   // The site opens in English. A reader who picks Assamese gets it again on later visits
   // (remembered in a cookie); picking English (?lang=en) forgets it.
   const asked = request.nextUrl.searchParams.get("lang");
+
+  // Agents that ask for Markdown get the page as Markdown, same address.
+  if (isNews && request.method === "GET" && wantsMarkdown(request.headers.get("accept"))) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/api/markdown";
+    url.search = "";
+    url.searchParams.set("path", path);
+    if (asked === "as") url.searchParams.set("lang", "as");
+    return NextResponse.rewrite(url);
+  }
+
   if (isNews && request.method === "GET") {
     if (asked === "en") {
       const url = request.nextUrl.clone();
@@ -38,6 +61,8 @@ export async function middleware(request: NextRequest) {
   };
   if (!isPrivate && !path.startsWith("/login")) {
     const res = NextResponse.next({ request: { headers: withLang() } });
+    // The same address can answer in HTML or Markdown: caches must keep them apart.
+    if (isNews) res.headers.set("vary", "Accept");
     if (isNews && asked === "as") {
       res.cookies.set(LANG_COOKIE, "as", { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
     }

@@ -146,15 +146,18 @@ export function youtubeThumb(id: string) {
 
 /**
  * The homepage's main story, and the news in the editors' order after it.
- * The newest video leads when there is one; otherwise the story editors
- * marked as lead, else the top-ranked one. Readers can always open the
- * main story without signing up.
+ * The story editors picked for the main spot leads when it has a YouTube
+ * video; otherwise the newest video; otherwise the top-ranked news story.
+ * "Top stories" then follow the editors' order (1 first), newest after that.
+ * Readers can always open the main story without signing up.
  */
 export function homepageLead(stories: Story[]) {
   const news = stories.filter((s) => s.kind !== "video" && s.category !== "explainers");
   const ranked = topStories(news, news.length);
-  const leadNews = news.find((s) => s.lead) ?? ranked[0];
-  const ordered = leadNews ? [leadNews, ...ranked.filter((s) => s !== leadNews)] : ranked;
-  const video = stories.find((s) => s.kind === "video" && s.youtube);
-  return { lead: video ?? ordered[0] ?? stories[0], ordered, news, video };
+  const picked = stories.find((s) => s.lead && s.youtube);
+  const newestVideo = stories.find((s) => s.kind === "video" && s.youtube);
+  const lead = picked ?? newestVideo ?? news.find((s) => s.lead) ?? ranked[0] ?? stories[0];
+  const ordered = [lead, ...ranked.filter((s) => s !== lead)].filter(Boolean);
+  const video = lead?.youtube ? lead : undefined;
+  return { lead, ordered, news, video };
 }

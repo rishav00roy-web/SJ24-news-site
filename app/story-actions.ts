@@ -149,7 +149,10 @@ function buildRow(input: StoryInput, action: StoryAction, isEditor: boolean) {
     row.correction_en = input.correctionEn.trim() || null;
     row.correction_as = input.correctionAs.trim() || null;
     const p = input.priority.trim();
-    if (p && !/^\d{1,3}$/.test(p)) return "Top-stories order is a number: 1 shows first.";
+    if (p && !/^\d{1,3}$/.test(p)) return "Pick where the story shows on the homepage.";
+    if (input.lead && !yt) {
+      return "The homepage main spot needs a YouTube link. Add one, or pick a Top stories place instead.";
+    }
     row.priority = p ? Number(p) : null;
     if (input.publishAt.trim()) {
       const at = fromIstInput(input.publishAt);

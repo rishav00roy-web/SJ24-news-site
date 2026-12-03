@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { href, t, ui, type Lang } from "@/lib/sj24/i18n";
-import { dateTime } from "@/lib/sj24/format";
+import { dateTime, dayMonthYear } from "@/lib/sj24/format";
 import { categoryOf, districtOf, districts, type Story } from "@/lib/sj24/catalog";
 import { homepageLead, topStories } from "@/lib/sj24/content";
 import { LineFigure } from "./client/line-figure";
@@ -510,11 +510,7 @@ export function InfoView({ lang, slug }: { lang: Lang; slug: string }) {
   const page = pages[slug];
   if (!entry || !page) return null;
   const title = lang === "as" ? titlesAs[slug] ?? entry[1] : entry[1];
-  const date = new Date(page.updated).toLocaleDateString(lang === "as" ? "as-IN" : "en-IN", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
+  const date = dayMonthYear(page.updated, lang);
   return (
     <SiteShell lang={lang} path={`/p/${slug}`}>
       <article className="sj-wrap sj-info">

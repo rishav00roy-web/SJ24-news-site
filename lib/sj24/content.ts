@@ -27,6 +27,8 @@ type Row = {
   youtube_channel: string | null;
   tone: Story["tone"] | null;
   lead: boolean;
+  lead_next?: boolean;
+  previous_slugs?: string[] | null;
   priority: number | null;
   correction_en: string | null;
   correction_as: string | null;
@@ -39,6 +41,8 @@ type Row = {
 const COLUMNS =
   "slug,kind,category,district,headline_en,headline_as,subheadline_en,subheadline_as,body,byline,sources,tags," +
   "youtube_id,youtube_channel,tone,lead,priority,correction_en,correction_as,published_at,updated_at,created_at,photo";
+// Added by migration 0015. Until it has run, the site asks without them.
+const COLUMNS_0015 = `${COLUMNS},lead_next,previous_slugs`;
 
 /**
  * "Updated" only for a real edit after the story went out: later than its
@@ -90,6 +94,8 @@ function fromRow(r: Row): Story {
     youtube: r.youtube_id ? { id: r.youtube_id, channel: r.youtube_channel ?? "YouTube" } : undefined,
     tone: r.tone ?? "navy",
     lead: r.lead,
+    leadNext: r.lead_next ?? false,
+    previousSlugs: r.previous_slugs ?? [],
     priority: r.priority ?? undefined,
     correction: r.correction_en ? { en: r.correction_en, as: r.correction_as || r.correction_en } : undefined,
     publishedAt: r.published_at,
@@ -107,16 +113,15 @@ async function fromDatabase(): Promise<Story[] | null> {
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!url || !key) return null;
   try {
-    const res = await fetch(
-      `${url}/rest/v1/stories?select=${COLUMNS}&status=eq.published&order=published_at.desc&limit=500`,
-      {
+    for (const cols of [COLUMNS_0015, COLUMNS]) {
+      const res = await fetch(`${url}/rest/v1/stories?select=${cols}&status=eq.published&order=published_at.desc&limit=500`, {
         headers: { apikey: key, Authorization: `Bearer ${key}` },
         // Readers see new and changed stories within a minute.
         next: { revalidate: 60, tags: ["stories"] },
-      },
-    );
-    if (!res.ok) return null;
-    return ((await res.json()) as Row[]).map(fromRow);
+      });
+      if (res.ok) return ((await res.json()) as Row[]).map(fromRow);
+    }
+    return null;
   } catch {
     return null;
   }
@@ -130,6 +135,11 @@ export const getStories = cache(async (): Promise<Story[]> => {
 
 export async function getStory(slug: string) {
   return (await getStories()).find((s) => s.slug === slug);
+}
+
+/** A story that used to live at this address, for a redirect. */
+export async function getMovedStory(slug: string) {
+  return (await getStories()).find((s) => s.previousSlugs?.includes(slug));
 }
 
 /** Editors' order for "Top stories"; newest first after that. */
@@ -154,7 +164,8 @@ export function youtubeThumb(id: string) {
 export function homepageLead(stories: Story[]) {
   const news = stories.filter((s) => s.kind !== "video" && s.category !== "explainers");
   const ranked = topStories(news, news.length);
-  const picked = stories.find((s) => s.lead && s.youtube);
+  // A lead that waited for its story to go live wins over the earlier choice.
+  const picked = stories.find((s) => s.leadNext && s.youtube) ?? stories.find((s) => s.lead && s.youtube);
   const newestVideo = stories.find((s) => s.kind === "video" && s.youtube);
   const lead = picked ?? newestVideo ?? news.find((s) => s.lead) ?? ranked[0] ?? stories[0];
   const ordered = [lead, ...ranked.filter((s) => s !== lead)].filter(Boolean);

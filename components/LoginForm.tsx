@@ -25,60 +25,61 @@ export function LoginForm({ linkExpired = false }: { linkExpired?: boolean }) {
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    if (busy) return;
     setError(null);
     setNotice(null);
+    if (mode === "signup") {
+      const problem = checkDetails(details);
+      if (problem) return setError(problem);
+    }
     setBusy(true);
-    const supabase = createClient();
+    // One way out of "working": whatever happens below, including a dropped
+    // connection, the button comes back.
+    try {
+      const supabase = createClient();
 
-    if (mode === "forgot") {
-      const { error } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: `${window.location.origin}/auth/callback?next=/reset-password`,
+      if (mode === "forgot") {
+        const { error } = await supabase.auth.resetPasswordForEmail(email, {
+          redirectTo: `${window.location.origin}/auth/callback?next=/reset-password`,
+        });
+        if (error) return setError(error.message);
+        setNotice("If that email has an account, a reset link is on its way.");
+        setMode("signin");
+        return;
+      }
+
+      if (mode === "signin") {
+        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        if (error) return setError(error.message);
+        router.replace("/newsroom/stories");
+        router.refresh();
+        return;
+      }
+
+      const { data, error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: {
+          // Signing up here asks to join the newsroom; readers sign up on stories.
+          data: { full_name: name.trim(), newsroom: "true" },
+          emailRedirectTo: `${window.location.origin}/auth/callback`,
+        },
       });
-      setBusy(false);
       if (error) return setError(error.message);
-      setNotice("If that email has an account, a reset link is on its way.");
-      setMode("signin");
-      return;
-    }
-
-    if (mode === "signin") {
-      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      if (data.session) {
+        // Signed in straight away: save the details now. If that fails, the account
+        // stays at "needs details" and the newsroom page asks for them again.
+        await submitNewsroomDetails(details).catch(() => null);
+        router.replace("/newsroom");
+        router.refresh();
+      } else {
+        setNotice("Check your email for a confirmation link, then sign in to finish your application.");
+        setMode("signin");
+      }
+    } catch {
+      setError("Couldn't reach SJ24. Check your connection and try again.");
+    } finally {
       setBusy(false);
-      if (error) return setError(error.message);
-      router.replace("/newsroom/stories");
-      router.refresh();
-      return;
-    }
-
-    const problem = checkDetails(details);
-    if (problem) {
-      setBusy(false);
-      return setError(problem);
-    }
-    const { data, error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        // Signing up here asks to join the newsroom; readers sign up on stories.
-        data: { full_name: name.trim(), newsroom: "true" },
-        emailRedirectTo: `${window.location.origin}/auth/callback`,
-      },
-    });
-    if (error) {
-      setBusy(false);
-      return setError(error.message);
-    }
-    if (data.session) {
-      // Signed in straight away: save the details now. If that fails, the
-      // waiting page asks for them again.
-      await submitNewsroomDetails(details).catch(() => null);
-      setBusy(false);
-      router.replace("/newsroom");
-      router.refresh();
-    } else {
-      setBusy(false);
-      setNotice("Check your email for a confirmation link, then sign in to finish your application.");
-      setMode("signin");
     }
   }
 

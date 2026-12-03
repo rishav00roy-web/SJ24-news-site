@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { MemberRow } from "@/components/MemberRow";
 import { TopBar } from "@/components/TopBar";
 import { getSession } from "@/lib/session";
+import { isWaiting } from "@/lib/applications";
 import type { Member, MemberDetails } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -12,12 +13,14 @@ export default async function MembersPage() {
 
   const { data, error } = await supabase
     .from("profiles")
-    .select("id, full_name, role, approved, created_at, newsroom_request")
+    .select("*")
     .order("created_at", { ascending: false })
     .returns<Member[]>();
 
   const members = data ?? [];
-  const waitingIds = members.filter((m) => !m.approved && m.newsroom_request).map((m) => m.id);
+  // One definition of "waiting" (lib/applications.ts), shared with the badge.
+  const waiting = (m: Member) => !m.approved && (m.application ? isWaiting(m.application) : m.newsroom_request);
+  const waitingIds = members.filter(waiting).map((m) => m.id);
   // Their details (phone, address, role wanted). Only admins can read these.
   const { data: detailRows } = waitingIds.length
     ? await supabase
@@ -28,7 +31,7 @@ export default async function MembersPage() {
     : { data: [] as MemberDetails[] };
   const detailsOf = new Map<string, MemberDetails>((detailRows ?? []).map((d: MemberDetails) => [d.user_id, d]));
   // Asked to join the newsroom. Everyone else not approved is a reader.
-  const pending = members.filter((m) => !m.approved && m.newsroom_request);
+  const pending = members.filter(waiting);
   const active = members.filter((m) => m.approved);
   const readers = members.length - pending.length - active.length;
 

@@ -4,6 +4,7 @@ import { LiveRefresh } from "@/components/LiveRefresh";
 import { Pending } from "@/components/Pending";
 import { PostCard } from "@/components/PostCard";
 import { TopBar } from "@/components/TopBar";
+import { waitingCount } from "@/lib/applications";
 import { getSession } from "@/lib/session";
 import type { Post } from "@/lib/types";
 
@@ -48,7 +49,7 @@ export default async function FeedPage({
           .returns<Post[]>(),
     recentQuery.returns<Post[]>(),
     isAdmin
-      ? supabase.from("profiles").select("id", { count: "exact", head: true }).eq("newsroom_request", true)
+      ? waitingCount(supabase).then((count) => ({ count }))
       : Promise.resolve({ count: 0 }),
   ]);
 

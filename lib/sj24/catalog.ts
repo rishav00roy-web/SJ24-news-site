@@ -104,6 +104,10 @@ export type Story = {
   tags: string[];
   /** The homepage lead. Editors will choose it in the newsroom. */
   lead?: boolean;
+  /** Becomes the lead the moment this (until then scheduled) story goes live. */
+  leadNext?: boolean;
+  /** Addresses this story had before; links to them redirect here. */
+  previousSlugs?: string[];
   /** Order in "Top stories" (1 first). */
   priority?: number;
   /** Tint of the picture area while a story has no photo. */

@@ -1481,3 +1481,28 @@ fieldset.field legend {
     grid-template-columns: 1fr;
   }
 }
+
+/* Unchecked machine translation (0015) */
+.pin-tag-warn {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+.desk-check {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  padding: 0.75rem 0.9rem;
+  border-radius: 10px;
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: 0.95rem;
+  line-height: 1.4;
+  cursor: pointer;
+}
+.desk-check input {
+  width: 1.15rem;
+  height: 1.15rem;
+  margin-top: 0.1rem;
+  flex: none;
+  accent-color: var(--danger);
+}

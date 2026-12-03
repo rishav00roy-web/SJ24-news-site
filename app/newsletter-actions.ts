@@ -18,7 +18,11 @@ export async function signUpForBriefing(input: { email: string; lang: string; we
   let error: { code?: string; message: string } | null;
   try {
     const supabase = await createClient();
-    ({ error } = await supabase.from("newsletter_signups").insert({ email, lang }));
+    // newsletter_signup (0015) also signs someone up again after they unsubscribed.
+    // New and returning addresses start "pending" until they confirm by email.
+    ({ error } = await supabase.rpc("newsletter_signup", { p_email: email, p_lang: lang }));
+    // Before 0015: the plain insert.
+    if (error?.code === "PGRST202") ({ error } = await supabase.from("newsletter_signups").insert({ email, lang }));
   } catch (e) {
     console.error("newsletter sign-up failed", e);
     return { ok: false, code: "unavailable" };
@@ -27,4 +31,25 @@ export async function signUpForBriefing(input: { email: string; lang: string; we
   if (error.code === "23505") return { ok: true, code: "already" }; // unique violation: already signed up
   console.error("newsletter sign-up failed", error.code, error.message);
   return { ok: false, code: "unavailable" };
+}
+
+const TOKEN_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** The confirm link in the welcome email, and the unsubscribe link in every briefing. */
+export async function setBriefing(token: string, action: "confirm" | "unsubscribe"): Promise<"done" | "unknown" | "unavailable"> {
+  if (!TOKEN_RE.test(token)) return "unknown";
+  try {
+    const supabase = await createClient();
+    const { data, error } = await supabase.rpc(action === "confirm" ? "newsletter_confirm" : "newsletter_unsubscribe", {
+      p_token: token,
+    });
+    if (error) {
+      console.error(`newsletter ${action} failed`, error.code, error.message);
+      return "unavailable";
+    }
+    return data ? "done" : "unknown";
+  } catch (e) {
+    console.error(`newsletter ${action} failed`, e);
+    return "unavailable";
+  }
 }

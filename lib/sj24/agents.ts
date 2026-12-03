@@ -101,7 +101,7 @@ export function pageMarkdown(path: string, stories: Story[], lang: Lang = "en"):
 
   let m = path.match(/^\/news\/([\w-]+)$/);
   if (m) {
-    const s = stories.find((x) => x.slug === m![1]);
+    const s = stories.find((x) => x.slug === m![1]) ?? stories.find((x) => x.previousSlugs?.includes(m![1]));
     if (!s) return null;
     const meta = [
       categoryOf(s.category) && t(categoryOf(s.category)!.name, lang),

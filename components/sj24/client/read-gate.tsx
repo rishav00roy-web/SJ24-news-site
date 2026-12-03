@@ -11,7 +11,10 @@ import { GoogleButton } from "./google-button";
  * more stories; after that a story shows its first two paragraphs and asks
  * for a free reader account. Signed-in readers read everything.
  *
- *   open     free story, signed in, or still checking
+ *   checking not known yet (sign-in and count are read after the page loads):
+ *            the story shows clipped, like locked but without the sign-up box,
+ *            so it never shows in full and then snaps shut
+ *   open     free story or signed in
  *   counted  a free story: `left` more after this one
  *   locked   free stories used up, not signed in
  *
@@ -23,7 +26,7 @@ const READ_KEY = "sj24-free-reads";
 /** Google is set up in Supabase (Authentication > Sign In / Providers > Google); set to false to hide the button. */
 const GOOGLE_SIGN_IN = true;
 
-type Gate = { state: "open" } | { state: "counted"; left: number } | { state: "locked" };
+type Gate = { state: "checking" } | { state: "open" } | { state: "counted"; left: number } | { state: "locked" };
 
 const text = {
   en: {
@@ -103,7 +106,8 @@ function meter(slug: string): Gate {
 
 export function ReadGate({ slug, free, lang, children }: { slug: string; free: boolean; lang: Lang; children: ReactNode }) {
   const tx = text[lang];
-  const [gate, setGate] = useState<Gate>({ state: "open" });
+  // The homepage's main story is open to everyone, so it needs no check.
+  const [gate, setGate] = useState<Gate>(free ? { state: "open" } : { state: "checking" });
   const [reader, setReader] = useState<string | null>(null);
 
   useEffect(() => {
@@ -111,7 +115,8 @@ export function ReadGate({ slug, free, lang, children }: { slug: string; free: b
     try {
       supabase = createClient();
     } catch {
-      return; // No accounts available here: everything stays open.
+      setGate({ state: "open" }); // No accounts available here: everything stays open.
+      return;
     }
     let live = true;
     supabase.auth.getSession().then(({ data }) => {
@@ -123,7 +128,7 @@ export function ReadGate({ slug, free, lang, children }: { slug: string; free: b
       } else {
         setGate(free ? { state: "open" } : meter(slug));
       }
-    });
+    }, () => live && setGate({ state: "open" }));
     const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
       setReader(session?.user ? (session.user.email ?? "") : null);
       if (session?.user) setGate({ state: "open" });
@@ -183,13 +188,25 @@ export function ReaderSignup({ lang, variant = "wall" }: { lang: Lang; variant?:
   }
 
   async function google() {
+    if (busy) return;
     setError(null);
-    const { error } = await createClient().auth.signInWithOAuth({ provider: "google", options: { redirectTo: back() } });
-    if (error) setError(error.message);
+    // Stays busy while the browser goes to Google, so a second press does nothing.
+    setBusy(true);
+    try {
+      const { error } = await createClient().auth.signInWithOAuth({ provider: "google", options: { redirectTo: back() } });
+      if (error) {
+        setError(error.message);
+        setBusy(false);
+      }
+    } catch {
+      setError(tx.failed);
+      setBusy(false);
+    }
   }
 
   async function submit(e: FormEvent) {
     e.preventDefault();
+    if (busy) return;
     setError(null);
     setNotice(null);
     setBusy(true);
@@ -225,7 +242,7 @@ export function ReaderSignup({ lang, variant = "wall" }: { lang: Lang; variant?:
             lang={lang}
             onError={setError}
             fallback={
-              <button type="button" className="sj-gate-google" onClick={google}>
+              <button type="button" className="sj-gate-google" onClick={google} disabled={busy} aria-busy={busy}>
                 <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
                   <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.2-2.1 3.5-5.1 3.5-8.8z" />
                   <path fill="#34A853" d="M12 24c3.2 0 6-1.1 7.9-2.9l-3.9-3c-1.1.7-2.4 1.2-4 1.2-3.1 0-5.7-2.1-6.7-4.9H1.3v3.1A12 12 0 0 0 12 24z" />
@@ -239,6 +256,11 @@ export function ReaderSignup({ lang, variant = "wall" }: { lang: Lang; variant?:
           <p className="sj-gate-or">{tx.or}</p>
         </>
       )}
+      {notice ? (
+        <p role="status" className="sj-gate-sent">
+          {notice}
+        </p>
+      ) : (
       <form className="sj-gate-form" onSubmit={submit}>
         {signup && (
           <label>
@@ -266,11 +288,11 @@ export function ReaderSignup({ lang, variant = "wall" }: { lang: Lang; variant?:
             {error}
           </p>
         )}
-        {notice && <p role="status">{notice}</p>}
         <button type="submit" className="sj-gate-submit" disabled={busy} aria-busy={busy}>
           {signup ? tx.create : tx.signIn}
         </button>
       </form>
+      )}
       <button
         type="button"
         className="sj-gate-link"

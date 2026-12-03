@@ -6,6 +6,10 @@ import { initials } from "@/lib/format";
 import { ROLE_LABELS, type Member, type MemberDetails, type Role } from "@/lib/types";
 import { districts } from "@/lib/sj24/catalog";
 
+function day(iso: string) {
+  return new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
+}
+
 const ROLES: Role[] = ["reporter", "editor", "admin", "member"];
 
 /**
@@ -41,11 +45,7 @@ export function MemberRow({
     });
   }
 
-  const joined = new Date(member.created_at).toLocaleDateString("en-IN", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
+  const joined = day(member.created_at);
 
   return (
     <li className="member-row">
@@ -59,6 +59,7 @@ export function MemberRow({
         </strong>
         <small>
           {member.approved ? ROLE_LABELS[member.role] : "Waiting for approval"}, joined {joined}
+          {!member.approved && member.last_declined_at && `. Declined before, on ${day(member.last_declined_at)}`}
         </small>
         {!member.approved &&
           (details ? (
@@ -82,7 +83,9 @@ export function MemberRow({
               )}
             </dl>
           ) : (
-            <span className="member-details-missing">No details given yet</span>
+            <span className="member-details-missing">
+              No details yet. They&apos;ve been asked for their phone and address when they next sign in.
+            </span>
           ))}
       </span>
       {!isSelf && (
@@ -120,6 +123,7 @@ export function MemberRow({
                 disabled={pending}
                 aria-busy={pending}
                 onClick={() => run("reader", false)}
+                title="They stay a reader, and the phone and address they gave are deleted"
               >
                 Decline
               </button>
@@ -141,6 +145,7 @@ export function MemberRow({
                 disabled={pending}
                 aria-busy={pending}
                 onClick={() => run("reader", false)}
+                title="They become a reader again, and their phone and address are deleted"
               >
                 Remove access
               </button>

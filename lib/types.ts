@@ -1,3 +1,5 @@
+import type { Application } from "./applications";
+
 /**
  * Account roles. "member" is read-only (accounts from the old team feed).
  * "reader" is a public reader: never approved, never in the newsroom.
@@ -13,7 +15,17 @@ export const ROLE_LABELS: Record<Role, string> = {
 };
 export type ReactionKind = "like" | "celebrate" | "insightful";
 
-export type Profile = { id: string; full_name: string; role: Role; approved: boolean; newsroom_request?: boolean };
+export type Profile = {
+  id: string;
+  full_name: string;
+  role: Role;
+  approved: boolean;
+  newsroom_request?: boolean;
+  /** Where their newsroom application stands (migration 0015). */
+  application?: Application;
+  application_changed_at?: string | null;
+  last_declined_at?: string | null;
+};
 
 export type Member = Profile & { created_at: string; newsroom_request: boolean };
 

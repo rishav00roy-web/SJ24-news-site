@@ -9,6 +9,8 @@ export type StoryStatus = "draft" | "review" | "published" | "archived";
 export type Stage = "draft" | "sent_back" | "review" | "scheduled" | "live" | "archived";
 export type StoryKind = "story" | "video" | "photo";
 export type Tone = "navy" | "red" | "saffron" | "green" | "teal" | "stone";
+/** Who wrote a language's text (0015): a person, a machine, or a machine checked by a person. */
+export type Origin = "written" | "machine" | "checked";
 
 export type StoryPhoto = {
   src: string;
@@ -38,6 +40,8 @@ export type StoryRow = {
   youtube_channel: string | null;
   tone: Tone;
   lead: boolean;
+  /** Becomes the homepage lead when this scheduled story goes live. */
+  lead_next: boolean;
   priority: number | null;
   correction_en: string | null;
   correction_as: string | null;
@@ -46,6 +50,13 @@ export type StoryRow = {
   photo: StoryPhoto | null;
   published_at: string | null;
   status_changed_at: string;
+  en_origin: Origin;
+  as_origin: Origin;
+  /** The address is still the automatic one, so it can follow the English headline until publishing. */
+  slug_auto: boolean;
+  previous_slugs: string[];
+  /** Goes up on every save; a save from an older version is refused. */
+  version: number;
   updated_at: string;
   created_at: string;
   author?: { full_name: string } | null;
@@ -53,13 +64,14 @@ export type StoryRow = {
 
 export const STORY_COLUMNS =
   "id, slug, status, stage, kind, category, district, headline_en, headline_as, subheadline_en, subheadline_as, " +
-  "body, byline, sources, youtube_id, youtube_channel, tone, lead, priority, correction_en, correction_as, " +
+  "body, byline, sources, youtube_id, youtube_channel, tone, lead, lead_next, priority, correction_en, correction_as, " +
   "editor_note, author_id, photo, published_at, status_changed_at, updated_at, created_at, " +
+  "en_origin, as_origin, slug_auto, previous_slugs, version, " +
   "author:profiles!stories_author_id_fkey(full_name)";
 
 export const LIST_COLUMNS =
-  "id, slug, status, stage, kind, category, district, headline_en, headline_as, lead, editor_note, author_id, " +
-  "published_at, status_changed_at, author:profiles!stories_author_id_fkey(full_name)";
+  "id, slug, status, stage, kind, category, district, headline_en, headline_as, lead, lead_next, editor_note, author_id, " +
+  "published_at, status_changed_at, en_origin, as_origin, author:profiles!stories_author_id_fkey(full_name)";
 
 export const STAGE_LABELS: Record<Stage, string> = {
   draft: "Draft",
@@ -120,6 +132,16 @@ export function slugify(text: string) {
     .replace(/^-+|-+$/g, "")
     .slice(0, 80)
     .replace(/-+$/g, "");
+}
+
+/** A placeholder address, used while a story has no English headline yet. */
+export function placeholderSlug() {
+  return `story-${Date.now().toString(36)}`;
+}
+
+/** Whether a language's text came from the machine and nobody has checked it. */
+export function unchecked(s: Pick<StoryRow, "en_origin" | "as_origin">) {
+  return s.en_origin === "machine" || s.as_origin === "machine";
 }
 
 export const SLUG_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/;

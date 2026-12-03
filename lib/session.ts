@@ -11,7 +11,8 @@ export async function getSession() {
   if (!user) redirect("/login");
   const { data } = await supabase
     .from("profiles")
-    .select("id, full_name, role, approved, newsroom_request")
+    // Every column, so the page still works before or after a migration adds one.
+    .select("*")
     .eq("id", user.id)
     .single<Profile>();
   const profile: Profile = data ?? {

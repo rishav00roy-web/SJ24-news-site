@@ -3,8 +3,9 @@ import { redirect } from "next/navigation";
 import { Pending } from "@/components/Pending";
 import { TopBar } from "@/components/TopBar";
 import { categoryOf, districtOf } from "@/lib/sj24/catalog";
+import { waitingCount } from "@/lib/applications";
 import { getSession } from "@/lib/session";
-import { LIST_COLUMNS, STAGE_LABELS, isEditor, isStaff, istLabel, type Stage, type StoryRow } from "@/lib/stories";
+import { LIST_COLUMNS, unchecked, STAGE_LABELS, isEditor, isStaff, istLabel, type Stage, type StoryRow } from "@/lib/stories";
 
 export const dynamic = "force-dynamic";
 
@@ -20,6 +21,9 @@ type Row = Pick<
   | "headline_en"
   | "headline_as"
   | "lead"
+  | "lead_next"
+  | "en_origin"
+  | "as_origin"
   | "editor_note"
   | "author_id"
   | "published_at"
@@ -67,7 +71,7 @@ export default async function StoriesDashboard({ searchParams }: { searchParams:
   const [{ data, error }, pendingRes] = await Promise.all([
     query.returns<Row[]>(),
     profile.role === "admin"
-      ? supabase.from("profiles").select("id", { count: "exact", head: true }).eq("newsroom_request", true)
+      ? waitingCount(supabase).then((count) => ({ count }))
       : Promise.resolve({ count: 0 }),
   ]);
   const rows = data ?? [];
@@ -82,7 +86,9 @@ export default async function StoriesDashboard({ searchParams }: { searchParams:
   const list = q
     ? rows.filter((r) => `${r.headline_en} ${r.headline_as} ${r.slug}`.toLowerCase().includes(needle))
     : inView(view);
-  const lead = rows.find((r) => r.lead);
+  // The homepage shows a waiting lead once its story is live, else the chosen lead.
+  const lead = rows.find((r) => r.lead_next && r.stage === "live") ?? rows.find((r) => r.lead);
+  const nextLead = rows.find((r) => r.lead_next && r.stage === "scheduled");
 
   return (
     <>
@@ -105,7 +111,14 @@ export default async function StoriesDashboard({ searchParams }: { searchParams:
                 Homepage lead: <Link href={`/newsroom/stories/${lead.id}`}>{lead.headline_en || lead.headline_as}</Link>
               </>
             ) : (
-              "No story is set as the homepage lead. Open a live story and tick “Homepage lead”."
+              "No story is set as the homepage lead. Open a live story and choose “Main spot” under Publishing."
+            )}
+            {nextLead && (
+              <>
+                {" "}
+                · Next: <Link href={`/newsroom/stories/${nextLead.id}`}>{nextLead.headline_en || nextLead.headline_as}</Link>, when it
+                goes live
+              </>
             )}
           </p>
         )}
@@ -161,7 +174,9 @@ export default async function StoriesDashboard({ searchParams }: { searchParams:
                     <span className="desk-title">{r.headline_en || r.headline_as || "Untitled story"}</span>
                     <span className="desk-meta">
                       <span className={`stage stage-${r.stage}`}>{STAGE_LABELS[r.stage]}</span>
-                      {r.lead && <span className="pin-tag">Lead</span>}
+                      {(r.lead || (r.lead_next && r.stage === "live")) && <span className="pin-tag">Lead</span>}
+                      {r.lead_next && r.stage === "scheduled" && <span className="pin-tag">Lead when live</span>}
+                      {unchecked(r) && <span className="pin-tag pin-tag-warn">Translation not checked</span>}
                       {r.kind !== "story" && <span>{r.kind === "video" ? "Video" : "Photo"}</span>}
                       <span>{categoryOf(r.category)?.name.en ?? r.category}</span>
                       {r.district && <span>{districtOf(r.district)?.name.en ?? r.district}</span>}

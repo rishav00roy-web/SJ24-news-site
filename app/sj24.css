@@ -2101,6 +2101,22 @@
   -webkit-mask-image: linear-gradient(to bottom, #000 30%, transparent);
   mask-image: linear-gradient(to bottom, #000 30%, transparent);
 }
+/* Still checking: clipped the same way, but only with scripts on, so people
+   without JavaScript keep the whole story. */
+@media (scripting: enabled) {
+  .sj-gate-wrap[data-gate="checking"] .sj-article-body > p:nth-child(n + 3) {
+    display: none;
+  }
+  .sj-gate-wrap[data-gate="checking"] .sj-article-body > p:nth-child(2) {
+    -webkit-mask-image: linear-gradient(to bottom, #000 30%, transparent);
+    mask-image: linear-gradient(to bottom, #000 30%, transparent);
+  }
+}
+.sj-gate-sent {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: color-mix(in srgb, currentColor 6%, transparent);
+}
 .sj-gate-meter {
   margin-top: 20px;
   font-size: var(--fs-sm);

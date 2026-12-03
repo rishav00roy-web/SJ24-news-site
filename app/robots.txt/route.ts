@@ -13,6 +13,7 @@ Disallow: /profile
 Disallow: /reset-password
 Disallow: /login
 Disallow: /auth
+Disallow: /newsletter/
 Disallow: /api/
 Allow: /api/mcp
 

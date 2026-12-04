@@ -3,6 +3,7 @@
  * structured data, and the read-only news tools behind the MCP server and
  * WebMCP. Pure functions over the stories, so they are easy to test.
  */
+import { SAME_AS } from "./social";
 import { categories, categoryOf, districtOf, districts, type Story } from "./catalog";
 import { t, type Lang } from "./i18n";
 import { contact, pages, titlesAs } from "./pages";
@@ -188,7 +189,9 @@ export function llmsTxt(stories: Story[]) {
 /** JSON-LD for the homepage: who SJ24 is, the site, and its top stories. */
 export function siteJsonLd(stories: Story[]) {
   const org: Record<string, unknown> = {
-    "@type": "NewsMediaOrganization",
+    // NewsMediaOrganization is a kind of Organization; naming both lets every
+    // reader recognise it, including checkers that only look for "Organization".
+    "@type": ["Organization", "NewsMediaOrganization"],
     "@id": `${SITE}/#organization`,
     name: NAME,
     alternateName: "SJ24",
@@ -202,12 +205,19 @@ export function siteJsonLd(stories: Story[]) {
       { "@type": "Place", name: "Northeast India" },
     ],
     knowsLanguage: ["en", "as"],
-    parentOrganization: { "@type": "Organization", name: "Gousamuh Gramaya Foundation" },
+    parentOrganization: {
+      "@type": "Organization",
+      "@id": `${SITE}/#publisher`,
+      name: "Gousamuh Gramaya Foundation",
+      description: "A Section 8 (not-for-profit) company registered in India, publisher of SJ24.",
+      url: `${SITE}/p/publisher`,
+    },
+    foundingLocation: { "@type": "State", name: "Assam", containedInPlace: { "@type": "Country", name: "India" } },
     publishingPrinciples: `${SITE}/p/editorial-policy`,
     ethicsPolicy: `${SITE}/p/code-of-ethics`,
     correctionsPolicy: `${SITE}/p/corrections`,
     actionableFeedbackPolicy: `${SITE}/p/grievance`,
-    // Filled in from lib/sj24/pages.ts once SJ24's details are set.
+    // SJ24's own profiles, from lib/sj24/social.ts.
     ...(SAME_AS.length ? { sameAs: SAME_AS } : {}),
   };
   const contactPoint = {
@@ -233,8 +243,7 @@ export function siteJsonLd(stories: Story[]) {
         "@id": `${SITE}/#website`,
         url: SITE,
         name: NAME,
-        inLanguage: ["en", "as"],
-        publisher: { "@id": `${SITE}/#organization` },
+            publisher: { "@id": `${SITE}/#organization` },
         potentialAction: {
           "@type": "SearchAction",
           target: { "@type": "EntryPoint", urlTemplate: `${SITE}/search?q={search_term_string}` },
@@ -255,11 +264,7 @@ export function siteJsonLd(stories: Story[]) {
   };
 }
 
-/**
- * SJ24's own profiles elsewhere. Empty until the real accounts exist: listing
- * placeholder links would tell agents the wrong thing.
- */
-export const SAME_AS: string[] = [];
+export { SAME_AS } from "./social";
 
 export { TOOLS } from "./tools";
 import { TOOLS } from "./tools";

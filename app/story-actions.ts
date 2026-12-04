@@ -10,11 +10,14 @@ import {
   SLUG_RE,
   TONES,
   fromIstInput,
+  placeholderSlug,
   slugify,
   splitParagraphs,
   youtubeId,
   type StoryAction,
+  type Origin,
   type StoryKind,
+  type StoryStatus,
   type Tone,
 } from "@/lib/stories";
 
@@ -49,9 +52,21 @@ export type StoryInput = {
   priority: string;
   correctionEn: string;
   correctionAs: string;
+  /** Who wrote each language: a person, the machine, or the machine checked by a person. */
+  enOrigin: Origin;
+  asOrigin: Origin;
+  /** The address is still automatic: it follows the English headline until the story is published. */
+  slugAuto: boolean;
+  /** The version the editor opened; null for a new story. */
+  version: number | null;
 };
 
-export type StoryResult = { error: string | null; id?: string };
+export type StoryResult = { error: string | null; id?: string; version?: number; slug?: string; slugAuto?: boolean };
+
+const ORIGINS: Origin[] = ["written", "machine", "checked"];
+
+const CONFLICT =
+  "Someone else saved this story after you opened it. Copy anything you've changed, then reload the page to see their version.";
 
 const KINDS: StoryKind[] = ["story", "video", "photo"];
 
@@ -90,7 +105,9 @@ function buildRow(input: StoryInput, action: StoryAction, isEditor: boolean) {
   if (input.district && !districts.some((d) => d.slug === input.district)) return "Choose a district from the list.";
   if (!KINDS.includes(input.kind)) return "Choose what kind of story this is.";
 
-  const slug = input.slug.trim() || slugify(headlineEn) || `story-${Date.now().toString(36)}`;
+  // An automatic address follows the English headline until the story is published.
+  let slug = input.slug.trim() || slugify(headlineEn) || placeholderSlug();
+  if (input.slugAuto && action === "publish") slug = slugify(headlineEn) || slug;
   if (!SLUG_RE.test(slug) || slug.length > 120) {
     return "The web address can only use small English letters, numbers and single dashes, like doloo-airport-approved.";
   }
@@ -143,6 +160,9 @@ function buildRow(input: StoryInput, action: StoryAction, isEditor: boolean) {
     youtube_channel: yt ? input.youtubeChannel.trim() || null : null,
     tone: TONES.includes(input.tone) ? input.tone : "navy",
     photo,
+    en_origin: ORIGINS.includes(input.enOrigin) ? input.enOrigin : "written",
+    as_origin: ORIGINS.includes(input.asOrigin) ? input.asOrigin : "written",
+    slug_auto: Boolean(input.slugAuto),
   };
 
   if (isEditor) {
@@ -161,7 +181,6 @@ function buildRow(input: StoryInput, action: StoryAction, isEditor: boolean) {
     } else if (action === "publish") {
       row.published_at = null; // the database stamps it now
     }
-    row.lead = input.lead;
   }
   return row;
 }
@@ -173,7 +192,9 @@ function friendly(error: { code?: string; message: string }) {
   if (error.code === "23505" && error.message.includes("lead")) {
     return "Another editor just chose a different lead story. Refresh and try again.";
   }
-  if (error.code === "42501") return "You don't have permission to do that with this story.";
+  if (error.code === "42501" && !error.message.startsWith("Only editors") && !error.message.startsWith("This story is in review")) {
+    return "You don't have permission to do that with this story.";
+  }
   if (error.message.includes("stories_photo_shape")) return "The photo needs an https link, a description and a credit.";
   return error.message;
 }
@@ -210,11 +231,13 @@ export async function saveStory(id: string | null, input: StoryInput, action: St
   // edits while it's in review, and the form may differ in ways the reporter didn't mean.
   if (action === "withdraw") {
     if (!id) return { error: "Save the story first." };
-    const { data, error } = await supabase.from("stories").update({ status: "draft" }).eq("id", id).select("id");
+    let q = supabase.from("stories").update({ status: "draft" }).eq("id", id);
+    if (input.version !== null) q = q.eq("version", input.version);
+    const { data, error } = await q.select("id, version");
     if (error) return { error: friendly(error) };
-    if (!data?.length) return { error: "This story was deleted, or you can no longer change it. Refresh the page." };
+    if (!data?.length) return { error: await missing(supabase, id, input.version) };
     refresh(id);
-    return { error: null, id };
+    return { error: null, id, version: data[0]!.version as number };
   }
 
   const built = buildRow(input, action, isEditor);
@@ -228,24 +251,82 @@ export async function saveStory(id: string | null, input: StoryInput, action: St
     if (!text) return { error: "Tell the reporter what to change." };
     row.editor_note = text;
   }
-  if (next && next !== "published") row.lead = false;
 
   try {
-    if (!id) {
-      if (!row.status) row.status = "draft";
-      const { data, error } = await supabase.from("stories").insert(row).select("id").single();
+    // Where the story stands now, to check the version and work out the homepage spot.
+    type Current = { status: StoryStatus; version: number; published_at: string | null };
+    let current: Current | null = null;
+    if (id) {
+      const { data, error } = await supabase.from("stories").select("status, version, published_at").eq("id", id).maybeSingle();
       if (error) return { error: friendly(error) };
-      refresh(data.id);
-      return { error: null, id: data.id };
+      if (!data) return { error: "This story was deleted, or you can no longer change it. Refresh the page." };
+      current = data as Current;
+      if (input.version !== null && current.version !== input.version) return { error: CONFLICT };
     }
-    const { data, error } = await supabase.from("stories").update(row).eq("id", id).select("id");
-    if (error) return { error: friendly(error) };
-    if (!data?.length) return { error: "This story was deleted, or you can no longer change it. Refresh the page." };
-    refresh(id);
-    return { error: null, id };
+
+    // The main spot: the lead now if the story will be live, or the lead the moment it goes live
+    // if it's scheduled. Only editors set it; the database refuses it from anyone else.
+    const after: StoryStatus = next ?? current?.status ?? "draft";
+    if (isEditor) {
+      if (input.lead) {
+        if (after !== "published" && !next) {
+          return { error: "The main spot is for published stories. Choose it when you publish or schedule the story." };
+        }
+        if (after !== "published") {
+          // Unpublished, archived or sent back: it gives up the spot.
+          row.lead = false;
+          row.lead_next = false;
+        } else {
+          const at = (row.published_at as string | null | undefined) ?? current?.published_at ?? null;
+          const scheduled = Boolean(at && Date.parse(at) > Date.now());
+          row.lead = !scheduled;
+          row.lead_next = scheduled;
+        }
+      } else {
+        row.lead = false;
+        row.lead_next = false;
+      }
+    } else if (next && next !== "published") {
+      row.lead = false;
+    }
+
+    // An automatic address that's taken gets a number on the end instead of an error.
+    const base = row.slug as string;
+    for (let n = 1; n <= 6; n++) {
+      if (n > 1) row.slug = `${base.slice(0, 116)}-${n}`;
+      if (!id) {
+        if (!row.status) row.status = "draft";
+        const { data, error } = await supabase.from("stories").insert(row).select("id, version, slug, slug_auto").single();
+        if (error && retrySlug(error, input, n)) continue;
+        if (error) return { error: friendly(error) };
+        refresh(data.id);
+        return { error: null, id: data.id, version: data.version as number, slug: data.slug as string, slugAuto: data.slug_auto as boolean };
+      }
+      let q = supabase.from("stories").update(row).eq("id", id);
+      if (input.version !== null) q = q.eq("version", input.version);
+      const { data, error } = await q.select("id, version, slug, slug_auto");
+      if (error && retrySlug(error, input, n)) continue;
+      if (error) return { error: friendly(error) };
+      if (!data?.length) return { error: await missing(supabase, id, input.version) };
+      refresh(id);
+      const r = data[0]!;
+      return { error: null, id, version: r.version as number, slug: r.slug as string, slugAuto: r.slug_auto as boolean };
+    }
+    return { error: friendly({ code: "23505", message: "slug" }) };
   } catch {
     return { error: "Couldn't save. Check your connection and try again." };
   }
+}
+
+function retrySlug(error: { code?: string; message: string }, input: StoryInput, n: number) {
+  return error.code === "23505" && error.message.includes("slug") && input.slugAuto && n < 6;
+}
+
+/** Why an update changed nothing: someone saved first, or the story is gone or out of reach. */
+async function missing(supabase: Awaited<ReturnType<typeof createClient>>, id: string, version: number | null) {
+  const { data } = await supabase.from("stories").select("version").eq("id", id).maybeSingle();
+  if (data && version !== null && data.version !== version) return CONFLICT;
+  return "This story was deleted, or you can no longer change it. Refresh the page.";
 }
 
 /** Admins only (the database refuses everyone else). */

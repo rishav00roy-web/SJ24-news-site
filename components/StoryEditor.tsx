@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useId, useRef, useState, useTransition } from "react";
+import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { deleteStory, saveStory, translateStory, type StoryInput } from "@/app/story-actions";
 import { categories, districts } from "@/lib/sj24/catalog";
 import { createClient } from "@/lib/supabase/client";
@@ -17,6 +17,7 @@ import {
   istLabel,
   slugify,
   toIstInput,
+  unchecked,
   type StoryAction,
   type StoryKind,
   type StoryRow,
@@ -55,7 +56,16 @@ function initialInput(story: StoryRow | null, userName: string, prefill?: StoryP
     priority: story?.priority != null ? String(story.priority) : "",
     correctionEn: story?.correction_en ?? "",
     correctionAs: story?.correction_as ?? "",
+    enOrigin: story?.en_origin ?? "written",
+    asOrigin: story?.as_origin ?? "written",
+    slugAuto: story ? story.slug_auto : true,
+    version: story?.version ?? null,
   };
+}
+
+/** The form as saved, for telling whether anything has changed since. */
+function snapshot(f: StoryInput) {
+  return JSON.stringify({ ...f, version: null });
 }
 
 const ENGINE_NAMES = { bhashini: "Bhashini", google: "Google", mymemory: "MyMemory" } as const;
@@ -90,7 +100,14 @@ export function StoryEditor({
 }) {
   const router = useRouter();
   const [form, setForm] = useState<StoryInput>(() => initialInput(story, userName, prefill));
-  const [slugTouched, setSlugTouched] = useState(Boolean(story));
+  // What was last saved. Anything different is unsaved, and leaving asks first.
+  const [saved, setSaved] = useState(() => snapshot(initialInput(story, userName, prefill)));
+  const dirty = snapshot(form) !== saved;
+  // A language filled in by machine this session (or saved that way) offers the "checked" tick.
+  const [machineSeen, setMachineSeen] = useState({
+    en: story?.en_origin === "machine",
+    as: story?.as_origin === "machine",
+  });
   const [note, setNote] = useState("");
   const [showNote, setShowNote] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -110,7 +127,9 @@ export function StoryEditor({
   const stage = story?.stage ?? "draft";
   const editable = !story || canEditStory(role, userId, story);
   // A live story's address is already shared; changing it breaks links.
-  const slugLocked = status === "published" || status === "archived";
+  // Reporters can't change it; editors can, and the old address then redirects.
+  const wasPublished = status === "published" || status === "archived";
+  const slugLocked = wasPublished && !editor;
   const busy = pending || uploading || translating;
 
   // The homepage spot: "lead" for the main spot, "1".."5" for Top stories, "" for none.
@@ -126,10 +145,23 @@ export function StoryEditor({
     setDone(null);
     setForm((f) => {
       const next = { ...f, [key]: value };
-      if (key === "headlineEn" && !slugTouched) next.slug = slugify(String(value));
+      if (key === "headlineEn" && f.slugAuto) next.slug = slugify(String(value));
       return next;
     });
   }
+
+  // Leaving with unsaved changes (closing the tab, reloading) asks first.
+  useEffect(() => {
+    if (!dirty) return;
+    const warn = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty]);
+
+  const goesLive = (action: StoryAction) => action === "publish" || (action === "save" && status === "published");
 
   function run(action: StoryAction) {
     setError(null);
@@ -138,10 +170,23 @@ export function StoryEditor({
       setShowNote(true);
       return setError("Tell the reporter what to change.");
     }
+    if (editor && goesLive(action) && unchecked({ en_origin: form.enOrigin, as_origin: form.asOrigin })) {
+      return setError("Read the machine translation, fix names and facts, and tick \"I've checked the translation\" first.");
+    }
+    const sent = form;
     startTransition(async () => {
       try {
-        const res = await saveStory(story?.id ?? null, form, action, note);
+        const res = await saveStory(story?.id ?? null, sent, action, note);
         if (res.error) return setError(res.error);
+        // The database may have made the address final; keep the form in step with what's saved.
+        const now: StoryInput = {
+          ...sent,
+          version: res.version ?? sent.version,
+          slug: res.slug ?? sent.slug,
+          slugAuto: res.slugAuto ?? sent.slugAuto,
+        };
+        setForm(now);
+        setSaved(snapshot(now));
         setDone(DONE[action] ?? "Saved.");
         setShowNote(false);
         setNote("");
@@ -205,9 +250,11 @@ export function StoryEditor({
           [dst.photoCaption]: res.photoCaption,
           ...(editor ? { [dst.correction]: res.correction } : {}),
         };
-        if (to === "en" && !slugTouched) next.slug = slugify(res.headline);
+        next[to === "en" ? "enOrigin" : "asOrigin"] = "machine";
+        if (to === "en" && f.slugAuto) next.slug = slugify(res.headline);
         return next;
       });
+      setMachineSeen((m) => ({ ...m, [to]: true }));
       setLang(to);
       setDone(
         `${to === "en" ? "English" : "Assamese"} filled in by machine translation (${ENGINE_NAMES[res.engine]}). Read it through and fix names and facts, then save.`,
@@ -275,7 +322,13 @@ export function StoryEditor({
     <main className="feed desk desk-editor">
       <div className="feed-head">
         <h1>{story ? "Edit story" : "New story"}</h1>
-        <Link href="/newsroom/stories" className="btn btn-ghost btn-sm">
+        <Link
+          href="/newsroom/stories"
+          className="btn btn-ghost btn-sm"
+          onClick={(e) => {
+            if (dirty && !window.confirm("You have changes that aren't saved. Leave without saving?")) e.preventDefault();
+          }}
+        >
           ← All stories
         </Link>
       </div>
@@ -284,6 +337,8 @@ export function StoryEditor({
         <p className="desk-status">
           <span className={`stage stage-${stage}`}>{STAGE_LABELS[stage]}</span>
           {story.lead && <span className="pin-tag">Homepage lead</span>}
+          {story.lead_next && <span className="pin-tag">Becomes the homepage lead when it goes live</span>}
+          {unchecked(story) && <span className="pin-tag pin-tag-warn">Translation not checked</span>}
           {stage === "scheduled" && story.published_at && <span>Goes live {istLabel(story.published_at)}</span>}
           {stage === "live" && story.published_at && (
             <>
@@ -544,14 +599,22 @@ export function StoryEditor({
                   value={form.slug}
                   disabled={slugLocked}
                   onChange={(e) => {
-                    setSlugTouched(true);
-                    set("slug", e.target.value.toLowerCase());
+                    const v = e.target.value.toLowerCase();
+                    setDone(null);
+                    // Cleared: back to the automatic address.
+                    setForm((f) => (v ? { ...f, slug: v, slugAuto: false } : { ...f, slug: slugify(f.headlineEn), slugAuto: true }));
                   }}
                   maxLength={120}
                 />
               </div>
               <small className="desk-help">
-                {slugLocked ? "The address can't change once a story has been published." : "Made from the English headline. Change it only if you need to."}
+                {slugLocked
+                  ? "Only an editor can change a published story's address."
+                  : wasPublished
+                    ? "Change it only to fix a bad address: links to the old one will redirect here."
+                    : form.slugAuto
+                      ? "Follows the English headline until the story is published, then stays fixed."
+                      : "You set this address. Clear it to go back to one made from the English headline."}
               </small>
             </div>
             <div className="desk-grid">
@@ -599,8 +662,8 @@ export function StoryEditor({
               <div className="field">
                 <label htmlFor={id("slot")}>Where it shows on the homepage</label>
                 <select id={id("slot")} className="input" value={slot} onChange={(e) => pickSlot(e.target.value)}>
-                  <option value="lead" disabled={status !== "published"}>
-                    Main spot (big video at the top) – needs a YouTube link{status !== "published" ? " – publish first" : ""}
+                  <option value="lead" disabled={status === "archived"}>
+                    Main spot (big video at the top) – needs a YouTube link
                   </option>
                   {[1, 2, 3, 4, 5].map((n) => (
                     <option key={n} value={String(n)}>
@@ -614,7 +677,11 @@ export function StoryEditor({
                   {slot === "lead"
                     ? needsYoutube
                       ? "Add the YouTube link below. The main spot plays the video."
-                      : "Replaces the current main story. Only one story holds this spot."
+                      : form.publishAt && Date.parse(`${form.publishAt}:00+05:30`) > Date.now()
+                        ? "Takes the main spot the moment it goes live. Until then the current main story stays."
+                        : status === "published"
+                          ? "Replaces the current main story. Only one story holds this spot."
+                          : "Takes the main spot when you publish. Only one story holds this spot."
                     : slot
                       ? "If two stories share a number, the newer one goes first. Article pages list the top 5 too."
                       : "Goes in Latest news and its section, not in Top stories."}
@@ -682,6 +749,34 @@ export function StoryEditor({
               <label htmlFor={id("note")}>Note to the reporter</label>
               <textarea id={id("note")} className="textarea desk-short" value={note} onChange={(e) => setNote(e.target.value)} autoFocus />
             </div>
+          )}
+          {(["en", "as"] as const)
+            .filter((l) => machineSeen[l] && form[l === "en" ? "enOrigin" : "asOrigin"] !== "written")
+            .map((l) => {
+              const key = l === "en" ? "enOrigin" : "asOrigin";
+              return (
+                <label key={l} className="desk-check">
+                  <input
+                    type="checkbox"
+                    checked={form[key] === "checked"}
+                    disabled={!editable || busy}
+                    onChange={(e) => {
+                      const v = e.target.checked ? "checked" : "machine";
+                      setDone(null);
+                      setForm((f) => ({ ...f, [key]: v }));
+                    }}
+                  />
+                  <span>
+                    I&apos;ve checked the {LANG_LABEL[l]} translation: read it all and fixed names, places and facts.
+                    {form[key] === "machine" && " It can't be published until then."}
+                  </span>
+                </label>
+              );
+            })}
+          {dirty && !pending && (
+            <p className="desk-help" role="status">
+              Unsaved changes
+            </p>
           )}
           {error && (
             <p className="error" role="alert">

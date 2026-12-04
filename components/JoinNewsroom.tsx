@@ -7,7 +7,7 @@ import { NewsroomDetailsFields } from "./NewsroomDetailsFields";
 import { checkDetails, emptyDetails, type NewsroomDetails } from "@/lib/newsroom-details";
 
 /** Asking to join the newsroom: the reader's details, then an admin decides. */
-export function JoinNewsroom() {
+export function JoinNewsroom({ label = "Ask to join the newsroom" }: { label?: string }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -38,7 +38,7 @@ export function JoinNewsroom() {
         </p>
       )}
       <button type="submit" className="btn btn-primary" disabled={pending} aria-busy={pending}>
-        {pending ? "Sending…" : "Ask to join the newsroom"}
+        {pending ? "Sending…" : label}
       </button>
     </form>
   );

@@ -33,7 +33,9 @@ export function NewsletterForm({ lang }: { lang: Lang }) {
   if (state === "done") {
     return (
       <p className="sj-news-done" role="status">
-        {as ? "ধন্যবাদ! আপোনাৰ ইমেইল তালিকাত যোগ কৰা হ'ল।" : "Thank you. You're on the list."}
+        {as
+          ? "ধন্যবাদ! প্ৰথম বাতৰি-পত্ৰ পঠোৱাৰ আগতে আপোনাৰ ইমেইল নিশ্চিত কৰিবলৈ আমি এটা লিংক পঠিয়াম।"
+          : "Thank you. Before the first briefing we'll email you a link to confirm your address."}
       </p>
     );
   }

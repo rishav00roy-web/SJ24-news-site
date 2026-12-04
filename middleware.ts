@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 
 const PRIVATE = ["/newsroom", "/members", "/profile", "/reset-password"];
 /** Public addresses that aren't news pages: no language memory there. */
-const NOT_NEWS = ["/login", "/auth", "/api", "/robots.txt", "/sitemap.xml", "/llms.txt", "/.well-known"];
+const NOT_NEWS = ["/login", "/auth", "/newsletter", "/api", "/robots.txt", "/sitemap.xml", "/llms.txt", "/.well-known"];
 
 /** An agent asking for Markdown (Accept: text/markdown) rather than a browser asking for HTML. */
 function wantsMarkdown(accept: string | null) {

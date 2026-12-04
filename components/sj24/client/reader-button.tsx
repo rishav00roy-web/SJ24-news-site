@@ -36,7 +36,7 @@ const text = {
   },
 };
 
-type Access = { role: string; approved: boolean; newsroom_request: boolean } | null;
+type Access = { role: string; approved: boolean; newsroom_request: boolean; application?: string } | null;
 
 /** Where this account goes in the newsroom, if anywhere. */
 function newsroomLinks(a: Access, tx: (typeof text)["en"]) {
@@ -48,7 +48,9 @@ function newsroomLinks(a: Access, tx: (typeof text)["en"]) {
     ];
   if (a.approved && (a.role === "editor" || a.role === "reporter")) return [{ href: "/newsroom/stories", label: tx.stories }];
   if (a.approved) return [{ href: "/newsroom", label: tx.newsroom }];
-  return [{ href: "/newsroom", label: a.newsroom_request ? tx.waiting : tx.join }];
+  // needs_details shows "waiting" too: the newsroom page asks them for the rest.
+  const waiting = a.application ? a.application === "applied" || a.application === "needs_details" : a.newsroom_request;
+  return [{ href: "/newsroom", label: waiting ? tx.waiting : tx.join }];
 }
 
 export function ReaderButton({ lang }: { lang: Lang }) {
@@ -58,6 +60,10 @@ export function ReaderButton({ lang }: { lang: Lang }) {
   const [access, setAccess] = useState<Access>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const menu = useRef<HTMLDetailsElement>(null);
+  // Which account the newest profile request is for. An answer for anyone else
+  // (signed out since, or a different account) is dropped.
+  const forUser = useRef<string | null>(null);
+  const seq = useRef(0);
 
   useEffect(() => {
     let supabase: ReturnType<typeof createClient>;
@@ -69,13 +75,20 @@ export function ReaderButton({ lang }: { lang: Lang }) {
     }
     // Everyone can read their own profile row; it says whether to show the newsroom links.
     const loadAccess = (id: string | undefined) => {
-      if (!id) return setAccess(null);
+      const same = id === forUser.current;
+      forUser.current = id ?? null;
+      seq.current += 1;
+      const mine = seq.current;
+      if (!same) setAccess(null); // a different account: drop the old links at once
+      if (!id) return;
       supabase
         .from("profiles")
-        .select("role, approved, newsroom_request")
+        .select("*")
         .eq("id", id)
         .maybeSingle()
-        .then(({ data }) => setAccess((data as Access) ?? null));
+        .then(({ data }) => {
+          if (seq.current === mine) setAccess((data as Access) ?? null);
+        });
     };
     supabase.auth.getSession().then(({ data }) => {
       setReader(data.session?.user.email ?? null);
@@ -93,6 +106,8 @@ export function ReaderButton({ lang }: { lang: Lang }) {
   async function signOut() {
     menu.current?.removeAttribute("open");
     await createClient().auth.signOut();
+    forUser.current = null;
+    seq.current += 1;
     setReader(null);
     setAccess(null);
   }

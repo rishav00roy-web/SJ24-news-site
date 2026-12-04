@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { ArticleView } from "@/components/sj24/views";
 import { getLang, t } from "@/lib/sj24/i18n";
-import { getStories, getStory, youtubeThumb } from "@/lib/sj24/content";
+import { getMovedStory, getStories, getStory, youtubeThumb } from "@/lib/sj24/content";
 
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ lang?: string }> };
 
@@ -39,7 +39,14 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
 }
 
 export default async function Article({ params, searchParams }: Props) {
-  const story = await getStory((await params).slug);
-  if (!story) notFound();
-  return <ArticleView story={story} stories={await getStories()} lang={getLang((await searchParams).lang)} />;
+  const slug = (await params).slug;
+  const lang = getLang((await searchParams).lang);
+  const story = await getStory(slug);
+  if (!story) {
+    // An old address of a story that has moved: send readers (and search engines) to the new one.
+    const moved = await getMovedStory(slug);
+    if (moved) permanentRedirect(`/news/${moved.slug}${lang === "as" ? "?lang=as" : ""}`);
+    notFound();
+  }
+  return <ArticleView story={story} stories={await getStories()} lang={lang} />;
 }

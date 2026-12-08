@@ -9,6 +9,7 @@ import { NewsletterForm } from "./client/newsletter-form";
 import { titlesAs } from "@/lib/sj24/pages";
 import { SOCIAL } from "@/lib/sj24/social";
 import { ReaderButton } from "./client/reader-button";
+import { CookieBanner } from "./client/cookie-banner";
 import { FloatingNav, LiveClock, NavMore, ThemeToggle } from "./client/header";
 
 // The addresses live in lib/sj24/social.ts (also used for sameAs in the structured data).
@@ -310,6 +311,7 @@ export function SiteShell({
       </main>
 
       <SiteFooter lang={lang} />
+      <CookieBanner lang={lang} />
     </div>
   );
 }

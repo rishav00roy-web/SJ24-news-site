@@ -55,7 +55,7 @@ const REPORTER_VIEWS: View[] = [
   { key: "archived", label: "Archived", stages: ["archived"], mine: true, empty: "Nothing is archived." },
 ];
 
-export default async function StoriesDashboard({ searchParams }: { searchParams: Promise<{ view?: string; q?: string }> }) {
+export default async function StoriesDashboard({ searchParams }: { searchParams: Promise<{ view?: string; q?: string; sort?: string }> }) {
   const { supabase, profile } = await getSession();
   if (!profile.approved) return <Pending profile={profile} />;
   if (!isStaff(profile.role)) redirect("/newsroom");
@@ -68,13 +68,20 @@ export default async function StoriesDashboard({ searchParams }: { searchParams:
   let query = supabase.from("stories").select(LIST_COLUMNS).order("status_changed_at", { ascending: false }).limit(500);
   // Reporters also see everyone's live stories (row security lets readers read them); the dashboard shows their own.
   if (!editor) query = query.eq("author_id", profile.id);
-  const [{ data, error }, pendingRes] = await Promise.all([
+  type ViewStat = { story_id: string; total: number; today: number; week: number };
+  const [{ data, error }, pendingRes, statsRes] = await Promise.all([
     query.returns<Row[]>(),
     profile.role === "admin"
       ? waitingCount(supabase).then((count) => ({ count }))
       : Promise.resolve({ count: 0 }),
+    // Read counts: editors and admins only (the database returns nothing to anyone else).
+    editor
+      ? supabase.rpc("story_view_stats").then((r) => ({ data: (r.data ?? []) as ViewStat[] }))
+      : Promise.resolve({ data: [] as ViewStat[] }),
   ]);
   const rows = data ?? [];
+  const stats = new Map(statsRes.data.map((v) => [v.story_id, { ...v, total: Number(v.total), today: Number(v.today), week: Number(v.week) }]));
+  const byViews = editor && params.sort === "views";
 
   const inView = (v: View) => rows.filter((r) => v.stages.includes(r.stage) && (!v.mine || r.author_id === profile.id));
   const counts = Object.fromEntries(views.map((v) => [v.key, inView(v).length]));
@@ -83,9 +90,18 @@ export default async function StoriesDashboard({ searchParams }: { searchParams:
   const view = views.find((v) => v.key === params.view) ?? views.find((v) => v.key === fallback)!;
 
   const needle = q.toLowerCase();
-  const list = q
+  const found = q
     ? rows.filter((r) => `${r.headline_en} ${r.headline_as} ${r.slug}`.toLowerCase().includes(needle))
     : inView(view);
+  const list = byViews ? [...found].sort((a, b) => (stats.get(b.id)?.total ?? 0) - (stats.get(a.id)?.total ?? 0)) : found;
+  const showViews = (r: Row) => editor && (r.stage === "live" || r.stage === "archived" || stats.has(r.id));
+  const sortHref = (sort?: string) => {
+    const p = new URLSearchParams();
+    if (q) p.set("q", q);
+    else p.set("view", view.key);
+    if (sort) p.set("sort", sort);
+    return `/newsroom/stories?${p}`;
+  };
   // The homepage shows a waiting lead once its story is live, else the chosen lead.
   const lead = rows.find((r) => r.lead_next && r.stage === "live") ?? rows.find((r) => r.lead);
   const nextLead = rows.find((r) => r.lead_next && r.stage === "scheduled");
@@ -146,7 +162,7 @@ export default async function StoriesDashboard({ searchParams }: { searchParams:
             {views.map((v) => (
               <Link
                 key={v.key}
-                href={`/newsroom/stories?view=${v.key}`}
+                href={`/newsroom/stories?view=${v.key}${byViews ? "&sort=views" : ""}`}
                 aria-current={v.key === view.key ? "page" : undefined}
               >
                 {v.label}
@@ -154,6 +170,19 @@ export default async function StoriesDashboard({ searchParams }: { searchParams:
               </Link>
             ))}
           </nav>
+        )}
+
+        {editor && (
+          <p className="desk-sort">
+            Sort:{" "}
+            <Link href={sortHref()} aria-current={!byViews ? "page" : undefined}>
+              Latest
+            </Link>{" "}
+            ·{" "}
+            <Link href={sortHref("views")} aria-current={byViews ? "page" : undefined}>
+              Most read
+            </Link>
+          </p>
         )}
 
         <section className="card desk-list" aria-label={q ? `Stories matching ${q}` : view.label}>
@@ -181,6 +210,7 @@ export default async function StoriesDashboard({ searchParams }: { searchParams:
                       <span>{categoryOf(r.category)?.name.en ?? r.category}</span>
                       {r.district && <span>{districtOf(r.district)?.name.en ?? r.district}</span>}
                       {editor && <span>{r.author?.full_name ?? "SJ24 Desk"}</span>}
+                      {showViews(r) && <ViewCount stat={stats.get(r.id)} />}
                       <span>
                         {r.stage === "scheduled" && r.published_at
                           ? `Goes live ${istLabel(r.published_at)}`
@@ -198,5 +228,16 @@ export default async function StoriesDashboard({ searchParams }: { searchParams:
         </section>
       </main>
     </>
+  );
+}
+
+function ViewCount({ stat }: { stat?: { total: number; today: number; week: number } }) {
+  const n = (x: number) => x.toLocaleString("en-IN");
+  const total = stat?.total ?? 0;
+  return (
+    <span className="desk-views" title={stat ? `${n(stat.today)} today · ${n(stat.week)} in the last 7 days` : "No reads yet"}>
+      {n(total)} {total === 1 ? "read" : "reads"}
+      {stat && stat.today > 0 && <> · {n(stat.today)} today</>}
+    </span>
   );
 }

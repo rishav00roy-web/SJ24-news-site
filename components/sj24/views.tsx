@@ -10,6 +10,7 @@ import { contact, pages, titlesAs, type ContactKey } from "@/lib/sj24/pages";
 import { ReadGate } from "./client/read-gate";
 import { ElasticDivider } from "./client/motion";
 import { ShareBar } from "./client/share-bar";
+import { ViewPing } from "./client/view-ping";
 import { AdSlot, Kicker, Picture, SectionHead, SiteShell, StoryCard, infoPages } from "./site";
 
 const SITE = "https://sj24.in";
@@ -268,6 +269,7 @@ export function ArticleView({ story, lang, stories }: { story: Story; lang: Lang
     <SiteShell lang={lang} path={`/news/${story.slug}`} active={story.category}>
       <div className="sj-wrap sj-article-layout">
         <article className="sj-article">
+          <ViewPing slug={story.slug} />
           <Kicker story={story} lang={lang} />
           <h1 className="sj-article-title">{title}</h1>
           <p className="sj-article-sub">{t(story.subheadline, lang)}</p>

@@ -1506,3 +1506,19 @@ fieldset.field legend {
   flex: none;
   accent-color: var(--danger);
 }
+
+/* Read counts on the stories list (editors and admins). */
+.desk-sort {
+  margin: 0 0 0.75rem;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+.desk-sort a[aria-current="page"] {
+  color: inherit;
+  font-weight: 700;
+  text-decoration: none;
+}
+.desk-views {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}

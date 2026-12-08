@@ -252,7 +252,7 @@ export const pages: Record<string, InfoPage> = {
   },
 
   privacy: {
-    updated: "2026-12-01",
+    updated: "2026-12-08",
     intro: T(
       "This policy explains what personal data SJ24 collects, why, and the choices you have. It is written to follow India's Digital Personal Data Protection Act, 2023.",
       "SJ24-এ কি ব্যক্তিগত তথ্য সংগ্ৰহ কৰে, কিয় কৰে আৰু আপোনাৰ কি কি বিকল্প আছে, এই নীতিত বুজাই দিয়া হৈছে। ই ভাৰতৰ ডিজিটেল ব্যক্তিগত তথ্য সুৰক্ষা আইন, ২০২৩ অনুসৰি লিখা।",
@@ -262,8 +262,8 @@ export const pages: Record<string, InfoPage> = {
         h: T("Reading the news", "বাতৰি পঢ়োঁতে"),
         body: [
           T(
-            "You can read stories without an account. Your browser stores a few small settings on your device only: your language, light or dark mode, and how many free stories you've read. We don't use advertising or tracking cookies at present.",
-            "একাউণ্ট নোলোৱাকৈও বাতৰি পঢ়িব পাৰে। আপোনাৰ ব্ৰাউজাৰে কেৱল আপোনাৰ ডিভাইচতে কেইটামান সৰু ছেটিং ৰাখে: ভাষা, পোহৰ বা আন্ধাৰ ধৰণ আৰু কিমানটা বিনামূলীয়া বাতৰি পঢ়িলে। বৰ্তমান আমি বিজ্ঞাপন বা অনুসৰণকাৰী কুকি ব্যৱহাৰ নকৰোঁ।",
+            "You can read stories without an account. Your browser stores a few small settings on your device only: your language, light or dark mode, and how many free stories you've read. When you open a story, we add one to that story's read count (once a day per browser); nothing about you is sent or kept. We don't use advertising or tracking cookies at present.",
+            "একাউণ্ট নোলোৱাকৈও বাতৰি পঢ়িব পাৰে। আপোনাৰ ব্ৰাউজাৰে কেৱল আপোনাৰ ডিভাইচতে কেইটামান সৰু ছেটিং ৰাখে: ভাষা, পোহৰ বা আন্ধাৰ ধৰণ আৰু কিমানটা বিনামূলীয়া বাতৰি পঢ়িলে। আপুনি এটা বাতৰি খুলিলে সেই বাতৰিৰ পঢ়া-সংখ্যাত এক যোগ হয় (ব্ৰাউজাৰ প্ৰতি দিনে এবাৰ); আপোনাৰ বিষয়ে একো পঠোৱা বা ৰখা নহয়। আপুনি এটা বাতৰি খুলিলে সেই বাতৰিৰ পঢ়া-সংখ্যাত এক যোগ হয় (ব্ৰাউজাৰ প্ৰতি দিনে এবাৰ); আপোনাৰ বিষয়ে একো পঠোৱা বা ৰখা নহয়। বৰ্তমান আমি বিজ্ঞাপন বা অনুসৰণকাৰী কুকি ব্যৱহাৰ নকৰোঁ।",
           ),
         ],
       },

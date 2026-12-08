@@ -2503,3 +2503,46 @@
     padding: 0 8px;
   }
 }
+
+/* Cookie notice ----------------------------------------------------------- */
+.sj-cookie {
+  position: fixed;
+  z-index: 60;
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  max-width: 720px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 20px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--bg);
+  color: var(--ink-2);
+  box-shadow: 0 12px 40px rgb(0 0 0 / 0.14);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+}
+.sj-cookie p {
+  margin: 0;
+  flex: 1;
+}
+.sj-cookie a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.sj-cookie .sj-btn {
+  flex: none;
+  min-height: 44px;
+}
+@media (max-width: 560px) {
+  .sj-cookie {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .sj-cookie .sj-btn {
+    justify-content: center;
+  }
+}

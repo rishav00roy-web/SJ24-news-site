@@ -73,6 +73,19 @@ export function FloatingNav({ label, children }: { label: string; children: Reac
   const row = useRef<HTMLDivElement>(null);
   const [docked, setDocked] = useState(false);
   const [pill, setPill] = useState(false);
+  // Off screen while the footer is up, so it never sits over the footer links.
+  const [away, setAway] = useState(false);
+
+  useEffect(() => {
+    const foot = document.querySelector<HTMLElement>(".sj-foot-sheet");
+    if (!foot || typeof IntersectionObserver === "undefined") return;
+    // Counts once the footer's dark sheet reaches the top 40% of the screen.
+    const io = new IntersectionObserver(([e]) => setAway(e.isIntersecting), {
+      rootMargin: "0px 0px -60% 0px",
+    });
+    io.observe(foot);
+    return () => io.disconnect();
+  }, []);
 
   useEffect(() => {
     const masthead = document.querySelector<HTMLElement>(".sj-header");
@@ -131,9 +144,10 @@ export function FloatingNav({ label, children }: { label: string; children: Reac
       className="sj-float"
       data-docked={docked || undefined}
       data-pill={pill || undefined}
+      data-away={away || undefined}
       // Out of the tab order and hidden from screen readers until it is on screen.
-      inert={!docked}
-      aria-hidden={!docked}
+      inert={!docked || away}
+      aria-hidden={!docked || away}
     >
       <nav className="sj-float-pill" aria-label={label}>
         <div ref={row} className="sj-float-row">

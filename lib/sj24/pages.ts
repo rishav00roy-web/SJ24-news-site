@@ -10,7 +10,7 @@ export const contact = {
   grievanceName: null as string | null,
   grievanceEmail: null as string | null,
   /** The publisher's registered address. */
-  address: null as string | null,
+  address: "Near CSIR-NEIST, Pulibor, Jorhat, Assam 785006" as string | null,
   phone: null as string | null,
   /** Advertising enquiries; falls back to the readers' email. */
   ads: null as string | null,
@@ -19,7 +19,15 @@ export type ContactKey = keyof typeof contact;
 
 /** A paragraph, or a list when it's an array. {email} and the like fill in from `contact`. */
 type Block = Text | Text[];
-export type InfoPage = { updated: string; intro?: Text; sections: { h: Text; body: Block[] }[] };
+/** A person on a team page: shown as a card above the page's sections. */
+export type Person = { name: string; role: Text };
+export type InfoPage = {
+  updated: string;
+  intro?: Text;
+  /** Cards shown before the sections, in this order. */
+  people?: Person[];
+  sections: { h: Text; body: Block[] }[];
+};
 
 const T = (en: string, as: string): Text => ({ en, as });
 
@@ -73,7 +81,45 @@ export const pages: Record<string, InfoPage> = {
             "SJ24 প্ৰকাশ কৰে গোসমূহ গ্ৰাম্য ফাউণ্ডেচনে, যিটো কোম্পানী আইন, ২০১৩-ৰ ধাৰা ৮ অনুসৰি পঞ্জীয়নভুক্ত। ধাৰা ৮ কোম্পানীয়ে ৰাজহুৱা হিতৰ বাবে কাম কৰে আৰু সদস্যসকলক লাভ বিতৰণ নকৰে।",
           ),
           T("Registered address: {address}", "পঞ্জীয়নভুক্ত ঠিকনা: {address}"),
+          T(
+            "CIN: U72200AS2025NPL027736 · Registration No: 027736 · Incorporated 4 March 2025",
+            "CIN: U72200AS2025NPL027736 · পঞ্জীয়ন নং: 027736 · নিগমিত: ৪ মাৰ্চ ২০২৫",
+          ),
           T("Email: {email}", "ইমেইল: {email}"),
+        ],
+      },
+    ],
+  },
+
+  team: {
+    updated: "2026-12-10",
+    intro: T(
+      "The desk team behind SATYAMEV JAYATE 24.",
+      "সত্যমেৱ জয়তে ২৪-ৰ ডেস্ক দল।",
+    ),
+    people: [
+      { name: "Polash Jyoti Bora", role: T("CEO", "মুখ্য কাৰ্যবাহী বিষয়া (CEO)") },
+      { name: "Partha Pratim Borthakur", role: T("Management Team", "পৰিচালনা দল") },
+      { name: "Mintu Bora", role: T("Management Head", "পৰিচালনা মুৰব্বী") },
+      { name: "Deepika Das", role: T("Executive Editor", "কাৰ্যবাহী সম্পাদক") },
+      { name: "Priyakhi Hazarika", role: T("Senior Sub Editor", "জ্যেষ্ঠ উপ-সম্পাদক") },
+      {
+        name: "Sourav Paban Dutta",
+        role: T("Senior Graphic & Video Editing Head", "জ্যেষ্ঠ গ্ৰাফিক আৰু ভিডিঅ' সম্পাদনা মুৰব্বী"),
+      },
+      { name: "Rishav Roy", role: T("CTO", "মুখ্য প্ৰযুক্তি বিষয়া (CTO)") },
+    ],
+    sections: [
+      {
+        h: T("Gousamuh Gramaya Foundation", "গোসমূহ গ্ৰাম্য ফাউণ্ডেচন"),
+        body: [
+          [
+            T("CIN: U72200AS2025NPL027736", "CIN: U72200AS2025NPL027736"),
+            T("Registration No: 027736", "পঞ্জীয়ন নং: 027736"),
+            T("Date of incorporation: 4 March 2025", "নিগমিত হোৱাৰ তাৰিখ: ৪ মাৰ্চ ২০২৫"),
+            T("Registered office: {address}", "পঞ্জীয়নভুক্ত কাৰ্যালয়: {address}"),
+          ],
+          T("Want to work with us? See Join Our Team.", "আমাৰ সৈতে কাম কৰিব বিচাৰে? আমাৰ দলত যোগ দিয়ক পৃষ্ঠাটো চাওক।"),
         ],
       },
     ],
@@ -476,6 +522,7 @@ export const pages: Record<string, InfoPage> = {
 export const titlesAs: Record<string, string> = {
   about: "SJ24-ৰ বিষয়ে",
   publisher: "প্ৰকাশকৰ বিষয়ে",
+  team: "আমাৰ দল",
   "editorial-policy": "সম্পাদকীয় নীতি",
   "code-of-ethics": "নৈতিকতা সংহিতা",
   contact: "যোগাযোগ কৰক",

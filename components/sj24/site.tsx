@@ -319,6 +319,7 @@ export function SiteShell({
 export const infoPages = [
   ["about", "About SJ24"],
   ["publisher", "About the Publisher"],
+  ["team", "Our Team"],
   ["editorial-policy", "Editorial Policy"],
   ["code-of-ethics", "Code of Ethics"],
   ["contact", "Contact Us"],
@@ -332,7 +333,7 @@ export const infoPages = [
   ["corrections", "Corrections and Clarifications"],
 ] as const;
 
-const aboutPages = new Set(["about", "publisher", "contact", "advertise", "join", "reporter-registration"]);
+const aboutPages = new Set(["about", "publisher", "team", "contact", "advertise", "join", "reporter-registration"]);
 
 function SiteFooter({ lang }: { lang: Lang }) {
   const as = lang === "as";

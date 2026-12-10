@@ -430,6 +430,9 @@
 .sj-float:focus-within {
   transform: none;
 }
+.sj-float[data-away] {
+  transform: translateY(-120%);
+}
 .sj-float-pill {
   pointer-events: auto;
   width: 100%;
@@ -1464,6 +1467,45 @@
 }
 .sj-info em {
   color: var(--muted);
+}
+.sj-info .sj-team {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+  margin: 24px 0 8px;
+  padding: 0;
+  list-style: none;
+}
+.sj-info .sj-team-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.sj-team-initials {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 8px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--bg);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.sj-team-name {
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.3;
+}
+.sj-team-role {
+  font-size: var(--fs-sm);
+  color: var(--muted);
+  line-height: 1.4;
 }
 
 

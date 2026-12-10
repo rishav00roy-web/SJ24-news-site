@@ -1,12 +1,14 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { NewsroomDetailsFields } from "./NewsroomDetailsFields";
 import { checkDetails, emptyDetails, type NewsroomDetails } from "@/lib/newsroom-details";
 import { submitNewsroomDetails } from "@/app/actions";
 import { createClient } from "@/lib/supabase/client";
 import { MIN_PASSWORD } from "@/lib/passwords";
+import { GoogleButton } from "./sj24/client/google-button";
 
 const LINK_EXPIRED =
   "That email link has expired or was already used. Sign in below, or use “Forgot password?” to get a new link.";
@@ -22,6 +24,37 @@ export function LoginForm({ linkExpired = false }: { linkExpired?: boolean }) {
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [details, setDetails] = useState<NewsroomDetails>(emptyDetails);
+
+  // Google's button signs in on this page; once it has, go to the newsroom.
+  // Anyone not yet on the team lands on the newsroom's "ask to join" screen.
+  useEffect(() => {
+    const { data } = createClient().auth.onAuthStateChange((event) => {
+      if (event === "SIGNED_IN") {
+        router.replace("/newsroom/stories");
+        router.refresh();
+      }
+    });
+    return () => data.subscription.unsubscribe();
+  }, [router]);
+
+  async function googleRedirect() {
+    if (busy) return;
+    setError(null);
+    setBusy(true);
+    try {
+      const { error } = await createClient().auth.signInWithOAuth({
+        provider: "google",
+        options: { redirectTo: `${window.location.origin}/auth/callback?next=/newsroom/stories` },
+      });
+      if (error) {
+        setError(error.message);
+        setBusy(false);
+      }
+    } catch {
+      setError("Couldn't reach SJ24. Check your connection and try again.");
+      setBusy(false);
+    }
+  }
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -91,8 +124,34 @@ export function LoginForm({ linkExpired = false }: { linkExpired?: boolean }) {
       <div className="card auth-card">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/sj24-icon.png" alt="SJ24" width={72} height={72} className="auth-logo" />
-        <h1>{signup ? "Join the SJ24 newsroom" : forgot ? "Reset your password" : "Sign in to the SJ24 newsroom"}</h1>
-        <p className="lede">For SJ24 reporters and editors.</p>
+        <p className="auth-eyebrow">SJ24 Newsroom · Staff only</p>
+        <h1>{signup ? "Request access" : forgot ? "Reset your password" : "Team sign-in"}</h1>
+        <p className="lede">
+          {signup
+            ? "Tell us about yourself. An SJ24 admin approves new team members."
+            : "For SJ24 admins, editors and reporters. Readers don't need this page."}
+        </p>
+
+        {!signup && !forgot && (
+          <div className="auth-google">
+            <GoogleButton
+              lang="en"
+              onError={setError}
+              fallback={
+                <button type="button" className="auth-google-btn" onClick={googleRedirect} disabled={busy}>
+                  <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                    <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.2-2.1 3.5-5.1 3.5-8.8z" />
+                    <path fill="#34A853" d="M12 24c3.2 0 6-1.1 7.9-2.9l-3.9-3c-1.1.7-2.4 1.2-4 1.2-3.1 0-5.7-2.1-6.7-4.9H1.3v3.1A12 12 0 0 0 12 24z" />
+                    <path fill="#FBBC05" d="M5.3 14.4a7.2 7.2 0 0 1 0-4.7V6.6h-4a12 12 0 0 0 0 10.9l4-3.1z" />
+                    <path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A11.5 11.5 0 0 0 12 0 12 12 0 0 0 1.3 6.6l4 3.1C6.3 6.9 8.9 4.8 12 4.8z" />
+                  </svg>
+                  Continue with Google
+                </button>
+              }
+            />
+            <p className="auth-or">or use email</p>
+          </div>
+        )}
 
         <form className="auth-form" onSubmit={submit}>
           {signup && (
@@ -167,7 +226,7 @@ export function LoginForm({ linkExpired = false }: { linkExpired?: boolean }) {
         </form>
 
         <p className="auth-switch">
-          {signup || forgot ? "Already have an account? " : "New here? "}
+          {signup || forgot ? "Already on the team? " : "New to the team? "}
           <button
             type="button"
             className="link-btn"
@@ -177,8 +236,11 @@ export function LoginForm({ linkExpired = false }: { linkExpired?: boolean }) {
               setNotice(null);
             }}
           >
-            {signup || forgot ? "Sign in" : "Create an account"}
+            {signup || forgot ? "Sign in" : "Request access"}
           </button>
+        </p>
+        <p className="auth-back">
+          <Link href="/">← Back to sj24.in</Link>
         </p>
       </div>
     </main>

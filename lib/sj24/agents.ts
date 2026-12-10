@@ -17,6 +17,7 @@ export const SUMMARY =
 export const INFO_PAGES: [string, string][] = [
   ["about", "About SJ24"],
   ["publisher", "About the Publisher"],
+  ["team", "Our Team"],
   ["editorial-policy", "Editorial Policy"],
   ["code-of-ethics", "Code of Ethics"],
   ["contact", "Contact Us"],
@@ -147,6 +148,7 @@ export function pageMarkdown(path: string, stories: Story[], lang: Lang = "en"):
       });
     const lines = [`# ${lang === "as" ? (titlesAs[m[1]] ?? entry[1]) : entry[1]}`, "", `Last updated: ${page.updated}`, ""];
     if (page.intro) lines.push(fill(t(page.intro, lang)), "");
+    if (page.people) lines.push(...page.people.map((p) => `- **${p.name}**, ${t(p.role, lang)}`), "");
     for (const sec of page.sections) {
       lines.push(`## ${t(sec.h, lang)}`, "");
       for (const b of sec.body) {

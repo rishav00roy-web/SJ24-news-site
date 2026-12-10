@@ -525,6 +525,23 @@ export function InfoView({ lang, slug }: { lang: Lang; slug: string }) {
             <Filled text={t(page.intro, lang)} lang={lang} />
           </p>
         )}
+        {page.people && (
+          <ul className="sj-team" role="list">
+            {page.people.map((p) => (
+              <li key={p.name} className="sj-team-card">
+                <span className="sj-team-initials" aria-hidden="true">
+                  {p.name
+                    .split(" ")
+                    .filter(Boolean)
+                    .map((w, i, all) => (i === 0 || i === all.length - 1 ? w[0] : ""))
+                    .join("")}
+                </span>
+                <span className="sj-team-name">{p.name}</span>
+                <span className="sj-team-role">{t(p.role, lang)}</span>
+              </li>
+            ))}
+          </ul>
+        )}
         {page.sections.map((s, i) => (
           <section key={i}>
             <h2>{t(s.h, lang)}</h2>

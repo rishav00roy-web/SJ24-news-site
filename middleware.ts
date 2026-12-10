@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 
 const PRIVATE = ["/newsroom", "/members", "/profile", "/reset-password"];
 /** Public addresses that aren't news pages: no language memory there. */
-const NOT_NEWS = ["/login", "/auth", "/newsletter", "/api", "/robots.txt", "/sitemap.xml", "/llms.txt", "/.well-known"];
+const NOT_NEWS = ["/login", "/team", "/auth", "/newsletter", "/api", "/robots.txt", "/sitemap.xml", "/llms.txt", "/.well-known"];
 
 /** An agent asking for Markdown (Accept: text/markdown) rather than a browser asking for HTML. */
 function wantsMarkdown(accept: string | null) {
@@ -21,6 +21,8 @@ const LANG_COOKIE = "sj24-lang";
 export async function middleware(request: NextRequest) {
   const path = request.nextUrl.pathname;
   // The news site is public; only the newsroom tools and sign-in need the session.
+  // /team is the newsroom sign-in page staff bookmark; /login is the same page.
+  const isLogin = path.startsWith("/login") || path === "/team";
   const isPrivate = PRIVATE.some((p) => path === p || path.startsWith(`${p}/`));
   const isNews = !isPrivate && !NOT_NEWS.some((p) => path === p || path.startsWith(`${p}/`));
 
@@ -59,7 +61,7 @@ export async function middleware(request: NextRequest) {
     h.set("x-sj-lang", lang);
     return h;
   };
-  if (!isPrivate && !path.startsWith("/login")) {
+  if (!isPrivate && !isLogin) {
     const res = NextResponse.next({ request: { headers: withLang() } });
     // The same address can answer in HTML or Markdown: caches must keep them apart.
     if (isNews) res.headers.set("vary", "Accept");
@@ -97,10 +99,10 @@ export async function middleware(request: NextRequest) {
 
   if (!user && isPrivate) {
     const url = request.nextUrl.clone();
-    url.pathname = "/login";
+    url.pathname = "/team";
     return NextResponse.redirect(url);
   }
-  if (user && path.startsWith("/login")) {
+  if (user && isLogin) {
     const url = request.nextUrl.clone();
     // Reporters and editors land on their stories; everyone else is sent on to the feed.
     url.pathname = "/newsroom/stories";

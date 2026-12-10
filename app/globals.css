@@ -675,6 +675,62 @@ time,
   display: grid;
   gap: 1rem;
 }
+.auth-eyebrow {
+  margin: 0 0 -0.75rem;
+  text-align: center;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--danger);
+}
+.auth-google {
+  display: grid;
+  gap: 0.75rem;
+}
+.auth-google .sj-gate-gsi {
+  display: flex;
+  justify-content: center;
+  min-height: 44px;
+}
+.auth-google-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.auth-or {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+.auth-or::before,
+.auth-or::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+.auth-back {
+  margin: 0;
+  text-align: center;
+  font-size: var(--fs-sm);
+}
+.auth-back a {
+  color: var(--muted);
+}
 .auth-switch {
   text-align: center;
   font-size: var(--fs-sm);

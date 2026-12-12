@@ -3,7 +3,7 @@
 import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { SIGNS, isDay } from "@/lib/sj24/rashifal";
+import { SIGNS, isDay, istTime } from "@/lib/sj24/rashifal";
 
 /** Saves (or replaces) one day's Rashifal. Editors and admins only; the database checks too. */
 export async function saveRashifal(formData: FormData) {
@@ -15,6 +15,8 @@ export async function saveRashifal(formData: FormData) {
 
   const day = String(formData.get("day") ?? "");
   if (!isDay(day)) redirect("/newsroom/rashifal?error=day");
+  const time = String(formData.get("time") ?? "00:00");
+  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) redirect(`/newsroom/rashifal?day=${day}&error=time`);
   const signs = SIGNS.map((s) => String(formData.get(s.slug) ?? "").trim().slice(0, 2000));
   if (signs.every((x) => !x)) redirect(`/newsroom/rashifal?day=${day}&error=empty`);
 
@@ -23,7 +25,7 @@ export async function saveRashifal(formData: FormData) {
 
   const { error } = await supabase
     .from("rashifal")
-    .upsert({ day, signs, updated_by: user.id, updated_at: new Date().toISOString() }, { onConflict: "day" });
+    .upsert({ day, signs, live_at: istTime(day, time), updated_by: user.id, updated_at: new Date().toISOString() }, { onConflict: "day" });
   if (error) redirect(`/newsroom/rashifal?day=${day}&error=save`);
 
   // The public page caches for a minute under this tag (lib/sj24/rashifal.ts).

@@ -38,6 +38,16 @@ export function shiftDay(day: string, by: number) {
   return d.toISOString().slice(0, 10);
 }
 
+/** "HH:MM" India time on a day, as an ISO timestamp. */
+export function istTime(day: string, time: string) {
+  return `${day}T${time}:00+05:30`;
+}
+
+/** The India-time clock reading ("HH:MM") of a timestamp. */
+export function istClock(iso: string) {
+  return new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(iso));
+}
+
 /** Noon India time on that day, for date formatting. */
 export function dayAsDate(day: string) {
   return new Date(`${day}T12:00:00+05:30`);
@@ -51,7 +61,10 @@ export async function getRashifal(day?: string): Promise<RashifalDay | null> {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!url || !key) return null;
-  const filter = day ? `day=eq.${day}` : `day=lte.${todayIst()}&order=day.desc`;
+  // Only what has gone live. Rounded to the minute so the cache still works.
+  const now = new Date(Math.floor(Date.now() / 60000) * 60000).toISOString();
+  const live = `live_at=lte.${encodeURIComponent(now)}`;
+  const filter = day ? `day=eq.${day}&${live}` : `day=lte.${todayIst()}&${live}&order=day.desc`;
   try {
     const res = await fetch(`${url}/rest/v1/rashifal?select=day,signs,updated_at&${filter}&limit=1`, {
       headers: { apikey: key, Authorization: `Bearer ${key}` },

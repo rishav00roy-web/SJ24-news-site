@@ -25,7 +25,7 @@ export async function saveRashifal(formData: FormData) {
 
   const { error } = await supabase
     .from("rashifal")
-    .upsert({ day, signs, live_at: istTime(day, time), updated_by: user.id, updated_at: new Date().toISOString() }, { onConflict: "day" });
+    .upsert({ day, signs, live_at: formData.get("now") ? new Date().toISOString() : istTime(day, time), updated_by: user.id, updated_at: new Date().toISOString() }, { onConflict: "day" });
   if (error) redirect(`/newsroom/rashifal?day=${day}&error=save`);
 
   // The public page caches for a minute under this tag (lib/sj24/rashifal.ts).

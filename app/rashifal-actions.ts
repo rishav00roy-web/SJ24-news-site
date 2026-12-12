@@ -1,0 +1,33 @@
+"use server";
+
+import { revalidatePath, revalidateTag } from "next/cache";
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import { SIGNS, isDay } from "@/lib/sj24/rashifal";
+
+/** Saves (or replaces) one day's Rashifal. Editors and admins only; the database checks too. */
+export async function saveRashifal(formData: FormData) {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+
+  const day = String(formData.get("day") ?? "");
+  if (!isDay(day)) redirect("/newsroom/rashifal?error=day");
+  const signs = SIGNS.map((s) => String(formData.get(s.slug) ?? "").trim().slice(0, 2000));
+  if (signs.every((x) => !x)) redirect(`/newsroom/rashifal?day=${day}&error=empty`);
+
+  const { data: role } = await supabase.rpc("staff_role");
+  if (role !== "admin" && role !== "editor") redirect(`/newsroom/rashifal?day=${day}&error=role`);
+
+  const { error } = await supabase
+    .from("rashifal")
+    .upsert({ day, signs, updated_by: user.id, updated_at: new Date().toISOString() }, { onConflict: "day" });
+  if (error) redirect(`/newsroom/rashifal?day=${day}&error=save`);
+
+  // The public page caches for a minute under this tag (lib/sj24/rashifal.ts).
+  revalidateTag("rashifal");
+  revalidatePath("/rashifal");
+  redirect(`/newsroom/rashifal?day=${day}&saved=1`);
+}

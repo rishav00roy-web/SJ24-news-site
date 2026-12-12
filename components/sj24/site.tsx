@@ -8,6 +8,7 @@ import { CrowdVideo } from "./client/crowd-video";
 import { NewsletterForm } from "./client/newsletter-form";
 import { titlesAs } from "@/lib/sj24/pages";
 import { SOCIAL } from "@/lib/sj24/social";
+import { RASHIFAL_NAME } from "@/lib/sj24/rashifal";
 import { ReaderButton } from "./client/reader-button";
 import { CookieBanner } from "./client/cookie-banner";
 import { FloatingNav, LiveClock, NavMore, ThemeToggle } from "./client/header";
@@ -180,6 +181,12 @@ function CategoryLinks({ lang, active, onPhone, className, withHome }: NavProps 
           </Link>
         </li>
       ))}
+      {/* Rashifal: in the bar on wider screens, under More on phones. */}
+      <li data-wide>
+        <Link href={href("/rashifal", lang)} aria-current={active === "rashifal" ? "page" : undefined}>
+          {t(RASHIFAL_NAME, lang)}
+        </Link>
+      </li>
     </ul>
   );
 }
@@ -194,8 +201,13 @@ function MoreMenu({ lang, active, onPhone }: NavProps) {
     </li>
   );
   return (
-    <NavMore label={lang === "as" ? "আৰু" : "More"} current={secondary.some((c) => c.slug === active)}>
+    <NavMore label={lang === "as" ? "আৰু" : "More"} current={active === "rashifal" || secondary.some((c) => c.slug === active)}>
       <ul className="sj-more-list">
+        <li data-narrow>
+          <Link href={href("/rashifal", lang)} aria-current={active === "rashifal" ? "page" : undefined}>
+            {t(RASHIFAL_NAME, lang)}
+          </Link>
+        </li>
         {onPhone > 1 && link(primary[onPhone - 1], false, true)}
         {primary.slice(onPhone).map((c) => link(c, true))}
         {secondary.map((c) => link(c))}
@@ -342,6 +354,7 @@ function SiteFooter({ lang }: { lang: Lang }) {
       title: as ? "শাখা" : "Sections",
       links: [
         ...categories.slice(0, 8).map((c) => ({ to: `/category/${c.slug}`, label: t(c.name, lang) })),
+        { to: "/rashifal", label: t(RASHIFAL_NAME, lang) },
         { to: "/districts", label: t(ui.allDistricts, lang) },
       ],
     },

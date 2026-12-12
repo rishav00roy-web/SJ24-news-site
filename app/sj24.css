@@ -2588,3 +2588,104 @@
     justify-content: center;
   }
 }
+
+/* Rashifal --------------------------------------------------------------- */
+.sj-rashi-day {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin: -16px 0 32px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+.sj-rashi-date {
+  margin: 0;
+  font-size: var(--fs-lg);
+  font-weight: 700;
+}
+.sj-rashi-pager {
+  display: flex;
+  gap: 20px;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+.sj-rashi-pager a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ink-2);
+}
+.sj-rashi-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sj-rashi-card {
+  padding: 20px;
+  background: var(--soft);
+  border-radius: var(--radius);
+  border-top: 3px solid #f38023;
+  scroll-margin-top: 96px;
+}
+.sj-rashi-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 12px;
+}
+.sj-rashi-symbol {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #100b67;
+  color: #fff;
+  font-size: 24px;
+  line-height: 1;
+}
+.sj-rashi-name {
+  margin: 0;
+  font-size: var(--fs-lg);
+  font-weight: 800;
+  line-height: 1.2;
+}
+.sj-rashi-en {
+  color: var(--muted);
+  font-weight: 600;
+}
+.sj-rashi-dates {
+  margin: 2px 0 0;
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+.sj-rashi-name [lang="as"],
+.sj-rashi-text {
+  font-family: var(--font-as), "Noto Sans Bengali", var(--sans);
+}
+.sj-rashi-text {
+  margin: 0;
+  line-height: 1.75;
+  white-space: pre-line;
+}
+.sj-rashi-note {
+  margin: 32px 0 0;
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+@media (max-width: 960px) {
+  .sj-rashi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  .sj-rashi-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

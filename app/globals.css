@@ -1578,3 +1578,19 @@ fieldset.field legend {
   font-variant-numeric: tabular-nums;
   font-weight: 600;
 }
+
+/* Rashifal desk (/newsroom/rashifal) */
+.rashi-pick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin: 1rem 0;
+}
+.rashi-pick .input {
+  width: auto;
+}
+.rashi-fields {
+  display: grid;
+  gap: 1rem;
+}

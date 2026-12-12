@@ -1594,3 +1594,6 @@ fieldset.field legend {
   display: grid;
   gap: 1rem;
 }
+.rashi-time .input {
+  width: auto;
+}

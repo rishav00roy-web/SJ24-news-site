@@ -1,9 +1,9 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useFormStatus } from "react-dom";
-import { saveRashifal, translateRashifal } from "@/app/rashifal-actions";
+import { saveRashifal } from "@/app/rashifal-actions";
 import { SIGNS, parseRashifal } from "@/lib/sj24/rashifal";
 
 const PRESETS = [
@@ -42,38 +42,18 @@ export function RashifalForm({
   day,
   dayLabel,
   body: initial,
-  bodyEn: initialEn,
   time,
   startNow,
 }: {
   day: string;
   dayLabel: string;
   body: string;
-  bodyEn: string;
   time: string;
   /** Start on "Post now" (today, nothing saved yet). */
   startNow: boolean;
 }) {
   const [now, setNow] = useState(startNow);
   const [body, setBody] = useState(initial);
-  const [bodyEn, setBodyEn] = useState(initialEn);
-  const [translating, startTranslate] = useTransition();
-  const [translateError, setTranslateError] = useState<string | null>(null);
-  const foundEn = parseRashifal(bodyEn).found;
-
-  function translate() {
-    if (bodyEn.trim() && !window.confirm("Replace the English text with a new machine translation?")) return;
-    setTranslateError(null);
-    startTranslate(async () => {
-      try {
-        const res = await translateRashifal(body);
-        if (res.error !== undefined) setTranslateError(res.error);
-        else setBodyEn(res.text);
-      } catch {
-        setTranslateError("Couldn't reach the translator. Try again in a moment.");
-      }
-    });
-  }
   const [liveAt, setLiveAt] = useState(time);
   const parsed = parseRashifal(body);
   const filled = parsed.found;
@@ -162,7 +142,8 @@ export function RashifalForm({
         />
         <p className="desk-help">
           Paste everything in one go: the date lines at the top, then one line per sign starting like{" "}
-          <span lang="as">১. মেষ:</span>, then the note. Each sign becomes its own card on the site.
+          <span lang="as">১. মেষ:</span>, then the note. Each sign becomes its own card on the site, and English readers
+          get an automatic translation.
         </p>
         <ul className="rashi-found" aria-label="Signs found">
           {SIGNS.map((s, i) => (
@@ -172,50 +153,6 @@ export function RashifalForm({
             </li>
           ))}
         </ul>
-      </section>
-
-      <section className="card rashi-step" aria-labelledby="rashi-en">
-        <h2 id="rashi-en" className="rashi-step-title">
-          <span className="rashi-num">3</span> English version <span className="optional">(optional)</span>
-          {bodyEn.trim() && (
-            <span className="rashi-count" aria-live="polite">
-              {foundEn} of 12 signs found
-            </span>
-          )}
-        </h2>
-        <div>
-          <button
-            type="button"
-            className="btn btn-outline btn-sm"
-            onClick={translate}
-            disabled={translating || !body.trim()}
-            aria-busy={translating}
-          >
-            {translating ? "Translating…" : "Translate from Assamese"}
-          </button>
-        </div>
-        {translateError && (
-          <p className="error" role="alert">
-            {translateError}
-          </p>
-        )}
-        <label htmlFor="rashi-body-en" className="visually-hidden">
-          English Rashifal
-        </label>
-        <textarea
-          id="rashi-body-en"
-          name="bodyEn"
-          className="textarea rashi-body"
-          rows={14}
-          maxLength={20000}
-          value={bodyEn}
-          onChange={(e) => setBodyEn(e.target.value)}
-          placeholder={"Press Translate, or type it here.\n\n1. Aries: …\n2. Taurus: …"}
-        />
-        <p className="desk-help">
-          Machine translation is a first draft: read it and fix it before saving. Readers who choose English see this;
-          if it&apos;s empty they see the Assamese.
-        </p>
       </section>
 
       <div className="rashi-save">

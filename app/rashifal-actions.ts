@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { SIGNS, isDay, istTime, parseRashifal, signLine } from "@/lib/sj24/rashifal";
 import { translateTexts } from "@/lib/translate";
 
-/** Saves (or replaces) one day's Rashifal. Editors and admins only; the database checks too. */
+/** Saves (or replaces) one day's Rashifal, with its English translation. Editors and admins only; the database checks too. */
 export async function saveRashifal(formData: FormData) {
   const supabase = await createClient();
   const {
@@ -24,14 +24,12 @@ export async function saveRashifal(formData: FormData) {
     .slice(0, 20000);
   if (!body) redirect(`/newsroom/rashifal?day=${day}&error=empty`);
   const { signs } = parseRashifal(body);
-  const bodyEn =
-    String(formData.get("bodyEn") ?? "")
-      .replace(/\r/g, "")
-      .trim()
-      .slice(0, 20000) || null;
 
   const { data: role } = await supabase.rpc("staff_role");
   if (role !== "admin" && role !== "editor") redirect(`/newsroom/rashifal?day=${day}&error=role`);
+
+  // English readers get a machine translation, made on every save.
+  const bodyEn = await englishOf(body);
 
   const { error } = await supabase.from("rashifal").upsert(
     {
@@ -54,39 +52,34 @@ export async function saveRashifal(formData: FormData) {
 }
 
 /**
- * English draft of a pasted Rashifal, line by line so the layout survives.
- * Sign lines keep a clean "1. Aries:" start so the site can still find them.
- * Editors and admins only; the editor checks it before saving.
+ * English version of a pasted Rashifal, translated line by line so the layout survives.
+ * Sign lines get a clean "1. Aries:" start so the site can still find them.
+ * Returns null when the translator is unavailable: the page then shows the Assamese.
  */
-export async function translateRashifal(
-  body: string,
-): Promise<{ text: string; error?: undefined } | { error: string }> {
-  const supabase = await createClient();
-  const { data: role } = await supabase.rpc("staff_role");
-  if (role !== "admin" && role !== "editor") return { error: "Only editors and admins can translate the Rashifal." };
-  const lines = body
-    .replace(/\r/g, "")
-    .split("\n")
-    .map((l) => l.trim());
-  if (!lines.some(Boolean)) return { error: "Paste the Assamese Rashifal first." };
-  if (body.length > 20000) return { error: "This is too long to translate in one go." };
-
-  const parts = lines.map((l) => {
-    const sign = signLine(l);
-    return { sign, text: sign ? sign.text : l };
+async function englishOf(body: string): Promise<string | null> {
+  const parts = body.split("\n").map((l) => {
+    const line = l.trim();
+    const sign = signLine(line);
+    return { sign, text: sign ? sign.text : line };
   });
   const todo = parts.filter((p) => p.text);
-  const res = await translateTexts(
-    todo.map((p) => p.text),
-    "as",
-    "en",
-  );
-  if ("error" in res) return { error: res.error };
-  let k = 0;
-  const out = parts.map((p) => {
-    if (!p.text) return "";
-    const t = (res.texts[k++] ?? "").trim();
-    return p.sign ? `${p.sign.index + 1}. ${SIGNS[p.sign.index].name.en}: ${t}` : t;
-  });
-  return { text: out.join("\n") };
+  if (!todo.length) return null;
+  try {
+    const res = await translateTexts(
+      todo.map((p) => p.text),
+      "as",
+      "en",
+    );
+    if ("error" in res) return null;
+    let k = 0;
+    return parts
+      .map((p) => {
+        if (!p.text) return "";
+        const t = (res.texts[k++] ?? "").trim();
+        return p.sign ? `${p.sign.index + 1}. ${SIGNS[p.sign.index].name.en}: ${t}` : t;
+      })
+      .join("\n");
+  } catch {
+    return null;
+  }
 }

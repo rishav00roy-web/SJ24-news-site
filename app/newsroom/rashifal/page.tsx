@@ -41,16 +41,11 @@ export default async function RashifalDesk({
   const params = await searchParams;
   const today = todayIst();
   const day = isDay(params.day) ? params.day : today;
-  const { data } = await supabase
-    .from("rashifal")
-    .select("body, body_en, live_at, updated_at")
-    .eq("day", day)
-    .maybeSingle<{
-      body: string | null;
-      body_en: string | null;
-      live_at: string;
-      updated_at: string;
-    }>();
+  const { data } = await supabase.from("rashifal").select("body, live_at, updated_at").eq("day", day).maybeSingle<{
+    body: string | null;
+    live_at: string;
+    updated_at: string;
+  }>();
   const strip = Array.from({ length: 9 }, (_, i) => shiftDay(today, i - 1));
   if (!strip.includes(day)) strip.push(day);
   const { data: rows } = await supabase.from("rashifal").select("day, live_at").in("day", strip);
@@ -133,7 +128,6 @@ export default async function RashifalDesk({
           day={day}
           dayLabel={`${weekday(day)} ${shortDate(day)}`}
           body={data?.body ?? ""}
-          bodyEn={data?.body_en ?? ""}
           time={data ? istClock(data.live_at) : "06:00"}
           startNow={!data && day <= today}
         />

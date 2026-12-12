@@ -106,6 +106,7 @@ export default async function RashifalDesk({
           dayLabel={`${weekday(day)} ${shortDate(day)}`}
           signs={signs}
           time={data ? istClock(data.live_at) : "06:00"}
+          startNow={!data && day <= today}
         />
       </main>
     </>

@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useFormStatus } from "react-dom";
-import { saveRashifal } from "@/app/rashifal-actions";
+import { saveRashifal, translateRashifal } from "@/app/rashifal-actions";
 import { SIGNS, parseRashifal } from "@/lib/sj24/rashifal";
 
 const PRESETS = [
@@ -23,10 +23,7 @@ export function RashifalDatePick({ day }: { day: string }) {
         type="date"
         className="input"
         defaultValue={day}
-        onChange={(e) =>
-          e.target.value &&
-          router.push(`/newsroom/rashifal?day=${e.target.value}`)
-        }
+        onChange={(e) => e.target.value && router.push(`/newsroom/rashifal?day=${e.target.value}`)}
       />
     </label>
   );
@@ -35,12 +32,7 @@ export function RashifalDatePick({ day }: { day: string }) {
 function SaveButton({ ready, now }: { ready: boolean; now: boolean }) {
   const { pending } = useFormStatus();
   return (
-    <button
-      type="submit"
-      className="btn btn-cta"
-      disabled={pending || !ready}
-      aria-busy={pending}
-    >
+    <button type="submit" className="btn btn-cta" disabled={pending || !ready} aria-busy={pending}>
       {pending ? "Saving…" : now ? "Post now" : "Save and schedule"}
     </button>
   );
@@ -50,25 +42,42 @@ export function RashifalForm({
   day,
   dayLabel,
   body: initial,
+  bodyEn: initialEn,
   time,
   startNow,
 }: {
   day: string;
   dayLabel: string;
   body: string;
+  bodyEn: string;
   time: string;
   /** Start on "Post now" (today, nothing saved yet). */
   startNow: boolean;
 }) {
   const [now, setNow] = useState(startNow);
   const [body, setBody] = useState(initial);
+  const [bodyEn, setBodyEn] = useState(initialEn);
+  const [translating, startTranslate] = useTransition();
+  const [translateError, setTranslateError] = useState<string | null>(null);
+  const foundEn = parseRashifal(bodyEn).found;
+
+  function translate() {
+    if (bodyEn.trim() && !window.confirm("Replace the English text with a new machine translation?")) return;
+    setTranslateError(null);
+    startTranslate(async () => {
+      try {
+        const res = await translateRashifal(body);
+        if (res.error !== undefined) setTranslateError(res.error);
+        else setBodyEn(res.text);
+      } catch {
+        setTranslateError("Couldn't reach the translator. Try again in a moment.");
+      }
+    });
+  }
   const [liveAt, setLiveAt] = useState(time);
   const parsed = parseRashifal(body);
   const filled = parsed.found;
-  const clock = new Date(`2000-01-01T${liveAt}:00`).toLocaleTimeString(
-    "en-IN",
-    { hour: "numeric", minute: "2-digit" },
-  );
+  const clock = new Date(`2000-01-01T${liveAt}:00`).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" });
 
   return (
     <form action={saveRashifal} className="rashi-form">
@@ -76,16 +85,10 @@ export function RashifalForm({
 
       <section className="card rashi-step" aria-labelledby="rashi-when">
         <h2 id="rashi-when" className="rashi-step-title">
-          <span className="rashi-num">1</span> When should it appear on the
-          site?
+          <span className="rashi-num">1</span> When should it appear on the site?
         </h2>
         <div className="rashi-chips" role="group" aria-label="Quick times">
-          <button
-            type="button"
-            className="rashi-chip rashi-chip-now"
-            aria-pressed={now}
-            onClick={() => setNow(true)}
-          >
+          <button type="button" className="rashi-chip rashi-chip-now" aria-pressed={now} onClick={() => setNow(true)}>
             Post now
           </button>
           {PRESETS.map((p) => (
@@ -126,9 +129,8 @@ export function RashifalForm({
             </>
           ) : (
             <>
-              Goes live on <strong>{dayLabel}</strong> at{" "}
-              <strong>{clock}</strong> (India time). Before that, readers see
-              the previous day&apos;s.
+              Goes live on <strong>{dayLabel}</strong> at <strong>{clock}</strong> (India time). Before that, readers
+              see the previous day&apos;s.
             </>
           )}
         </p>
@@ -156,24 +158,64 @@ export function RashifalForm({
           maxLength={20000}
           value={body}
           onChange={(e) => setBody(e.target.value)}
-          placeholder={
-            "আজি ১৩ ডিচেম্বৰ, ২০২৬\nতাৰিখ: …\n\n১. মেষ: …\n২. বৃষ: …\n…\n১২. মীন: …\n\nদ্ৰষ্টব্য: …"
-          }
+          placeholder={"আজি ১৩ ডিচেম্বৰ, ২০২৬\nতাৰিখ: …\n\n১. মেষ: …\n২. বৃষ: …\n…\n১২. মীন: …\n\nদ্ৰষ্টব্য: …"}
         />
         <p className="desk-help">
-          Paste everything in one go: the date lines at the top, then one line
-          per sign starting like <span lang="as">১. মেষ:</span>, then the note.
-          Each sign becomes its own card on the site.
+          Paste everything in one go: the date lines at the top, then one line per sign starting like{" "}
+          <span lang="as">১. মেষ:</span>, then the note. Each sign becomes its own card on the site.
         </p>
         <ul className="rashi-found" aria-label="Signs found">
           {SIGNS.map((s, i) => (
             <li key={s.slug} data-done={parsed.signs[i] ? "" : undefined}>
-              <span aria-hidden="true">{s.symbol}</span>{" "}
-              <span lang="as">{s.name.as}</span>
+              <span aria-hidden="true">{s.symbol}</span> <span lang="as">{s.name.as}</span>
               {parsed.signs[i] ? " ✓" : ""}
             </li>
           ))}
         </ul>
+      </section>
+
+      <section className="card rashi-step" aria-labelledby="rashi-en">
+        <h2 id="rashi-en" className="rashi-step-title">
+          <span className="rashi-num">3</span> English version <span className="optional">(optional)</span>
+          {bodyEn.trim() && (
+            <span className="rashi-count" aria-live="polite">
+              {foundEn} of 12 signs found
+            </span>
+          )}
+        </h2>
+        <div>
+          <button
+            type="button"
+            className="btn btn-outline btn-sm"
+            onClick={translate}
+            disabled={translating || !body.trim()}
+            aria-busy={translating}
+          >
+            {translating ? "Translating…" : "Translate from Assamese"}
+          </button>
+        </div>
+        {translateError && (
+          <p className="error" role="alert">
+            {translateError}
+          </p>
+        )}
+        <label htmlFor="rashi-body-en" className="visually-hidden">
+          English Rashifal
+        </label>
+        <textarea
+          id="rashi-body-en"
+          name="bodyEn"
+          className="textarea rashi-body"
+          rows={14}
+          maxLength={20000}
+          value={bodyEn}
+          onChange={(e) => setBodyEn(e.target.value)}
+          placeholder={"Press Translate, or type it here.\n\n1. Aries: …\n2. Taurus: …"}
+        />
+        <p className="desk-help">
+          Machine translation is a first draft: read it and fix it before saving. Readers who choose English see this;
+          if it&apos;s empty they see the Assamese.
+        </p>
       </section>
 
       <div className="rashi-save">

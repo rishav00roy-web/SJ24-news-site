@@ -6,9 +6,7 @@ import { longDate } from "@/lib/sj24/format";
 
 type Props = { searchParams: Promise<{ lang?: string; day?: string }> };
 
-export async function generateMetadata({
-  searchParams,
-}: Props): Promise<Metadata> {
+export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const params = await searchParams;
   const as = getLang(params.lang) === "as";
   const day = isDay(params.day) ? params.day : todayIst();
@@ -16,8 +14,7 @@ export async function generateMetadata({
   return {
     openGraph: {
       title: ogTitle,
-      description:
-        "বাৰটা ৰাশিৰ দৈনিক ৰাশিফল, অসমীয়া পঞ্জিকা অনুসৰি। সত্যমেৱ জয়তে ২৪",
+      description: "বাৰটা ৰাশিৰ দৈনিক ৰাশিফল, অসমীয়া পঞ্জিকা অনুসৰি। সত্যমেৱ জয়তে ২৪",
       url: `/rashifal?day=${day}`,
       type: "article",
       siteName: "SATYAMEV JAYATE 24",

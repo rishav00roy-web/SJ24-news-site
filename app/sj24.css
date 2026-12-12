@@ -2666,7 +2666,9 @@
   color: var(--muted);
 }
 .sj-rashi-name [lang="as"],
-.sj-rashi-text {
+.sj-rashi-text[lang="as"],
+.sj-rashi-intro[lang="as"],
+.sj-rashi-lucky[lang="as"] {
   font-family: var(--font-as), "Noto Sans Bengali", var(--sans);
 }
 .sj-rashi-text {
@@ -2695,7 +2697,6 @@
   background: var(--soft);
   border-left: 4px solid #100b67;
   border-radius: var(--radius);
-  font-family: var(--font-as), "Noto Sans Bengali", var(--sans);
   line-height: 1.75;
 }
 .sj-rashi-intro p {
@@ -2714,7 +2715,6 @@
   flex-wrap: wrap;
   gap: 6px;
   margin: 12px 0 0;
-  font-family: var(--font-as), "Noto Sans Bengali", var(--sans);
   font-size: var(--fs-xs);
 }
 .sj-rashi-lucky span {

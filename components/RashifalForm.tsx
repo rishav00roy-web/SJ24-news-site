@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useFormStatus } from "react-dom";
 import { saveRashifal } from "@/app/rashifal-actions";
-import { SIGNS } from "@/lib/sj24/rashifal";
+import { SIGNS, parseRashifal } from "@/lib/sj24/rashifal";
 
 const PRESETS = [
   { value: "00:00", label: "Midnight" },
@@ -32,13 +32,13 @@ export function RashifalDatePick({ day }: { day: string }) {
   );
 }
 
-function SaveButton({ filled, now }: { filled: number; now: boolean }) {
+function SaveButton({ ready, now }: { ready: boolean; now: boolean }) {
   const { pending } = useFormStatus();
   return (
     <button
       type="submit"
       className="btn btn-cta"
-      disabled={pending || filled === 0}
+      disabled={pending || !ready}
       aria-busy={pending}
     >
       {pending ? "Saving…" : now ? "Post now" : "Save and schedule"}
@@ -49,23 +49,22 @@ function SaveButton({ filled, now }: { filled: number; now: boolean }) {
 export function RashifalForm({
   day,
   dayLabel,
-  signs,
+  body: initial,
   time,
   startNow,
 }: {
   day: string;
   dayLabel: string;
-  signs: string[];
+  body: string;
   time: string;
   /** Start on "Post now" (today, nothing saved yet). */
   startNow: boolean;
 }) {
   const [now, setNow] = useState(startNow);
-  const [texts, setTexts] = useState<string[]>(() =>
-    SIGNS.map((_, i) => signs[i] ?? ""),
-  );
+  const [body, setBody] = useState(initial);
   const [liveAt, setLiveAt] = useState(time);
-  const filled = texts.filter((t) => t.trim()).length;
+  const parsed = parseRashifal(body);
+  const filled = parsed.found;
   const clock = new Date(`2000-01-01T${liveAt}:00`).toLocaleTimeString(
     "en-IN",
     { hour: "numeric", minute: "2-digit" },
@@ -137,55 +136,44 @@ export function RashifalForm({
 
       <section className="card rashi-step" aria-labelledby="rashi-what">
         <h2 id="rashi-what" className="rashi-step-title">
-          <span className="rashi-num">2</span> Write each sign in Assamese
+          <span className="rashi-num">2</span> Paste the day&apos;s Rashifal
           <span className="rashi-count" aria-live="polite">
-            {filled} of 12 done
+            {filled} of 12 signs found
           </span>
         </h2>
         <div className="rashi-bar" aria-hidden="true">
           <span style={{ width: `${(filled / 12) * 100}%` }} />
         </div>
-        <div className="rashi-signs">
+        <label htmlFor="rashi-body" className="visually-hidden">
+          Rashifal text
+        </label>
+        <textarea
+          id="rashi-body"
+          name="body"
+          className="textarea rashi-body"
+          lang="as"
+          rows={18}
+          maxLength={20000}
+          value={body}
+          onChange={(e) => setBody(e.target.value)}
+          placeholder={
+            "আজি ১৩ ডিচেম্বৰ, ২০২৬\nতাৰিখ: …\n\n১. মেষ: …\n২. বৃষ: …\n…\n১২. মীন: …\n\nদ্ৰষ্টব্য: …"
+          }
+        />
+        <p className="desk-help">
+          Paste everything in one go: the date lines at the top, then one line
+          per sign starting like <span lang="as">১. মেষ:</span>, then the note.
+          Each sign becomes its own card on the site.
+        </p>
+        <ul className="rashi-found" aria-label="Signs found">
           {SIGNS.map((s, i) => (
-            <div
-              className="rashi-sign"
-              key={s.slug}
-              data-done={texts[i].trim() ? "" : undefined}
-            >
-              <label htmlFor={`r-${s.slug}`} className="rashi-sign-label">
-                <span className="rashi-sym" aria-hidden="true">
-                  {s.symbol}
-                </span>
-                <span>
-                  <span lang="as" className="rashi-as">
-                    {s.name.as}
-                  </span>{" "}
-                  <span className="rashi-en">{s.name.en}</span>
-                </span>
-                {texts[i].trim() && (
-                  <span className="rashi-tick" aria-label="written">
-                    ✓
-                  </span>
-                )}
-              </label>
-              <textarea
-                id={`r-${s.slug}`}
-                name={s.slug}
-                className="textarea"
-                lang="as"
-                rows={3}
-                maxLength={2000}
-                value={texts[i]}
-                onChange={(e) =>
-                  setTexts((all) =>
-                    all.map((t, j) => (j === i ? e.target.value : t)),
-                  )
-                }
-                placeholder={`${s.name.as} ৰাশিৰ ৰাশিফল লিখক…`}
-              />
-            </div>
+            <li key={s.slug} data-done={parsed.signs[i] ? "" : undefined}>
+              <span aria-hidden="true">{s.symbol}</span>{" "}
+              <span lang="as">{s.name.as}</span>
+              {parsed.signs[i] ? " ✓" : ""}
+            </li>
           ))}
-        </div>
+        </ul>
       </section>
 
       <div className="rashi-save">
@@ -196,7 +184,7 @@ export function RashifalForm({
               ? "Write at least one sign to save."
               : `${12 - filled} sign${12 - filled === 1 ? "" : "s"} still empty.`}
         </span>
-        <SaveButton filled={filled} now={now} />
+        <SaveButton ready={!!body.trim()} now={now} />
       </div>
     </form>
   );

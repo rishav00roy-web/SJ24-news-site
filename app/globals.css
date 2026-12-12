@@ -1788,3 +1788,27 @@ fieldset.field legend {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+.rashi-body {
+  min-height: 24rem;
+  line-height: 1.7;
+}
+.rashi-found {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-xs);
+}
+.rashi-found li {
+  padding: 0.2rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  color: var(--muted);
+}
+.rashi-found li[data-done] {
+  border-color: #b7dfc2;
+  color: #1a7f37;
+  font-weight: 600;
+}

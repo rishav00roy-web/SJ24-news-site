@@ -18,7 +18,7 @@ export const SIGNS: { slug: string; symbol: string; name: Text; dates: Text }[] 
 
 export const RASHIFAL_NAME: Text = { en: "Rashifal", as: "ৰাশিফল" };
 
-export type RashifalDay = { day: string; signs: string[]; updatedAt: string };
+export type RashifalDay = { day: string; signs: string[]; body: string | null; updatedAt: string };
 
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -66,15 +66,61 @@ export async function getRashifal(day?: string): Promise<RashifalDay | null> {
   const live = `live_at=lte.${encodeURIComponent(now)}`;
   const filter = day ? `day=eq.${day}&${live}` : `day=lte.${todayIst()}&${live}&order=day.desc`;
   try {
-    const res = await fetch(`${url}/rest/v1/rashifal?select=day,signs,updated_at&${filter}&limit=1`, {
+    const res = await fetch(`${url}/rest/v1/rashifal?select=day,signs,body,updated_at&${filter}&limit=1`, {
       headers: { apikey: key, Authorization: `Bearer ${key}` },
       next: { revalidate: 60, tags: ["rashifal"] },
     });
     if (!res.ok) return null;
-    const rows = (await res.json()) as { day: string; signs: string[]; updated_at: string }[];
+    const rows = (await res.json()) as { day: string; signs: string[]; body: string | null; updated_at: string }[];
     const r = rows[0];
-    return r ? { day: r.day, signs: r.signs, updatedAt: r.updated_at } : null;
+    return r ? { day: r.day, signs: r.signs, body: r.body, updatedAt: r.updated_at } : null;
   } catch {
     return null;
   }
+}
+
+const SIGN_WORDS = SIGNS.map((s) => s.name.as);
+// "১. মেষ: text" or "1. মেষ - text" (Assamese or Latin digits, optional number).
+const SIGN_LINE = new RegExp(`^\\s*(?:[০-৯0-9]+\\s*[.।)]\\s*)?(${SIGN_WORDS.join("|")})(?:\\s*ৰাশি)?\\s*[:：\\-–]\\s*(.*)$`);
+
+export type ParsedRashifal = { header: string[]; signs: string[]; footer: string[]; found: number };
+
+/** Splits a pasted Rashifal into the lines before the signs, the 12 signs, and the lines after. */
+export function parseRashifal(body: string): ParsedRashifal {
+  const header: string[] = [];
+  const footer: string[] = [];
+  const signs = SIGNS.map(() => "");
+  let current = -1;
+  let seen = 0;
+  for (const raw of body.replace(/\r/g, "").split("\n")) {
+    const line = raw.trim();
+    const m = line.match(SIGN_LINE);
+    if (m) {
+      current = SIGN_WORDS.indexOf(m[1]);
+      signs[current] = m[2].trim();
+      seen++;
+      continue;
+    }
+    if (!line) {
+      if (current >= 0) current = -2; // a blank line ends a sign
+      else if (seen === 0 && header.length) header.push("");
+      continue;
+    }
+    if (seen === 0) header.push(line);
+    else if (current >= 0) signs[current] += `\n${line}`;
+    else footer.push(line);
+  }
+  while (header.length && !header[header.length - 1]) header.pop();
+  return { header, signs, footer, found: signs.filter(Boolean).length };
+}
+
+/** "শুভ ৰং: ৰঙা, শুভ সংখ্যা: ৯" pulled out of a sign's text, for chips. */
+export function luckyBits(text: string) {
+  const colour = text.match(/শুভ\s*ৰং\s*[:：]\s*([^,，।\n]+)/)?.[1]?.trim();
+  const number = text.match(/শুভ\s*সংখ্যা\s*[:：]\s*([^,，।\n]+)/)?.[1]?.trim();
+  const rest = text
+    .replace(/শুভ\s*ৰং\s*[:：]\s*[^,，।\n]+[,，]?\s*/, "")
+    .replace(/শুভ\s*সংখ্যা\s*[:：]\s*[^,，।\n]+[,，]?\s*/, "")
+    .trim();
+  return { colour, number, rest: colour || number ? rest : text };
 }

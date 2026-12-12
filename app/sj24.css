@@ -2689,3 +2689,51 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+.sj-rashi-intro {
+  margin: 0 0 32px;
+  padding: 20px 24px;
+  background: var(--soft);
+  border-left: 4px solid #100b67;
+  border-radius: var(--radius);
+  font-family: var(--font-as), "Noto Sans Bengali", var(--sans);
+  line-height: 1.75;
+}
+.sj-rashi-intro p {
+  margin: 0;
+}
+.sj-rashi-lead {
+  font-size: var(--fs-lg);
+  font-weight: 800;
+}
+.sj-rashi-gap {
+  display: block;
+  height: 10px;
+}
+.sj-rashi-lucky {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0 0;
+  font-family: var(--font-as), "Noto Sans Bengali", var(--sans);
+  font-size: var(--fs-xs);
+}
+.sj-rashi-lucky span {
+  padding: 2px 10px;
+  border-radius: 99px;
+  background: rgb(243 128 35 / 0.14);
+  color: var(--ink-2);
+  font-weight: 600;
+}
+.sj-rashi-plain {
+  white-space: pre-line;
+}
+.sj-rashi-note[lang="as"] {
+  font-family: var(--font-as), "Noto Sans Bengali", var(--sans);
+  line-height: 1.7;
+}
+.sj-rashi-share {
+  margin: -12px 0 28px;
+}
+.sj-rashi-share-end {
+  margin: 32px 0 0;
+}

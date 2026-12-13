@@ -54,3 +54,10 @@ export async function getSpecial(day?: string): Promise<SpecialDay | null> {
     return null;
   }
 }
+
+/** "• 2001: text" → year "2001" and the text; other paragraphs come back as text only. */
+export function specialItem(para: string): { year?: string; text: string } {
+  const clean = para.replace(/^\s*[•\-–*]\s*/, "");
+  const m = clean.match(/^([০-৯0-9]{3,4}(?:\s*(?:BC|AD|খ্ৰীষ্টপূৰ্ব))?)\s*[:：\-–]\s*([\s\S]+)$/);
+  return m ? { year: m[1], text: m[2].trim() } : { text: clean };
+}

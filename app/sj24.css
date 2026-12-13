@@ -2904,3 +2904,57 @@
     font-size: 20px;
   }
 }
+
+/* Today's Special -------------------------------------------------------- */
+.sj-sp {
+  border-top-color: #100b67;
+}
+.sj-sp-link {
+  display: grid;
+  gap: 6px;
+  color: var(--ink);
+  text-decoration: none;
+}
+.sj-sp-link:hover .sj-sp-title {
+  text-decoration: underline;
+}
+.sj-sp-title {
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  line-height: 1.35;
+}
+.sj-sp-text {
+  color: var(--ink-2);
+  line-height: 1.6;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.sj-special {
+  max-width: 760px;
+}
+.sj-special-kicker {
+  margin: 24px 0 8px;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #f38023;
+}
+.sj-special .sj-rashi-day {
+  margin-top: 0;
+}
+.sj-special-title {
+  margin: 0 0 20px;
+  font-size: clamp(1.6rem, 5vw, 2.4rem);
+  line-height: 1.25;
+}
+.sj-special-body p {
+  margin: 0 0 1.1em;
+  font-size: var(--fs-lg);
+  line-height: 1.75;
+}
+:root[data-theme="dark"] .sj-sp {
+  border-top-color: #8f8cff;
+}

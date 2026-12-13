@@ -19,6 +19,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...stories.map((s) => entry(`/news/${s.slug}`, s.updatedAt ?? s.publishedAt, 0.8)),
     ...categories.map((c) => entry(`/category/${c.slug}`, undefined, 0.6)),
     entry("/rashifal", undefined, 0.7),
+    entry("/today", undefined, 0.7),
     entry("/districts", undefined, 0.5),
     ...districts.map((d) => entry(`/district/${d.slug}`, undefined, 0.4)),
     ...INFO_PAGES.map(([slug]) => entry(`/p/${slug}`, undefined, 0.3)),

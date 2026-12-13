@@ -9,6 +9,7 @@ import { NewsletterForm } from "./client/newsletter-form";
 import { contact, titlesAs } from "@/lib/sj24/pages";
 import { SOCIAL } from "@/lib/sj24/social";
 import { RASHIFAL_NAME } from "@/lib/sj24/rashifal";
+import { SPECIAL_NAME } from "@/lib/sj24/special";
 import { ReaderButton } from "./client/reader-button";
 import { CookieBanner } from "./client/cookie-banner";
 import { FloatingNav, LiveClock, NavMore, ThemeToggle } from "./client/header";
@@ -357,6 +358,7 @@ function SiteFooter({ lang }: { lang: Lang }) {
       links: [
         ...categories.slice(0, 8).map((c) => ({ to: `/category/${c.slug}`, label: t(c.name, lang) })),
         { to: "/rashifal", label: t(RASHIFAL_NAME, lang) },
+        { to: "/today", label: t(SPECIAL_NAME, lang) },
         { to: "/districts", label: t(ui.allDistricts, lang) },
       ],
     },

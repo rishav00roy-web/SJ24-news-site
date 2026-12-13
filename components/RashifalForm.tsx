@@ -6,7 +6,7 @@ import { useFormStatus } from "react-dom";
 import { saveRashifal } from "@/app/rashifal-actions";
 import { SIGNS, parseRashifal } from "@/lib/sj24/rashifal";
 
-const PRESETS = [
+export const PRESETS = [
   { value: "00:00", label: "Midnight" },
   { value: "06:00", label: "6 AM" },
   { value: "07:00", label: "7 AM" },
@@ -14,7 +14,7 @@ const PRESETS = [
 ];
 
 /** Jumps to another day as soon as a date is picked: no extra button. */
-export function RashifalDatePick({ day }: { day: string }) {
+export function RashifalDatePick({ day, base = "/newsroom/rashifal" }: { day: string; base?: string }) {
   const router = useRouter();
   return (
     <label className="rashi-other">
@@ -23,7 +23,7 @@ export function RashifalDatePick({ day }: { day: string }) {
         type="date"
         className="input"
         defaultValue={day}
-        onChange={(e) => e.target.value && router.push(`/newsroom/rashifal?day=${e.target.value}`)}
+        onChange={(e) => e.target.value && router.push(`${base}?day=${e.target.value}`)}
       />
     </label>
   );

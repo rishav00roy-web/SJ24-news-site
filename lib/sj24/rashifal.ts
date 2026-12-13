@@ -68,7 +68,7 @@ export const SIGNS: {
   },
 ];
 
-export const RASHIFAL_NAME: Text = { en: "Rashifal", as: "ৰাশিফল" };
+export const RASHIFAL_NAME: Text = { en: "Horoscope", as: "ৰাশিফল" };
 
 export type RashifalDay = {
   day: string;

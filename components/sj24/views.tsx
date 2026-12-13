@@ -108,6 +108,10 @@ export function HomeView({
             </p>
           </article>
           <div className="sj-hero-side">
+            <h2 className="sj-rail-title">{t(ui.topStories, lang)}</h2>
+            {side.map((s) => (
+              <StoryCard key={s.slug} story={s} lang={lang} variant="row" />
+            ))}
             {rashifal && (
               <RashifalPick
                 lang={lang}
@@ -116,10 +120,6 @@ export function HomeView({
                 shareUrl={`${SITE}/rashifal`}
               />
             )}
-            <h2 className="sj-rail-title">{t(ui.topStories, lang)}</h2>
-            {side.map((s) => (
-              <StoryCard key={s.slug} story={s} lang={lang} variant="row" />
-            ))}
           </div>
         </section>
       </div>

@@ -21,7 +21,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
       images: [{ url: "/brand/sj24-share.jpg", width: 1200, height: 630, alt: "SATYAMEV JAYATE 24" }],
     },
     twitter: { card: "summary_large_image", title: ogTitle, images: ["/brand/sj24-share.jpg"] },
-    title: as ? "আজিৰ ৰাশিফল" : "Daily Rashifal (horoscope) in Assamese",
+    title: as ? "আজিৰ ৰাশিফল" : "Today's horoscope in Assamese",
     description: as
       ? "বাৰটা ৰাশিৰ দৈনিক ৰাশিফল, অসমীয়াত।"
       : "Today's horoscope for all twelve signs, in Assamese, from SATYAMEV JAYATE 24.",

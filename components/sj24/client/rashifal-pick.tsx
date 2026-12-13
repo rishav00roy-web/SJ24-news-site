@@ -57,7 +57,7 @@ export function RashifalPick({
     ? `https://wa.me/?text=${encodeURIComponent(
         `${s.symbol} ${s.name}: ${s.text}${s.colour ? ` ${as ? "শুভ ৰং" : "Lucky colour"}: ${s.colour}` : ""}${
           s.number ? `, ${as ? "শুভ সংখ্যা" : "lucky number"}: ${s.number}` : ""
-        }\n\n${as ? "আজিৰ ৰাশিফল" : "Today's Rashifal"}: ${shareUrl}#${s.slug}`,
+        }\n\n${as ? "আজিৰ ৰাশিফল" : "Today's Horoscope"}: ${shareUrl}#${s.slug}`,
       )}`
     : "";
 
@@ -65,7 +65,7 @@ export function RashifalPick({
     <section className="sj-rp" aria-labelledby="rp-h">
       <div className="sj-rp-head">
         <h2 id="rp-h" className="sj-rail-title">
-          {as ? "আজিৰ ৰাশিফল" : "Today's Rashifal"}
+          {as ? "আজিৰ ৰাশিফল" : "Today's Horoscope"}
         </h2>
         <Link href={allHref} className="sj-rp-all">
           {as ? "১২টা ৰাশি" : "All 12"} →

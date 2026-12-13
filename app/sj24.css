@@ -402,7 +402,9 @@
   padding-top: 6px;
   border-top: 1px solid var(--line);
 }
-.sj-more-list [data-narrow] {
+.sj-more-list [data-narrow],
+.sj-nav-list [data-phone],
+.sj-float-links [data-phone] {
   display: none;
 }
 .sj-nav-list a[aria-current="page"] {
@@ -1963,7 +1965,9 @@
   .sj-float-links [data-wide] {
     display: none;
   }
-  .sj-more-list [data-narrow] {
+  .sj-more-list [data-narrow],
+  .sj-nav-list [data-phone],
+  .sj-float-links [data-phone] {
     display: list-item;
   }
   .sj-more-menu {
@@ -2744,7 +2748,7 @@
 }
 .sj-rp {
   min-width: 0;
-  margin-bottom: 28px;
+  margin-top: 28px;
   padding: 16px;
   background: var(--soft);
   border-radius: var(--radius);
@@ -2879,9 +2883,6 @@
 }
 /* Phones: one swipeable row of signs under the top story. */
 @media (max-width: 820px) {
-  .sj-rp {
-    margin-top: 8px;
-  }
   .sj-rp-signs {
     display: flex;
     overflow-x: auto;

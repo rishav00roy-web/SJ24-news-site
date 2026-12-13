@@ -1715,7 +1715,7 @@
 
 .sj-foot-contact {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   border-block: 1px solid var(--line);
 }
 .sj-foot-contact > div {
@@ -1732,6 +1732,11 @@
 }
 .sj-foot-contact em {
   color: var(--muted);
+}
+.sj-foot-contact a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .sj-foot-links {

@@ -7,8 +7,8 @@ import type { Text } from "./i18n";
 export const contact = {
   /** Readers' email, e.g. contact@sj24.in */
   email: null as string | null,
-  grievanceName: null as string | null,
-  grievanceEmail: null as string | null,
+  grievanceName: "Polash Bora" as string | null,
+  grievanceEmail: "liosevtech@gmail.com" as string | null,
   /** The publisher's registered address. */
   address: "Near CSIR-NEIST, Pulibor, Jorhat, Assam 785006" as string | null,
   phone: null as string | null,

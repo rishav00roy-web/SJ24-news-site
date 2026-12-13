@@ -1261,6 +1261,12 @@
 .sj-article-figure {
   margin: 32px 0 0;
 }
+.sj-article-more {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius, 0);
+}
 .sj-article-figure figcaption {
   margin-top: 10px;
   font-size: var(--fs-xs);

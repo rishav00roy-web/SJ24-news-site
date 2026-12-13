@@ -62,6 +62,19 @@ function textFrom(v: unknown): Text | undefined {
   return { en, as: typeof as === "string" && as.trim() ? as : en };
 }
 
+/** Extra photos for the end of the story: https link and description required. */
+function morePhotos(v: unknown): Photo["more"] {
+  if (!Array.isArray(v)) return undefined;
+  const list = v.flatMap((x) => {
+    if (!x || typeof x !== "object") return [];
+    const m = x as Record<string, unknown>;
+    const alt = textFrom(m.alt);
+    if (typeof m.src !== "string" || !m.src.startsWith("https://") || !alt) return [];
+    return [{ src: m.src, alt, caption: textFrom(m.caption) }];
+  });
+  return list.length ? list : undefined;
+}
+
 /** A photo from the database, only if it has an https link, a description and a credit. */
 function photoFrom(v: unknown): Photo | undefined {
   if (!v || typeof v !== "object") return undefined;
@@ -76,6 +89,7 @@ function photoFrom(v: unknown): Photo | undefined {
     credit,
     creditUrl: typeof p.creditUrl === "string" && p.creditUrl.startsWith("https://") ? p.creditUrl : undefined,
     focus: p.focus === "top" || p.focus === "bottom" ? p.focus : undefined,
+    more: morePhotos(p.more),
   };
 }
 

@@ -388,6 +388,18 @@ export function ArticleView({ story, lang, stories }: { story: Story; lang: Lang
                 <p key={i}>{t(p, lang)}</p>
               ))}
             </div>
+            {story.photo?.more?.map((m) => (
+              <figure key={m.src} className="sj-article-figure">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={m.src} alt={t(m.alt, lang)} loading="lazy" className="sj-article-more" />
+                <figcaption>
+                  {m.caption && <>{t(m.caption, lang)} · </>}
+                  <span className="sj-credit">
+                    {lang === "as" ? "ছবি" : "Photo"}: {story.photo!.credit}
+                  </span>
+                </figcaption>
+              </figure>
+            ))}
           </ReadGate>
           <script
             type="application/ld+json"

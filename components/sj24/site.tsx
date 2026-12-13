@@ -173,15 +173,21 @@ function CategoryLinks({ lang, active, onPhone, className, withHome }: NavProps 
           </Link>
         </li>
       )}
+      {/* Phones: Horoscope takes Assam's place in the bar (Assam moves under More). */}
+      <li data-phone>
+        <Link href={href("/rashifal", lang)} aria-current={active === "rashifal" ? "page" : undefined}>
+          {t(RASHIFAL_NAME, lang)}
+        </Link>
+      </li>
       {primary.map((c, i) => (
         // data-small: the last one on phones also leaves on small phones.
-        <li key={c.slug} data-wide={i >= onPhone || undefined} data-small={i === onPhone - 1 || undefined}>
+        <li key={c.slug} data-wide={i === 0 || i >= onPhone || undefined} data-small={i === onPhone - 1 || undefined}>
           <Link href={href(`/category/${c.slug}`, lang)} aria-current={active === c.slug ? "page" : undefined}>
             {t(c.name, lang)}
           </Link>
         </li>
       ))}
-      {/* Rashifal: in the bar on wider screens, under More on phones. */}
+      {/* Wider screens: Horoscope at the end of the bar. */}
       <li data-wide>
         <Link href={href("/rashifal", lang)} aria-current={active === "rashifal" ? "page" : undefined}>
           {t(RASHIFAL_NAME, lang)}
@@ -201,13 +207,9 @@ function MoreMenu({ lang, active, onPhone }: NavProps) {
     </li>
   );
   return (
-    <NavMore label={lang === "as" ? "আৰু" : "More"} current={active === "rashifal" || secondary.some((c) => c.slug === active)}>
+    <NavMore label={lang === "as" ? "আৰু" : "More"} current={secondary.some((c) => c.slug === active)}>
       <ul className="sj-more-list">
-        <li data-narrow>
-          <Link href={href("/rashifal", lang)} aria-current={active === "rashifal" ? "page" : undefined}>
-            {t(RASHIFAL_NAME, lang)}
-          </Link>
-        </li>
+        {link(primary[0], true)}
         {onPhone > 1 && link(primary[onPhone - 1], false, true)}
         {primary.slice(onPhone).map((c) => link(c, true))}
         {secondary.map((c) => link(c))}

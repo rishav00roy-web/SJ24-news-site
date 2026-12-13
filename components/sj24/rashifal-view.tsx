@@ -83,7 +83,7 @@ export function RashifalView({ lang, day, data }: { lang: Lang; day: string; dat
   const shareUrl = `${SITE}/rashifal?day=${shown}${as ? "&lang=as" : ""}`;
   const shareTitle = as
     ? `ৰাশিফল, ${longDate(dayAsDate(shown), "as")} | সত্যমেৱ জয়তে ২৪`
-    : `Rashifal, ${longDate(dayAsDate(shown), "en")} | SATYAMEV JAYATE 24`;
+    : `Horoscope, ${longDate(dayAsDate(shown), "en")} | SATYAMEV JAYATE 24`;
   const shareLabels = {
     share: t(ui.share, lang),
     copy: t(ui.copyLink, lang),
@@ -96,7 +96,7 @@ export function RashifalView({ lang, day, data }: { lang: Lang; day: string; dat
   return (
     <SiteShell lang={lang} path={shown === today ? "/rashifal" : `/rashifal?day=${shown}`} active="rashifal">
       <div className="sj-wrap">
-        <h1 className="sj-page-title">{as ? "আজিৰ ৰাশিফল" : "Daily Rashifal"}</h1>
+        <h1 className="sj-page-title">{as ? "আজিৰ ৰাশিফল" : "Today's Horoscope"}</h1>
         <div className="sj-rashi-day">
           <p className="sj-rashi-date">
             <time dateTime={shown}>{longDate(dayAsDate(shown), lang)}</time>
@@ -115,7 +115,7 @@ export function RashifalView({ lang, day, data }: { lang: Lang; day: string; dat
 
         {!data ? (
           <p className="sj-empty">
-            {as ? "এই দিনৰ ৰাশিফল এতিয়াও প্ৰকাশ হোৱা নাই।" : "The Rashifal for this day has not been published yet."}
+            {as ? "এই দিনৰ ৰাশিফল এতিয়াও প্ৰকাশ হোৱা নাই।" : "The horoscope for this day has not been published yet."}
           </p>
         ) : (
           <>
@@ -153,7 +153,7 @@ export function RashifalView({ lang, day, data }: { lang: Lang; day: string; dat
                   ))
                 : as
                   ? "ৰাশিফল কেৱল মনোৰঞ্জনৰ বাবে। সিদ্ধান্ত লোৱাৰ আগতে নিজৰ বিবেচনা ব্যৱহাৰ কৰক।"
-                  : "Rashifal is for entertainment only. Use your own judgement before making decisions."}
+                  : "The horoscope is for entertainment only. Use your own judgement before making decisions."}
             </p>
             <div className="sj-rashi-share sj-rashi-share-end">{share}</div>
           </>

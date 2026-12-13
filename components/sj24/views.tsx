@@ -135,17 +135,19 @@ export function HomeView({
             <p className="sj-special-home-title">
               <Link href={href("/today", lang)}>{todaySpecial.title}</Link>
             </p>
-            <ol className="sj-special-cards">
+            <div className="sj-special-cards">
               {todaySpecial.paras.map((p, i) => {
                 const { year, text } = specialItem(p);
                 return (
-                  <li key={i} className="sj-special-card">
-                    {year && <span className="sj-special-year">{year}</span>}
-                    <p>{text}</p>
-                  </li>
+                  <article key={i} className="sj-card sj-card-text">
+                    {year && <p className="sj-kicker sj-special-year">{year}</p>}
+                    <h3 className="sj-card-title">
+                      <Link href={href("/today", lang)}>{text}</Link>
+                    </h3>
+                  </article>
                 );
               })}
-            </ol>
+            </div>
           </section>
         </div>
       )}

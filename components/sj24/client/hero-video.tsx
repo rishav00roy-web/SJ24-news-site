@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { VideoLogo } from "@/components/sj24/video-logo";
 
 /**
  * The homepage lead: SJ24's newest video, playing muted once the page has
@@ -17,7 +18,15 @@ import { useCallback, useEffect, useRef, useState } from "react";
  */
 const STILLS = ["maxresdefault", "hqdefault"] as const;
 type Still = (typeof STILLS)[number];
-export function HeroVideo({ id, title, playLabel }: { id: string; title: string; playLabel: string }) {
+export function HeroVideo({
+  id,
+  title,
+  playLabel,
+}: {
+  id: string;
+  title: string;
+  playLabel: string;
+}) {
   const box = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
   const [mode, setMode] = useState<"still" | "muted" | "sound">("still");
@@ -41,8 +50,12 @@ export function HeroVideo({ id, title, playLabel }: { id: string; title: string;
   useEffect(checkStill, [checkStill, still]);
 
   useEffect(() => {
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+    const reduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    const saveData = (
+      navigator as Navigator & { connection?: { saveData?: boolean } }
+    ).connection?.saveData;
     if (reduced || saveData) return;
     const start = () => setMode((m) => (m === "still" ? "muted" : m));
     if (document.readyState === "complete") {
@@ -62,14 +75,22 @@ export function HeroVideo({ id, title, playLabel }: { id: string; title: string;
         JSON.stringify({ event: "command", func, args: [] }),
         "https://www.youtube-nocookie.com",
       );
-    const io = new IntersectionObserver(([e]) => send(e.isIntersecting ? "playVideo" : "pauseVideo"), {
-      threshold: 0.25,
-    });
+    const io = new IntersectionObserver(
+      ([e]) => send(e.isIntersecting ? "playVideo" : "pauseVideo"),
+      {
+        threshold: 0.25,
+      },
+    );
     io.observe(el);
     return () => io.disconnect();
   }, [mode]);
 
-  const params = new URLSearchParams({ autoplay: "1", playsinline: "1", rel: "0", enablejsapi: "1" });
+  const params = new URLSearchParams({
+    autoplay: "1",
+    playsinline: "1",
+    rel: "0",
+    enablejsapi: "1",
+  });
   if (mode === "muted") {
     params.set("mute", "1");
     // Loop the one video rather than end on YouTube's suggestions.
@@ -80,7 +101,12 @@ export function HeroVideo({ id, title, playLabel }: { id: string; title: string;
   return (
     <div ref={box} className="sj-hero-video">
       {mode === "still" ? (
-        <button type="button" className="sj-hero-still" onClick={() => setMode("sound")} aria-label={`${playLabel}: ${title}`}>
+        <button
+          type="button"
+          className="sj-hero-still"
+          onClick={() => setMode("sound")}
+          aria-label={`${playLabel}: ${title}`}
+        >
           {still && (
             // eslint-disable-next-line @next/next/no-img-element -- YouTube's own still
             <img
@@ -107,6 +133,7 @@ export function HeroVideo({ id, title, playLabel }: { id: string; title: string;
           allowFullScreen
         />
       )}
+      <VideoLogo />
     </div>
   );
 }

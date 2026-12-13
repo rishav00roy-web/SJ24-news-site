@@ -18,6 +18,7 @@ import { ShareBar } from "./client/share-bar";
 import { RashifalPick, type PickSign } from "./client/rashifal-pick";
 import { SPECIAL_NAME, specialItem } from "@/lib/sj24/special";
 import { ViewPing } from "./client/view-ping";
+import { VideoLogo } from "@/components/sj24/video-logo";
 import {
   AdSlot,
   Kicker,
@@ -482,6 +483,7 @@ export function ArticleView({
                   referrerPolicy="strict-origin-when-cross-origin"
                   allowFullScreen
                 />
+                <VideoLogo />
               </div>
               <figcaption>
                 {t(ui.watchOn, lang)}: {story.youtube.channel} · YouTube

@@ -2907,62 +2907,27 @@
 
 /* Today's Special ------------------------------------------------------- */
 .sj-special-home {
-  margin: 8px 0 40px;
-}
-.sj-special-home .sj-section-head {
-  margin-bottom: 4px;
+  margin: 0 0 var(--section);
 }
 .sj-special-home-title {
-  margin: 0 0 20px;
-  font-size: var(--fs-lg);
-  font-weight: 600;
-  color: var(--ink-2);
+  margin: -8px 0 16px;
+  color: var(--muted);
+  font-size: var(--fs-sm);
 }
 .sj-special-home-title a {
   color: inherit;
 }
 .sj-special-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: var(--gap);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.sj-special-card {
-  display: grid;
-  align-content: start;
-  gap: 10px;
-  padding: 20px;
-  background: var(--soft);
-  border-radius: var(--radius);
-  border-top: 3px solid #f38023;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: calc(var(--gap) * 1.25) var(--gap);
 }
 .sj-special-year {
-  font-size: clamp(1.6rem, 1.3rem + 1vw, 2.1rem);
-  font-weight: 800;
-  line-height: 1;
-  color: #f38023;
-}
-.sj-special-card p {
-  margin: 0;
-  font-size: 1.05rem;
-  line-height: 1.6;
+  color: var(--red-ink);
 }
 @media (max-width: 640px) {
-  /* Phones: swipe through the events. */
   .sj-special-cards {
-    grid-auto-flow: column;
-    grid-template-columns: none;
-    grid-auto-columns: 78%;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    padding-bottom: 8px;
-    margin-right: calc(var(--gap) * -1);
-    padding-right: var(--gap);
-  }
-  .sj-special-card {
-    scroll-snap-align: start;
+    grid-template-columns: 1fr;
   }
 }
 .sj-special {

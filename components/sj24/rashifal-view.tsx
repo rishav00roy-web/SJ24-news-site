@@ -4,7 +4,16 @@ import { ShareBar } from "./client/share-bar";
 import { SITE } from "@/lib/sj24/agents";
 import { href, t, ui, type Lang } from "@/lib/sj24/i18n";
 import { longDate } from "@/lib/sj24/format";
-import { SIGNS, dayAsDate, luckyBits, parseRashifal, shiftDay, todayIst, type RashifalDay } from "@/lib/sj24/rashifal";
+import {
+  SIGNS,
+  dayAsDate,
+  latinDigits,
+  luckyBits,
+  parseRashifal,
+  shiftDay,
+  todayIst,
+  type RashifalDay,
+} from "@/lib/sj24/rashifal";
 
 /** A "label: value" line with the label in bold. */
 function Line({ text }: { text: string }) {
@@ -18,11 +27,29 @@ function Line({ text }: { text: string }) {
   );
 }
 
-/** One sign: symbol, name, dates, the day's text, and lucky colour/number as chips. */
-function SignCard({ index, text, lang, textLang }: { index: number; text: string; lang: Lang; textLang: Lang }) {
+/**
+ * One sign: symbol, name, the day's text, and lucky colour/number as chips.
+ * A lucky number the translation lost comes from the Assamese text.
+ */
+function SignCard({
+  index,
+  text,
+  assamese,
+  lang,
+  textLang,
+}: {
+  index: number;
+  text: string;
+  assamese?: string;
+  lang: Lang;
+  textLang: Lang;
+}) {
   const s = SIGNS[index];
-  const { colour, number, rest } = luckyBits(text.trim() || "—");
   const en = textLang === "en";
+  const own = luckyBits(text.trim() || "—");
+  const backup = en && assamese ? luckyBits(assamese) : null;
+  const { colour, rest } = own;
+  const number = own.number ?? (backup?.number ? latinDigits(backup.number) : undefined);
   return (
     <li id={s.slug} className="sj-rashi-card">
       <div className="sj-rashi-head">
@@ -34,7 +61,6 @@ function SignCard({ index, text, lang, textLang }: { index: number; text: string
             <span lang="as">{s.name.as}</span>
             {lang === "en" && <span className="sj-rashi-en"> · {s.name.en}</span>}
           </h2>
-          <p className="sj-rashi-dates">{t(s.dates, lang)}</p>
         </div>
       </div>
       <p className="sj-rashi-text" lang={textLang}>
@@ -138,6 +164,7 @@ export function RashifalView({ lang, day, data }: { lang: Lang; day: string; dat
                     key={s.slug}
                     index={i}
                     text={signs[i] || asSigns?.[i] || ""}
+                    assamese={asSigns?.[i]}
                     lang={lang}
                     textLang={signs[i] || !asSigns ? textLang : "as"}
                   />

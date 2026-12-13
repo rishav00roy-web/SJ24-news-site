@@ -5,79 +5,66 @@ export const SIGNS: {
   slug: string;
   symbol: string;
   name: Text;
-  dates: Text;
 }[] = [
   {
     slug: "aries",
     symbol: "♈",
     name: { en: "Aries", as: "মেষ" },
-    dates: { en: "21 Mar – 19 Apr", as: "২১ মাৰ্চ – ১৯ এপ্ৰিল" },
   },
   {
     slug: "taurus",
     symbol: "♉",
     name: { en: "Taurus", as: "বৃষ" },
-    dates: { en: "20 Apr – 20 May", as: "২০ এপ্ৰিল – ২০ মে’" },
   },
   {
     slug: "gemini",
     symbol: "♊",
     name: { en: "Gemini", as: "মিথুন" },
-    dates: { en: "21 May – 20 Jun", as: "২১ মে’ – ২০ জুন" },
   },
   {
     slug: "cancer",
     symbol: "♋",
     name: { en: "Cancer", as: "কৰ্কট" },
-    dates: { en: "21 Jun – 22 Jul", as: "২১ জুন – ২২ জুলাই" },
   },
   {
     slug: "leo",
     symbol: "♌",
     name: { en: "Leo", as: "সিংহ" },
-    dates: { en: "23 Jul – 22 Aug", as: "২৩ জুলাই – ২২ আগষ্ট" },
   },
   {
     slug: "virgo",
     symbol: "♍",
     name: { en: "Virgo", as: "কন্যা" },
-    dates: { en: "23 Aug – 22 Sep", as: "২৩ আগষ্ট – ২২ ছেপ্তেম্বৰ" },
   },
   {
     slug: "libra",
     symbol: "♎",
     name: { en: "Libra", as: "তুলা" },
-    dates: { en: "23 Sep – 22 Oct", as: "২৩ ছেপ্তেম্বৰ – ২২ অক্টোবৰ" },
   },
   {
     slug: "scorpio",
     symbol: "♏",
     name: { en: "Scorpio", as: "বৃশ্চিক" },
-    dates: { en: "23 Oct – 21 Nov", as: "২৩ অক্টোবৰ – ২১ নৱেম্বৰ" },
   },
   {
     slug: "sagittarius",
     symbol: "♐",
     name: { en: "Sagittarius", as: "ধনু" },
-    dates: { en: "22 Nov – 21 Dec", as: "২২ নৱেম্বৰ – ২১ ডিচেম্বৰ" },
   },
   {
     slug: "capricorn",
     symbol: "♑",
     name: { en: "Capricorn", as: "মকৰ" },
-    dates: { en: "22 Dec – 19 Jan", as: "২২ ডিচেম্বৰ – ১৯ জানুৱাৰী" },
   },
   {
     slug: "aquarius",
     symbol: "♒",
     name: { en: "Aquarius", as: "কুম্ভ" },
-    dates: { en: "20 Jan – 18 Feb", as: "২০ জানুৱাৰী – ১৮ ফেব্ৰুৱাৰী" },
   },
   {
     slug: "pisces",
     symbol: "♓",
     name: { en: "Pisces", as: "মীন" },
-    dates: { en: "19 Feb – 20 Mar", as: "১৯ ফেব্ৰুৱাৰী – ২০ মাৰ্চ" },
   },
 ];
 
@@ -226,12 +213,18 @@ export function parseRashifal(body: string): ParsedRashifal {
 }
 
 /** Lucky colour and number pulled out of a sign's text (Assamese or English), for chips. */
-const LUCKY_COLOUR = /(?:শুভ\s*ৰং|lucky\s*colou?r)\s*[:：]\s*([^,，।.\n]+)[,，]?\s*/i;
-const LUCKY_NUMBER = /(?:শুভ\s*সংখ্যা|lucky\s*number)\s*[:：]\s*([^,，।.\n]+)[,，.]?\s*/i;
+const LUCKY_COLOUR = /(?:শুভ\s*ৰং|(?:lucky|auspicious)\s*colou?r)\s*[:：]\s*([^,，।.\n]*)[,，.]?\s*/i;
+const LUCKY_NUMBER = /(?:শুভ\s*সংখ্যা|(?:lucky|auspicious)\s*number)\s*[:：]\s*([^,，।.\n]*)[,，.]?\s*/i;
+
+/** Assamese digits (০-৯) as Latin ones, for the English page. */
+export function latinDigits(text: string) {
+  return text.replace(/[০-৯]/g, (d) => String(d.charCodeAt(0) - 0x09e6));
+}
 
 export function luckyBits(text: string) {
-  const colour = text.match(LUCKY_COLOUR)?.[1]?.trim();
-  const number = text.match(LUCKY_NUMBER)?.[1]?.trim();
+  const colour = text.match(LUCKY_COLOUR)?.[1]?.trim() || undefined;
+  const number = text.match(LUCKY_NUMBER)?.[1]?.trim() || undefined;
+  const found = LUCKY_COLOUR.test(text) || LUCKY_NUMBER.test(text);
   const rest = text.replace(LUCKY_COLOUR, "").replace(LUCKY_NUMBER, "").trim();
-  return { colour, number, rest: colour || number ? rest : text };
+  return { colour, number, rest: found ? rest : text };
 }

@@ -2660,11 +2660,6 @@
   color: var(--muted);
   font-weight: 600;
 }
-.sj-rashi-dates {
-  margin: 2px 0 0;
-  font-size: var(--fs-xs);
-  color: var(--muted);
-}
 .sj-rashi-name [lang="as"],
 .sj-rashi-text[lang="as"],
 .sj-rashi-intro[lang="as"],

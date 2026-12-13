@@ -3,7 +3,7 @@
 import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { SIGNS, isDay, istTime, parseRashifal, signLine } from "@/lib/sj24/rashifal";
+import { SIGNS, isDay, istTime, latinDigits, luckyBits, parseRashifal, signLine } from "@/lib/sj24/rashifal";
 import { translateTexts } from "@/lib/translate";
 
 /** Saves (or replaces) one day's Rashifal, with its English translation. Editors and admins only; the database checks too. */
@@ -57,26 +57,33 @@ export async function saveRashifal(formData: FormData) {
  * Returns null when the translator is unavailable: the page then shows the Assamese.
  */
 async function englishOf(body: string): Promise<string | null> {
+  // Lucky colour and number are kept out of the sentence (translators drop the number);
+  // the colour is translated on its own and the number just changes digits.
   const parts = body.split("\n").map((l) => {
     const line = l.trim();
     const sign = signLine(line);
-    return { sign, text: sign ? sign.text : line };
+    if (!sign) return { sign, text: line, colour: undefined, number: undefined };
+    const { rest, colour, number } = luckyBits(sign.text);
+    return { sign, text: rest, colour, number };
   });
-  const todo = parts.filter((p) => p.text);
-  if (!todo.length) return null;
+  const texts = parts.flatMap((p) => [p.text, p.colour ?? ""]).filter(Boolean);
+  if (!texts.length) return null;
   try {
-    const res = await translateTexts(
-      todo.map((p) => p.text),
-      "as",
-      "en",
-    );
+    const res = await translateTexts(texts, "as", "en");
     if ("error" in res) return null;
     let k = 0;
+    const next = () => (res.texts[k++] ?? "").trim();
     return parts
       .map((p) => {
-        if (!p.text) return "";
-        const t = (res.texts[k++] ?? "").trim();
-        return p.sign ? `${p.sign.index + 1}. ${SIGNS[p.sign.index].name.en}: ${t}` : t;
+        const text = p.text ? next() : "";
+        if (!p.sign) return text;
+        const colour = p.colour ? next() : "";
+        const lucky = [
+          colour && `Lucky colour: ${colour}`,
+          p.number && `lucky number: ${latinDigits(p.number)}`,
+        ].filter(Boolean);
+        const tail = lucky.length ? ` ${lucky.join(", ")}` : "";
+        return `${p.sign.index + 1}. ${SIGNS[p.sign.index].name.en}: ${text}${tail}`;
       })
       .join("\n");
   } catch {

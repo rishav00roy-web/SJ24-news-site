@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { href, t, ui, type Lang } from "@/lib/sj24/i18n";
 import { longDate, dateTime } from "@/lib/sj24/format";
-import { categories, categoryOf, districtOf, type Category, type Story } from "@/lib/sj24/catalog";
+import { categories, categoryOf, districtOf, type Story } from "@/lib/sj24/catalog";
 import { youtubeThumb } from "@/lib/sj24/content";
 import { PHOTO_SIZES, photoSources } from "@/lib/sj24/photos";
 import { CrowdVideo } from "./client/crowd-video";
@@ -24,10 +24,15 @@ const icons = [
 ];
 const social = icons.map((i) => ({ ...i, url: SOCIAL[i.name] ?? "#" }));
 
-// The menu shows the sections readers use most; the rest sit under "More".
-const PRIMARY = ["assam", "northeast", "national", "international", "politics", "sports"];
+// The bar shows Home, National and International on every screen; everything else sits under "More".
+const PRIMARY = ["national", "international"];
+// The order of the first sections under "More" (Horoscope comes before them).
+const MORE_FIRST = ["assam", "northeast"];
 const primary = PRIMARY.map((slug) => categories.find((c) => c.slug === slug)!).filter(Boolean);
-const secondary = categories.filter((c) => !PRIMARY.includes(c.slug));
+const secondary = [
+  ...MORE_FIRST.map((slug) => categories.find((c) => c.slug === slug)!).filter(Boolean),
+  ...categories.filter((c) => !PRIMARY.includes(c.slug) && !MORE_FIRST.includes(c.slug)),
+];
 
 export function Picture({ story, lang, size = "md" }: { story: Story; lang: Lang; size?: "sm" | "md" | "lg" }) {
   const cat = categoryOf(story.category);
@@ -161,10 +166,10 @@ function SearchIcon() {
   );
 }
 
-type NavProps = { lang: Lang; active?: string; /** How many sections stay in the bar on phones; the rest move into More. */ onPhone: number };
+type NavProps = { lang: Lang; active?: string };
 
-/** The main sections as a row of links, used by the masthead and the floating pill. */
-function CategoryLinks({ lang, active, onPhone, className, withHome }: NavProps & { className: string; withHome?: boolean }) {
+/** Home, National and International as a row of links, used by the masthead and the floating pill. */
+function CategoryLinks({ lang, active, className, withHome }: NavProps & { className: string; withHome?: boolean }) {
   return (
     <ul className={className}>
       {withHome && (
@@ -174,46 +179,37 @@ function CategoryLinks({ lang, active, onPhone, className, withHome }: NavProps 
           </Link>
         </li>
       )}
-      {/* Phones: Horoscope takes Assam's place in the bar (Assam moves under More). */}
-      <li data-phone>
-        <Link href={href("/rashifal", lang)} aria-current={active === "rashifal" ? "page" : undefined}>
-          {t(RASHIFAL_NAME, lang)}
-        </Link>
-      </li>
-      {primary.map((c, i) => (
-        // data-small: the last one on phones also leaves on small phones.
-        <li key={c.slug} data-wide={i === 0 || i >= onPhone || undefined} data-small={i === onPhone - 1 || undefined}>
+      {primary.map((c) => (
+        <li key={c.slug}>
           <Link href={href(`/category/${c.slug}`, lang)} aria-current={active === c.slug ? "page" : undefined}>
             {t(c.name, lang)}
           </Link>
         </li>
       ))}
-      {/* Wider screens: Horoscope at the end of the bar. */}
-      <li data-wide>
-        <Link href={href("/rashifal", lang)} aria-current={active === "rashifal" ? "page" : undefined}>
-          {t(RASHIFAL_NAME, lang)}
-        </Link>
-      </li>
     </ul>
   );
 }
 
-/** "More": the other sections, plus on phones the main ones that left the bar. */
-function MoreMenu({ lang, active, onPhone }: NavProps) {
-  const link = (c: Category, narrow?: boolean, small?: boolean) => (
-    <li key={c.slug} data-narrow={narrow || undefined} data-small={small || undefined}>
-      <Link href={href(`/category/${c.slug}`, lang)} aria-current={active === c.slug ? "page" : undefined}>
-        {t(c.name, lang)}
-      </Link>
-    </li>
-  );
+/** "More": Horoscope, then Assam, Northeast and every other section. */
+function MoreMenu({ lang, active }: NavProps) {
   return (
-    <NavMore label={lang === "as" ? "আৰু" : "More"} current={secondary.some((c) => c.slug === active)}>
+    <NavMore
+      label={lang === "as" ? "আৰু" : "More"}
+      current={active === "rashifal" || secondary.some((c) => c.slug === active)}
+    >
       <ul className="sj-more-list">
-        {link(primary[0], true)}
-        {onPhone > 1 && link(primary[onPhone - 1], false, true)}
-        {primary.slice(onPhone).map((c) => link(c, true))}
-        {secondary.map((c) => link(c))}
+        <li>
+          <Link href={href("/rashifal", lang)} aria-current={active === "rashifal" ? "page" : undefined}>
+            {t(RASHIFAL_NAME, lang)}
+          </Link>
+        </li>
+        {secondary.map((c) => (
+          <li key={c.slug}>
+            <Link href={href(`/category/${c.slug}`, lang)} aria-current={active === c.slug ? "page" : undefined}>
+              {t(c.name, lang)}
+            </Link>
+          </li>
+        ))}
         <li className="sj-more-districts">
           <Link href={href("/districts", lang)}>{t(ui.allDistricts, lang)} →</Link>
         </li>
@@ -303,8 +299,8 @@ export function SiteShell({
 
         <nav className="sj-nav" aria-label="Sections">
           <div className="sj-wrap sj-nav-inner">
-            <CategoryLinks lang={lang} active={active} onPhone={3} className="sj-nav-list" withHome />
-            <MoreMenu lang={lang} active={active} onPhone={3} />
+            <CategoryLinks lang={lang} active={active} className="sj-nav-list" withHome />
+            <MoreMenu lang={lang} active={active} />
           </div>
         </nav>
       </header>
@@ -314,8 +310,8 @@ export function SiteShell({
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/sj24-icon-96.png" alt="" width={30} height={30} />
         </Link>
-        <CategoryLinks lang={lang} active={active} onPhone={2} className="sj-float-links" />
-        <MoreMenu lang={lang} active={active} onPhone={2} />
+        <CategoryLinks lang={lang} active={active} className="sj-float-links" />
+        <MoreMenu lang={lang} active={active} />
         <Link href={href("/search", lang)} className="sj-float-search" aria-label={t(ui.search, lang)}>
           <SearchIcon />
         </Link>

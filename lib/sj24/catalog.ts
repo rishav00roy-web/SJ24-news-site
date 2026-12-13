@@ -83,6 +83,8 @@ export type Photo = {
   creditUrl?: string;
   /** Which part to keep when the photo is cropped to fit (default: the middle). */
   focus?: "top" | "bottom";
+  /** More photos, shown after the story text (same credit). */
+  more?: { src: string; alt: Text; caption?: Text }[];
 };
 
 export type Story = {

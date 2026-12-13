@@ -11,7 +11,7 @@ import { ReadGate } from "./client/read-gate";
 import { ElasticDivider } from "./client/motion";
 import { ShareBar } from "./client/share-bar";
 import { RashifalPick, type PickSign } from "./client/rashifal-pick";
-import { SPECIAL_NAME } from "@/lib/sj24/special";
+import { SPECIAL_NAME, specialItem } from "@/lib/sj24/special";
 import { ViewPing } from "./client/view-ping";
 import { AdSlot, Kicker, Picture, SectionHead, SiteShell, StoryCard, infoPages } from "./site";
 
@@ -116,22 +116,6 @@ export function HomeView({
             {side.map((s) => (
               <StoryCard key={s.slug} story={s} lang={lang} variant="row" />
             ))}
-            {todaySpecial && (
-              <section className="sj-rp sj-sp" aria-labelledby="sp-h">
-                <div className="sj-rp-head">
-                  <h2 id="sp-h" className="sj-rail-title">
-                    {t(SPECIAL_NAME, lang)}
-                  </h2>
-                  <Link href={href("/today", lang)} className="sj-rp-all">
-                    {lang === "as" ? "সম্পূৰ্ণ পঢ়ক" : "Read more"} →
-                  </Link>
-                </div>
-                <Link href={href("/today", lang)} className="sj-sp-link" lang={todaySpecial.textLang}>
-                  <span className="sj-sp-title">{todaySpecial.title}</span>
-                  {todaySpecial.paras[0] && <span className="sj-sp-text">{todaySpecial.paras[0]}</span>}
-                </Link>
-              </section>
-            )}
             {rashifal && (
               <RashifalPick
                 lang={lang}
@@ -143,6 +127,28 @@ export function HomeView({
           </div>
         </section>
       </div>
+
+      {todaySpecial && (
+        <div className="sj-wrap">
+          <section className="sj-special-home" aria-labelledby="tsp-h" lang={todaySpecial.textLang}>
+            <SectionHead title={t(SPECIAL_NAME, lang)} more="/today" lang={lang} id="tsp-h" />
+            <p className="sj-special-home-title">
+              <Link href={href("/today", lang)}>{todaySpecial.title}</Link>
+            </p>
+            <ol className="sj-special-cards">
+              {todaySpecial.paras.map((p, i) => {
+                const { year, text } = specialItem(p);
+                return (
+                  <li key={i} className="sj-special-card">
+                    {year && <span className="sj-special-year">{year}</span>}
+                    <p>{text}</p>
+                  </li>
+                );
+              })}
+            </ol>
+          </section>
+        </div>
+      )}
 
       <section className="sj-band">
         <div className="sj-wrap">

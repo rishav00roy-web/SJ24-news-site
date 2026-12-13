@@ -2737,3 +2737,169 @@
 .sj-rashi-share-end {
   margin: 32px 0 0;
 }
+
+/* Home: today's Rashifal picker ------------------------------------------ */
+.sj-hero-side {
+  min-width: 0;
+}
+.sj-rp {
+  min-width: 0;
+  margin-bottom: 28px;
+  padding: 16px;
+  background: var(--soft);
+  border-radius: var(--radius);
+  border-top: 3px solid #f38023;
+}
+.sj-rp-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.sj-rp-head .sj-rail-title {
+  margin: 0 0 12px;
+}
+.sj-rp-all {
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.sj-rp-signs {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+}
+.sj-rp-sign {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-height: 56px;
+  padding: 6px 2px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+.sj-rp-sign:hover {
+  border-color: var(--line);
+}
+.sj-rp-sign[aria-pressed="true"] {
+  border-color: #100b67;
+  box-shadow: inset 0 0 0 1px #100b67;
+}
+.sj-rp-sym {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #100b67;
+  color: #fff;
+  font-size: 16px;
+  line-height: 1;
+}
+.sj-rp-sign[data-mine] .sj-rp-sym {
+  background: #f38023;
+}
+.sj-rp-name {
+  font-family: var(--font-as), "Noto Sans Bengali", var(--sans);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  line-height: 1.3;
+}
+.sj-rp-card {
+  margin-top: 12px;
+  padding: 14px;
+  background: var(--bg);
+  border-radius: var(--radius);
+}
+.sj-rp-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 6px;
+  font-weight: 800;
+}
+.sj-rp-title [lang="as"] {
+  font-family: var(--font-as), "Noto Sans Bengali", var(--sans);
+}
+.sj-rp-badge {
+  margin-left: auto;
+  padding: 1px 8px;
+  border-radius: 99px;
+  background: rgb(243 128 35 / 0.16);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}
+.sj-rp-text {
+  margin: 0;
+  font-size: var(--fs-sm);
+  line-height: 1.7;
+}
+.sj-rp-text[lang="as"],
+.sj-rp-lucky[lang="as"],
+.sj-rp-hint {
+  font-family: var(--font-as), "Noto Sans Bengali", var(--sans);
+}
+.sj-rp-lucky {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0 0;
+  font-size: var(--fs-xs);
+}
+.sj-rp-lucky span {
+  padding: 2px 10px;
+  border-radius: 99px;
+  background: rgb(243 128 35 / 0.14);
+  font-weight: 600;
+}
+.sj-rp-share {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  margin-top: 12px;
+  padding: 0 14px;
+  border-radius: 99px;
+  background: #1fa855;
+  color: #fff;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  text-decoration: none;
+}
+.sj-rp-hint {
+  margin: 12px 0 0;
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+/* Phones: one swipeable row of signs under the top story. */
+@media (max-width: 820px) {
+  .sj-rp {
+    margin-top: 8px;
+  }
+  .sj-rp-signs {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+  .sj-rp-signs::-webkit-scrollbar {
+    display: none;
+  }
+  .sj-rp-sign {
+    flex: none;
+    width: 64px;
+    scroll-snap-align: start;
+  }
+  .sj-rp-sym {
+    width: 38px;
+    height: 38px;
+    font-size: 20px;
+  }
+}

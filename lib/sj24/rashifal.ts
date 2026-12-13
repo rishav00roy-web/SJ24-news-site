@@ -228,3 +228,27 @@ export function luckyBits(text: string) {
   const rest = text.replace(LUCKY_COLOUR, "").replace(LUCKY_NUMBER, "").trim();
   return { colour, number, rest: found ? rest : text };
 }
+
+export type SignReading = { text: string; textLang: "as" | "en"; colour?: string; number?: string };
+
+/**
+ * Each sign's reading for a page in this language: English when the desk's English has it,
+ * otherwise Assamese. A lucky number the translation lost comes from the Assamese.
+ */
+export function readingsFor(data: RashifalDay, lang: "as" | "en"): SignReading[] {
+  const asParsed = data.body ? parseRashifal(data.body) : null;
+  const asSigns = asParsed?.found ? asParsed.signs : data.signs;
+  const enSigns = lang === "en" && data.bodyEn ? parseRashifal(data.bodyEn).signs : null;
+  return SIGNS.map((_, i) => {
+    const en = enSigns?.[i]?.trim();
+    const as = asSigns[i]?.trim() ?? "";
+    const own = luckyBits(en || as || "—");
+    const backup = en ? luckyBits(as) : null;
+    return {
+      text: own.rest,
+      textLang: en ? "en" : "as",
+      colour: own.colour,
+      number: own.number ?? (backup?.number ? latinDigits(backup.number) : undefined),
+    };
+  });
+}

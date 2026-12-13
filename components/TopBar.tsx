@@ -14,7 +14,7 @@ export function TopBar({
   pendingCount = 0,
 }: {
   profile: Profile;
-  current?: "feed" | "stories" | "rashifal" | "members" | "profile";
+  current?: "feed" | "stories" | "rashifal" | "today" | "members" | "profile";
   pendingCount?: number;
 }) {
   const isAdmin = profile.role === "admin";
@@ -36,6 +36,11 @@ export function TopBar({
             {(profile.role === "admin" || profile.role === "editor") && (
               <Link href="/newsroom/rashifal" aria-current={current === "rashifal" ? "page" : undefined}>
                 <Sparkles /> Rashifal
+              </Link>
+            )}
+            {(profile.role === "admin" || profile.role === "editor") && (
+              <Link href="/newsroom/today" aria-current={current === "today" ? "page" : undefined}>
+                <Sparkles /> Today
               </Link>
             )}
             {SHOW_FEED && (

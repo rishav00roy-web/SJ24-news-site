@@ -11,6 +11,7 @@ import { ReadGate } from "./client/read-gate";
 import { ElasticDivider } from "./client/motion";
 import { ShareBar } from "./client/share-bar";
 import { RashifalPick, type PickSign } from "./client/rashifal-pick";
+import { SPECIAL_NAME } from "@/lib/sj24/special";
 import { ViewPing } from "./client/view-ping";
 import { AdSlot, Kicker, Picture, SectionHead, SiteShell, StoryCard, infoPages } from "./site";
 
@@ -39,11 +40,14 @@ export function HomeView({
   lang,
   stories,
   rashifal,
+  todaySpecial,
 }: {
   lang: Lang;
   stories: Story[];
   /** Today's Rashifal, once it is live; null hides the box. */
   rashifal?: PickSign[] | null;
+  /** Today's Special, once it is live; null hides the box. */
+  todaySpecial?: { title: string; paras: string[]; textLang: Lang } | null;
 }) {
   // Stories arrive newest first.
   const videos = stories.filter((s) => s.kind === "video");
@@ -112,6 +116,22 @@ export function HomeView({
             {side.map((s) => (
               <StoryCard key={s.slug} story={s} lang={lang} variant="row" />
             ))}
+            {todaySpecial && (
+              <section className="sj-rp sj-sp" aria-labelledby="sp-h">
+                <div className="sj-rp-head">
+                  <h2 id="sp-h" className="sj-rail-title">
+                    {t(SPECIAL_NAME, lang)}
+                  </h2>
+                  <Link href={href("/today", lang)} className="sj-rp-all">
+                    {lang === "as" ? "সম্পূৰ্ণ পঢ়ক" : "Read more"} →
+                  </Link>
+                </div>
+                <Link href={href("/today", lang)} className="sj-sp-link" lang={todaySpecial.textLang}>
+                  <span className="sj-sp-title">{todaySpecial.title}</span>
+                  {todaySpecial.paras[0] && <span className="sj-sp-text">{todaySpecial.paras[0]}</span>}
+                </Link>
+              </section>
+            )}
             {rashifal && (
               <RashifalPick
                 lang={lang}

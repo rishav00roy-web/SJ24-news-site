@@ -1,7 +1,12 @@
 import Link from "next/link";
 import { href, t, ui, type Lang } from "@/lib/sj24/i18n";
 import { dateTime, dayMonthYear } from "@/lib/sj24/format";
-import { categoryOf, districtOf, districts, type Story } from "@/lib/sj24/catalog";
+import {
+  categoryOf,
+  districtOf,
+  districts,
+  type Story,
+} from "@/lib/sj24/catalog";
 import { homepageLead, topStories } from "@/lib/sj24/content";
 import { LineFigure } from "./client/line-figure";
 import { BandMap } from "./client/band-map";
@@ -13,7 +18,15 @@ import { ShareBar } from "./client/share-bar";
 import { RashifalPick, type PickSign } from "./client/rashifal-pick";
 import { SPECIAL_NAME, specialItem } from "@/lib/sj24/special";
 import { ViewPing } from "./client/view-ping";
-import { AdSlot, Kicker, Picture, SectionHead, SiteShell, StoryCard, infoPages } from "./site";
+import {
+  AdSlot,
+  Kicker,
+  Picture,
+  SectionHead,
+  SiteShell,
+  StoryCard,
+  infoPages,
+} from "./site";
 
 const SITE = "https://sj24.in";
 
@@ -28,7 +41,9 @@ function TopStories({ lang, stories }: { lang: Lang; stories: Story[] }) {
       <ol>
         {top.map((s) => (
           <li key={s.slug}>
-            <Link href={href(`/news/${s.slug}`, lang)}>{t(s.headline, lang)}</Link>
+            <Link href={href(`/news/${s.slug}`, lang)}>
+              {t(s.headline, lang)}
+            </Link>
           </li>
         ))}
       </ol>
@@ -58,17 +73,71 @@ export function HomeView({
   const shown = new Set([lead, ...side]);
   const latest = news.filter((s) => !shown.has(s)).slice(0, 4);
   latest.forEach((s) => shown.add(s));
-  const ne = stories.filter((s) => ["northeast", "national"].includes(s.category));
+  const ne = stories.filter((s) =>
+    ["northeast", "national"].includes(s.category),
+  );
   const districtStories = stories.filter((s) => s.district).slice(0, 3);
   const moreVideos = videos.filter((s) => !shown.has(s));
   const photos = stories.filter((s) => s.kind === "photo");
-  const special = stories.filter((s) => ["special-reports", "explainers"].includes(s.category));
+  const special = stories.filter((s) =>
+    ["special-reports", "explainers"].includes(s.category),
+  );
   const opinion = stories.filter((s) => s.category === "opinion");
   const rural = stories.filter(
-    (s) => ["agriculture", "culture"].includes(s.category) && s.kind !== "video" && !shown.has(s),
+    (s) =>
+      ["agriculture", "culture"].includes(s.category) &&
+      s.kind !== "video" &&
+      !shown.has(s),
   );
   const regions =
-    lang === "as" ? ["অসম", "উত্তৰ-পূব", "ভাৰত", "বিশ্ব"] : ["Assam", "the Northeast", "India", "the world"];
+    lang === "as"
+      ? ["অসম", "উত্তৰ-পূব", "ভাৰত", "বিশ্ব"]
+      : ["Assam", "the Northeast", "India", "the world"];
+
+  // Phones read the lead, then Latest news, then Today's Special; Top stories come after.
+  const latestEl =
+    latest.length > 0 ? (
+      <>
+        <SectionHead title={t(ui.latest, lang)} lang={lang} />
+        <div className="sj-grid-4">
+          {latest.map((s) => (
+            <StoryCard key={s.slug} story={s} lang={lang} />
+          ))}
+        </div>
+      </>
+    ) : null;
+  // Rendered twice (phone and desktop copies), so each copy gets its own heading id.
+  const specialEl = (id: string) =>
+    todaySpecial ? (
+      <section
+        className="sj-special-home"
+        aria-labelledby={id}
+        lang={todaySpecial.textLang}
+      >
+        <SectionHead
+          title={t(SPECIAL_NAME, lang)}
+          more="/today"
+          lang={lang}
+          id={id}
+        />
+        <p className="sj-special-home-title">
+          <Link href={href("/today", lang)}>{todaySpecial.title}</Link>
+        </p>
+        <div className="sj-special-cards">
+          {todaySpecial.paras.map((p, i) => {
+            const { year, text } = specialItem(p);
+            return (
+              <article key={i} className="sj-card sj-card-text">
+                {year && <p className="sj-kicker sj-special-year">{year}</p>}
+                <h3 className="sj-card-title">
+                  <Link href={href("/today", lang)}>{text}</Link>
+                </h3>
+              </article>
+            );
+          })}
+        </div>
+      </section>
+    ) : null;
 
   if (!lead) {
     return (
@@ -98,19 +167,34 @@ export function HomeView({
                 playLabel={lang === "as" ? "ভিডিঅ' চলাওক" : "Play video"}
               />
             ) : (
-              <Link href={href(`/news/${lead.slug}`, lang)} tabIndex={-1} aria-hidden="true">
+              <Link
+                href={href(`/news/${lead.slug}`, lang)}
+                tabIndex={-1}
+                aria-hidden="true"
+              >
                 <Picture story={lead} lang={lang} size="lg" />
               </Link>
             )}
             <Kicker story={lead} lang={lang} />
             <h2 className="sj-lead-title">
-              <Link href={href(`/news/${lead.slug}`, lang)}>{t(lead.headline, lang)}</Link>
+              <Link href={href(`/news/${lead.slug}`, lang)}>
+                {t(lead.headline, lang)}
+              </Link>
             </h2>
             <p className="sj-lead-sub">{t(lead.subheadline, lang)}</p>
             <p className="sj-meta">
-              {t(ui.by, lang)} {lead.byline} · <time dateTime={lead.publishedAt}>{dateTime(lead.publishedAt, lang)}</time>
+              {t(ui.by, lang)} {lead.byline} ·{" "}
+              <time dateTime={lead.publishedAt}>
+                {dateTime(lead.publishedAt, lang)}
+              </time>
             </p>
           </article>
+          {(latestEl || todaySpecial) && (
+            <div className="sj-phone-only">
+              {latestEl}
+              {specialEl("tsp-h-phone")}
+            </div>
+          )}
           <div className="sj-hero-side">
             <h2 className="sj-rail-title">{t(ui.topStories, lang)}</h2>
             {side.map((s) => (
@@ -129,27 +213,7 @@ export function HomeView({
       </div>
 
       {todaySpecial && (
-        <div className="sj-wrap">
-          <section className="sj-special-home" aria-labelledby="tsp-h" lang={todaySpecial.textLang}>
-            <SectionHead title={t(SPECIAL_NAME, lang)} more="/today" lang={lang} id="tsp-h" />
-            <p className="sj-special-home-title">
-              <Link href={href("/today", lang)}>{todaySpecial.title}</Link>
-            </p>
-            <div className="sj-special-cards">
-              {todaySpecial.paras.map((p, i) => {
-                const { year, text } = specialItem(p);
-                return (
-                  <article key={i} className="sj-card sj-card-text">
-                    {year && <p className="sj-kicker sj-special-year">{year}</p>}
-                    <h3 className="sj-card-title">
-                      <Link href={href("/today", lang)}>{text}</Link>
-                    </h3>
-                  </article>
-                );
-              })}
-            </div>
-          </section>
-        </div>
+        <div className="sj-wrap sj-desk-only">{specialEl("tsp-h")}</div>
       )}
 
       <section className="sj-band">
@@ -157,23 +221,18 @@ export function HomeView({
           <BandMap
             prefix={lang === "as" ? "SJ24 ৰ বাতৰি:" : "SJ24 reports from"}
             words={regions}
-            pauseLabel={lang === "as" ? "মানচিত্ৰ ৰখাওক" : "Pause the map animation"}
-            playLabel={lang === "as" ? "মানচিত্ৰ চলাওক" : "Play the map animation"}
+            pauseLabel={
+              lang === "as" ? "মানচিত্ৰ ৰখাওক" : "Pause the map animation"
+            }
+            playLabel={
+              lang === "as" ? "মানচিত্ৰ চলাওক" : "Play the map animation"
+            }
           />
         </div>
       </section>
 
       <div className="sj-wrap">
-        {latest.length > 0 && (
-          <>
-            <SectionHead title={t(ui.latest, lang)} lang={lang} />
-            <div className="sj-grid-4">
-              {latest.map((s) => (
-                <StoryCard key={s.slug} story={s} lang={lang} />
-              ))}
-            </div>
-          </>
-        )}
+        {latestEl && <div className="sj-desk-only">{latestEl}</div>}
 
         <AdSlot lang={lang} />
         <ElasticDivider />
@@ -188,20 +247,35 @@ export function HomeView({
                   : "Decorative line drawing: one hub connected to branches of tiles; the route to the one you point at lights up."
               }
             />
-            <p className="sj-stage-note">{lang === "as" ? "এটা নিউজৰুম · ৩৫খন জিলা" : "One newsroom · 35 districts"}</p>
+            <p className="sj-stage-note">
+              {lang === "as"
+                ? "এটা নিউজৰুম · ৩৫খন জিলা"
+                : "One newsroom · 35 districts"}
+            </p>
           </div>
           <div>
-            <SectionHead id="dist-h" title={t(ui.districts, lang)} more="/districts" lang={lang} />
+            <SectionHead
+              id="dist-h"
+              title={t(ui.districts, lang)}
+              more="/districts"
+              lang={lang}
+            />
             <ul className="sj-chips">
               {districts.slice(0, 14).map((d) => (
                 <li key={d.slug}>
-                  <Link href={href(`/district/${d.slug}`, lang)} className="sj-chip">
+                  <Link
+                    href={href(`/district/${d.slug}`, lang)}
+                    className="sj-chip"
+                  >
                     {t(d.name, lang)}
                   </Link>
                 </li>
               ))}
               <li>
-                <Link href={href("/districts", lang)} className="sj-chip sj-chip-strong">
+                <Link
+                  href={href("/districts", lang)}
+                  className="sj-chip sj-chip-strong"
+                >
                   {t(ui.allDistricts, lang)} ({districts.length})
                 </Link>
               </li>
@@ -218,7 +292,12 @@ export function HomeView({
           <>
             <ElasticDivider />
             <section aria-labelledby="ne-h">
-              <SectionHead id="ne-h" title={t(ui.northeast, lang)} more="/category/northeast" lang={lang} />
+              <SectionHead
+                id="ne-h"
+                title={t(ui.northeast, lang)}
+                more="/category/northeast"
+                lang={lang}
+              />
               <div className="sj-grid-3">
                 {ne.slice(0, 3).map((s) => (
                   <StoryCard key={s.slug} story={s} lang={lang} />
@@ -235,7 +314,12 @@ export function HomeView({
             <SectionHead id="v-h" title={t(ui.video, lang)} lang={lang} />
             <div className="sj-video-grid">
               {moreVideos.slice(0, 4).map((s, i) => (
-                <StoryCard key={s.slug} story={s} lang={lang} variant={i === 0 ? "card" : "row"} />
+                <StoryCard
+                  key={s.slug}
+                  story={s}
+                  lang={lang}
+                  variant={i === 0 ? "card" : "row"}
+                />
               ))}
             </div>
           </div>
@@ -260,27 +344,59 @@ export function HomeView({
             <div className="sj-two">
               {special.length > 0 && (
                 <section aria-labelledby="sp-h">
-                  <SectionHead id="sp-h" title={t(ui.explainers, lang)} more="/category/explainers" lang={lang} />
+                  <SectionHead
+                    id="sp-h"
+                    title={t(ui.explainers, lang)}
+                    more="/category/explainers"
+                    lang={lang}
+                  />
                   {special.slice(0, 3).map((s) => (
-                    <StoryCard key={s.slug} story={s} lang={lang} variant="row" />
+                    <StoryCard
+                      key={s.slug}
+                      story={s}
+                      lang={lang}
+                      variant="row"
+                    />
                   ))}
                 </section>
               )}
               {(opinion.length > 0 || rural.length > 0) && (
-                <section aria-labelledby={opinion.length ? "op-h" : "ru-h"} className="sj-opinion">
+                <section
+                  aria-labelledby={opinion.length ? "op-h" : "ru-h"}
+                  className="sj-opinion"
+                >
                   {opinion.length > 0 && (
                     <>
-                      <SectionHead id="op-h" title={t(ui.opinion, lang)} more="/category/opinion" lang={lang} />
+                      <SectionHead
+                        id="op-h"
+                        title={t(ui.opinion, lang)}
+                        more="/category/opinion"
+                        lang={lang}
+                      />
                       {opinion.map((s) => (
-                        <StoryCard key={s.slug} story={s} lang={lang} variant="text" />
+                        <StoryCard
+                          key={s.slug}
+                          story={s}
+                          lang={lang}
+                          variant="text"
+                        />
                       ))}
                     </>
                   )}
                   {rural.length > 0 && (
                     <>
-                      <SectionHead id="ru-h" title={t(ui.rural, lang)} lang={lang} />
+                      <SectionHead
+                        id="ru-h"
+                        title={t(ui.rural, lang)}
+                        lang={lang}
+                      />
                       {rural.map((s) => (
-                        <StoryCard key={s.slug} story={s} lang={lang} variant="row" />
+                        <StoryCard
+                          key={s.slug}
+                          story={s}
+                          lang={lang}
+                          variant="row"
+                        />
                       ))}
                     </>
                   )}
@@ -290,16 +406,28 @@ export function HomeView({
           </>
         )}
       </div>
-
     </SiteShell>
   );
 }
 
-export function ArticleView({ story, lang, stories }: { story: Story; lang: Lang; stories: Story[] }) {
+export function ArticleView({
+  story,
+  lang,
+  stories,
+}: {
+  story: Story;
+  lang: Lang;
+  stories: Story[];
+}) {
   const dist = districtOf(story.district);
   const others = stories.filter((s) => s.slug !== story.slug);
-  const related = others.filter((s) => s.category === story.category).slice(0, 3);
-  const more = [...related, ...others.filter((s) => !related.includes(s))].slice(0, 3);
+  const related = others
+    .filter((s) => s.category === story.category)
+    .slice(0, 3);
+  const more = [
+    ...related,
+    ...others.filter((s) => !related.includes(s)),
+  ].slice(0, 3);
   const url = `${SITE}/news/${story.slug}`;
   const title = t(story.headline, lang);
   // The homepage's main story is always free to read.
@@ -327,12 +455,16 @@ export function ArticleView({ story, lang, stories }: { story: Story; lang: Lang
               {dist && <> · {t(dist.name, lang)}</>}
             </p>
             <p className="sj-meta">
-              <time dateTime={story.publishedAt}>{dateTime(story.publishedAt, lang)}</time>
+              <time dateTime={story.publishedAt}>
+                {dateTime(story.publishedAt, lang)}
+              </time>
               {story.updatedAt && (
                 <>
                   {" "}
                   · {lang === "as" ? "আপডেট" : "Updated"}{" "}
-                  <time dateTime={story.updatedAt}>{dateTime(story.updatedAt, lang)}</time>
+                  <time dateTime={story.updatedAt}>
+                    {dateTime(story.updatedAt, lang)}
+                  </time>
                 </>
               )}
             </p>
@@ -360,11 +492,17 @@ export function ArticleView({ story, lang, stories }: { story: Story; lang: Lang
               <figure className="sj-article-figure">
                 <Picture story={story} lang={lang} size="lg" />
                 <figcaption>
-                  {story.photo.caption && <>{t(story.photo.caption, lang)} · </>}
+                  {story.photo.caption && (
+                    <>{t(story.photo.caption, lang)} · </>
+                  )}
                   <span className="sj-credit">
                     {lang === "as" ? "ছবি" : "Photo"}:{" "}
                     {story.photo.creditUrl ? (
-                      <a href={story.photo.creditUrl} target="_blank" rel="noopener noreferrer">
+                      <a
+                        href={story.photo.creditUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
                         {story.photo.credit}
                       </a>
                     ) : (
@@ -377,8 +515,12 @@ export function ArticleView({ story, lang, stories }: { story: Story; lang: Lang
           )}
 
           {story.correction && (
-            <aside className="sj-correction" aria-label={t(ui.correction, lang)}>
-              <strong>{t(ui.correction, lang)}:</strong> {t(story.correction, lang)}
+            <aside
+              className="sj-correction"
+              aria-label={t(ui.correction, lang)}
+            >
+              <strong>{t(ui.correction, lang)}:</strong>{" "}
+              {t(story.correction, lang)}
             </aside>
           )}
 
@@ -391,7 +533,12 @@ export function ArticleView({ story, lang, stories }: { story: Story; lang: Lang
             {story.photo?.more?.map((m) => (
               <figure key={m.src} className="sj-article-figure">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={m.src} alt={t(m.alt, lang)} loading="lazy" className="sj-article-more" />
+                <img
+                  src={m.src}
+                  alt={t(m.alt, lang)}
+                  loading="lazy"
+                  className="sj-article-more"
+                />
                 <figcaption>
                   {m.caption && <>{t(m.caption, lang)} · </>}
                   <span className="sj-credit">
@@ -414,9 +561,20 @@ export function ArticleView({ story, lang, stories }: { story: Story; lang: Lang
                 ...(story.updatedAt ? { dateModified: story.updatedAt } : {}),
                 ...(story.photo ? { image: [story.photo.src] } : {}),
                 author: { "@type": "Organization", name: story.byline },
-                publisher: { "@type": "Organization", name: "SATYAMEV JAYATE 24" },
+                publisher: {
+                  "@type": "Organization",
+                  name: "SATYAMEV JAYATE 24",
+                },
                 isAccessibleForFree: free,
-                ...(free ? {} : { hasPart: { "@type": "WebPageElement", isAccessibleForFree: false, cssSelector: ".sj-article-body" } }),
+                ...(free
+                  ? {}
+                  : {
+                      hasPart: {
+                        "@type": "WebPageElement",
+                        isAccessibleForFree: false,
+                        cssSelector: ".sj-article-body",
+                      },
+                    }),
               }).replace(/</g, "\\u003c"),
             }}
           />
@@ -436,7 +594,11 @@ export function ArticleView({ story, lang, stories }: { story: Story; lang: Lang
             </section>
           )}
 
-          <ShareBar url={shareUrl} title={title} labels={{ ...shareLabels, print: t(ui.print, lang) }} />
+          <ShareBar
+            url={shareUrl}
+            title={title}
+            labels={{ ...shareLabels, print: t(ui.print, lang) }}
+          />
 
           <ul className="sj-tags" aria-label="Tags">
             {story.tags.map((tag) => {
@@ -490,11 +652,22 @@ export function ListView({
       <div className="sj-wrap">
         <h1 className="sj-page-title">{title}</h1>
         {path === "/search" && (
-          <form action="/search" method="get" className="sj-search sj-search-page" role="search">
+          <form
+            action="/search"
+            method="get"
+            className="sj-search sj-search-page"
+            role="search"
+          >
             <label htmlFor="sj-q2" className="visually-hidden">
               {t(ui.search, lang)}
             </label>
-            <input id="sj-q2" name="q" type="search" placeholder={t(ui.search, lang)} className="sj-search-input" />
+            <input
+              id="sj-q2"
+              name="q"
+              type="search"
+              placeholder={t(ui.search, lang)}
+              className="sj-search-input"
+            />
             {lang === "as" && <input type="hidden" name="lang" value="as" />}
             <button type="submit" className="sj-btn">
               {t(ui.search, lang)}
@@ -503,7 +676,14 @@ export function ListView({
         )}
         {path === "/search" && !items.length && (
           <div className="sj-stage sj-search-stage">
-            <LineFigure kind="loupe" label={lang === "as" ? "সজ্জাৰ ৰেখাচিত্ৰ: এখন বিবৰ্ধক কাঁচ।" : "Decorative line drawing: a magnifying glass passing over a page."} />
+            <LineFigure
+              kind="loupe"
+              label={
+                lang === "as"
+                  ? "সজ্জাৰ ৰেখাচিত্ৰ: এখন বিবৰ্ধক কাঁচ।"
+                  : "Decorative line drawing: a magnifying glass passing over a page."
+              }
+            />
           </div>
         )}
         {items.length ? (
@@ -520,7 +700,13 @@ export function ListView({
   );
 }
 
-export function DistrictsView({ lang, stories }: { lang: Lang; stories: Story[] }) {
+export function DistrictsView({
+  lang,
+  stories,
+}: {
+  lang: Lang;
+  stories: Story[];
+}) {
   return (
     <SiteShell lang={lang} path="/districts">
       <div className="sj-wrap">
@@ -551,8 +737,14 @@ function Filled({ text, lang }: { text: string; lang: Lang }) {
       {parts.map((part, i) => {
         if (i % 2 === 0) return part;
         const key = part as ContactKey;
-        const value = key === "ads" ? (contact.ads ?? contact.email) : contact[key];
-        if (!value) return <em key={i}>{lang === "as" ? "পিছত যোগ কৰা হ'ব" : "to be added"}</em>;
+        const value =
+          key === "ads" ? (contact.ads ?? contact.email) : contact[key];
+        if (!value)
+          return (
+            <em key={i}>
+              {lang === "as" ? "পিছত যোগ কৰা হ'ব" : "to be added"}
+            </em>
+          );
         return value.includes("@") ? (
           <a key={i} href={`mailto:${value}`}>
             {value}
@@ -569,7 +761,7 @@ export function InfoView({ lang, slug }: { lang: Lang; slug: string }) {
   const entry = infoPages.find(([s]) => s === slug);
   const page = pages[slug];
   if (!entry || !page) return null;
-  const title = lang === "as" ? titlesAs[slug] ?? entry[1] : entry[1];
+  const title = lang === "as" ? (titlesAs[slug] ?? entry[1]) : entry[1];
   const date = dayMonthYear(page.updated, lang);
   return (
     <SiteShell lang={lang} path={`/p/${slug}`}>
@@ -591,7 +783,9 @@ export function InfoView({ lang, slug }: { lang: Lang; slug: string }) {
                   {p.name
                     .split(" ")
                     .filter(Boolean)
-                    .map((w, i, all) => (i === 0 || i === all.length - 1 ? w[0] : ""))
+                    .map((w, i, all) =>
+                      i === 0 || i === all.length - 1 ? w[0] : "",
+                    )
                     .join("")}
                 </span>
                 <span className="sj-team-name">{p.name}</span>

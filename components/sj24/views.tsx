@@ -10,6 +10,7 @@ import { contact, pages, titlesAs, type ContactKey } from "@/lib/sj24/pages";
 import { ReadGate } from "./client/read-gate";
 import { ElasticDivider } from "./client/motion";
 import { ShareBar } from "./client/share-bar";
+import { RashifalPick, type PickSign } from "./client/rashifal-pick";
 import { ViewPing } from "./client/view-ping";
 import { AdSlot, Kicker, Picture, SectionHead, SiteShell, StoryCard, infoPages } from "./site";
 
@@ -34,7 +35,16 @@ function TopStories({ lang, stories }: { lang: Lang; stories: Story[] }) {
   );
 }
 
-export function HomeView({ lang, stories }: { lang: Lang; stories: Story[] }) {
+export function HomeView({
+  lang,
+  stories,
+  rashifal,
+}: {
+  lang: Lang;
+  stories: Story[];
+  /** Today's Rashifal, once it is live; null hides the box. */
+  rashifal?: PickSign[] | null;
+}) {
   // Stories arrive newest first.
   const videos = stories.filter((s) => s.kind === "video");
   // The newest video leads the page and plays; without one, the lead story does.
@@ -98,6 +108,14 @@ export function HomeView({ lang, stories }: { lang: Lang; stories: Story[] }) {
             </p>
           </article>
           <div className="sj-hero-side">
+            {rashifal && (
+              <RashifalPick
+                lang={lang}
+                signs={rashifal}
+                allHref={href("/rashifal", lang)}
+                shareUrl={`${SITE}/rashifal`}
+              />
+            )}
             <h2 className="sj-rail-title">{t(ui.topStories, lang)}</h2>
             {side.map((s) => (
               <StoryCard key={s.slug} story={s} lang={lang} variant="row" />

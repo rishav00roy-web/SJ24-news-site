@@ -7,12 +7,12 @@ import { longDate } from "@/lib/sj24/format";
 import {
   SIGNS,
   dayAsDate,
-  latinDigits,
-  luckyBits,
   parseRashifal,
+  readingsFor,
   shiftDay,
   todayIst,
   type RashifalDay,
+  type SignReading,
 } from "@/lib/sj24/rashifal";
 
 /** A "label: value" line with the label in bold. */
@@ -27,29 +27,11 @@ function Line({ text }: { text: string }) {
   );
 }
 
-/**
- * One sign: symbol, name, the day's text, and lucky colour/number as chips.
- * A lucky number the translation lost comes from the Assamese text.
- */
-function SignCard({
-  index,
-  text,
-  assamese,
-  lang,
-  textLang,
-}: {
-  index: number;
-  text: string;
-  assamese?: string;
-  lang: Lang;
-  textLang: Lang;
-}) {
+/** One sign: symbol, name, the day's reading, and lucky colour/number as chips. */
+function SignCard({ index, reading, lang }: { index: number; reading: SignReading; lang: Lang }) {
   const s = SIGNS[index];
+  const { text, textLang, colour, number } = reading;
   const en = textLang === "en";
-  const own = luckyBits(text.trim() || "—");
-  const backup = en && assamese ? luckyBits(assamese) : null;
-  const { colour, rest } = own;
-  const number = own.number ?? (backup?.number ? latinDigits(backup.number) : undefined);
   return (
     <li id={s.slug} className="sj-rashi-card">
       <div className="sj-rashi-head">
@@ -64,7 +46,7 @@ function SignCard({
         </div>
       </div>
       <p className="sj-rashi-text" lang={textLang}>
-        {rest}
+        {text}
       </p>
       {(colour || number) && (
         <p className="sj-rashi-lucky" lang={textLang}>
@@ -96,9 +78,7 @@ export function RashifalView({ lang, day, data }: { lang: Lang; day: string; dat
   const textLang: Lang = !as && data?.bodyEn ? "en" : "as";
   const source = textLang === "en" ? data?.bodyEn : data?.body;
   const parsed = source ? parseRashifal(source) : null;
-  const signs = parsed?.found ? parsed.signs : (data?.signs ?? []);
-  // A sign missing from the English falls back to its Assamese text.
-  const asSigns = textLang === "en" && data?.body ? parseRashifal(data.body).signs : null;
+  const readings = data ? readingsFor(data, lang) : [];
 
   const shareUrl = `${SITE}/rashifal?day=${shown}${as ? "&lang=as" : ""}`;
   const shareTitle = as
@@ -160,14 +140,7 @@ export function RashifalView({ lang, day, data }: { lang: Lang; day: string; dat
             ) : (
               <ol className="sj-rashi-grid">
                 {SIGNS.map((s, i) => (
-                  <SignCard
-                    key={s.slug}
-                    index={i}
-                    text={signs[i] || asSigns?.[i] || ""}
-                    assamese={asSigns?.[i]}
-                    lang={lang}
-                    textLang={signs[i] || !asSigns ? textLang : "as"}
-                  />
+                  <SignCard key={s.slug} index={i} reading={readings[i]} lang={lang} />
                 ))}
               </ol>
             )}

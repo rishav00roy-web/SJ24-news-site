@@ -6,7 +6,7 @@ import { youtubeThumb } from "@/lib/sj24/content";
 import { PHOTO_SIZES, photoSources } from "@/lib/sj24/photos";
 import { CrowdVideo } from "./client/crowd-video";
 import { NewsletterForm } from "./client/newsletter-form";
-import { titlesAs } from "@/lib/sj24/pages";
+import { contact, titlesAs } from "@/lib/sj24/pages";
 import { SOCIAL } from "@/lib/sj24/social";
 import { RASHIFAL_NAME } from "@/lib/sj24/rashifal";
 import { ReaderButton } from "./client/reader-button";
@@ -404,17 +404,15 @@ function SiteFooter({ lang }: { lang: Lang }) {
 
       <div className="sj-wrap sj-foot-contact">
         <div>
-          <h2>{as ? "আমাক লিখক" : "Write to us"}</h2>
-          <p>
-            {as ? "ইমেইল" : "Email"}: <em>to be added</em>
-          </p>
-        </div>
-        <div>
           <h2>{as ? "অভিযোগ বিষয়া" : "Grievance Officer"}</h2>
           <p>
-            <em>name to be added</em>
-            <br />
-            {as ? "ইমেইল" : "Email"}: <em>to be added</em>
+            {contact.grievanceName ?? <em>{as ? "পিছত যোগ কৰা হ'ব" : "to be added"}</em>}
+            {contact.grievanceEmail && (
+              <>
+                <br />
+                {as ? "ইমেইল" : "Email"}: <a href={`mailto:${contact.grievanceEmail}`}>{contact.grievanceEmail}</a>
+              </>
+            )}
           </p>
         </div>
         <div>

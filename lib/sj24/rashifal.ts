@@ -122,7 +122,7 @@ export function dayAsDate(day: string) {
 }
 
 /**
- * The Rashifal for a day, or, with no day, the newest one on or before today.
+ * The Rashifal for a day (today when none is given). Older days are never shown in place of today's.
  * Public read with the anon key; cached a minute under the "rashifal" tag.
  */
 export async function getRashifal(day?: string): Promise<RashifalDay | null> {
@@ -132,7 +132,7 @@ export async function getRashifal(day?: string): Promise<RashifalDay | null> {
   // Only what has gone live. Rounded to the minute so the cache still works.
   const now = new Date(Math.floor(Date.now() / 60000) * 60000).toISOString();
   const live = `live_at=lte.${encodeURIComponent(now)}`;
-  const filter = day ? `day=eq.${day}&${live}` : `day=lte.${todayIst()}&${live}&order=day.desc`;
+  const filter = `day=eq.${day ?? todayIst()}&${live}`;
   try {
     const res = await fetch(`${url}/rest/v1/rashifal?select=day,signs,body,body_en,updated_at&${filter}&limit=1`, {
       headers: { apikey: key, Authorization: `Bearer ${key}` },

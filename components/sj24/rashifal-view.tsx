@@ -1,16 +1,13 @@
-import Link from "next/link";
 import { SiteShell } from "./site";
 import { ShareBar } from "./client/share-bar";
 import { SITE } from "@/lib/sj24/agents";
-import { href, t, ui, type Lang } from "@/lib/sj24/i18n";
+import { t, ui, type Lang } from "@/lib/sj24/i18n";
 import { longDate } from "@/lib/sj24/format";
 import {
   SIGNS,
   dayAsDate,
   parseRashifal,
   readingsFor,
-  shiftDay,
-  todayIst,
   type RashifalDay,
   type SignReading,
 } from "@/lib/sj24/rashifal";
@@ -69,10 +66,7 @@ function SignCard({ index, reading, lang }: { index: number; reading: SignReadin
 /** The daily Rashifal: the desk's text split into an intro, twelve sign cards and a closing note. */
 export function RashifalView({ lang, day, data }: { lang: Lang; day: string; data: RashifalDay | null }) {
   const as = lang === "as";
-  const today = todayIst();
   const shown = data?.day ?? day;
-  const prev = shiftDay(shown, -1);
-  const next = shiftDay(shown, 1);
 
   // English readers get the English version when the desk wrote one; otherwise the Assamese.
   const textLang: Lang = !as && data?.bodyEn ? "en" : "as";
@@ -80,7 +74,7 @@ export function RashifalView({ lang, day, data }: { lang: Lang; day: string; dat
   const parsed = source ? parseRashifal(source) : null;
   const readings = data ? readingsFor(data, lang) : [];
 
-  const shareUrl = `${SITE}/rashifal?day=${shown}${as ? "&lang=as" : ""}`;
+  const shareUrl = `${SITE}/rashifal${as ? "?lang=as" : ""}`;
   const shareTitle = as
     ? `ৰাশিফল, ${longDate(dayAsDate(shown), "as")} | সত্যমেৱ জয়তে ২৪`
     : `Horoscope, ${longDate(dayAsDate(shown), "en")} | SATYAMEV JAYATE 24`;
@@ -91,31 +85,20 @@ export function RashifalView({ lang, day, data }: { lang: Lang; day: string; dat
     more: t(ui.moreShare, lang),
   };
   const share = <ShareBar url={shareUrl} title={shareTitle} labels={shareLabels} />;
-  const dayLink = (d: string) => href(d === today ? "/rashifal" : `/rashifal?day=${d}`, lang);
 
   return (
-    <SiteShell lang={lang} path={shown === today ? "/rashifal" : `/rashifal?day=${shown}`} active="rashifal">
+    <SiteShell lang={lang} path="/rashifal" active="rashifal">
       <div className="sj-wrap">
         <h1 className="sj-page-title">{as ? "আজিৰ ৰাশিফল" : "Today's Horoscope"}</h1>
         <div className="sj-rashi-day">
           <p className="sj-rashi-date">
             <time dateTime={shown}>{longDate(dayAsDate(shown), lang)}</time>
           </p>
-          <nav className="sj-rashi-pager" aria-label={as ? "আন দিনৰ ৰাশিফল" : "Other days"}>
-            <Link href={dayLink(prev)} rel="prev">
-              ← {as ? "আগৰ দিন" : "Previous day"}
-            </Link>
-            {next <= today && (
-              <Link href={dayLink(next)} rel="next">
-                {as ? "পিছৰ দিন" : "Next day"} →
-              </Link>
-            )}
-          </nav>
         </div>
 
         {!data ? (
           <p className="sj-empty">
-            {as ? "এই দিনৰ ৰাশিফল এতিয়াও প্ৰকাশ হোৱা নাই।" : "The horoscope for this day has not been published yet."}
+            {as ? "আজিৰ ৰাশিফল অলপ পিছতে আহিব।" : "Today's horoscope will be up soon."}
           </p>
         ) : (
           <>

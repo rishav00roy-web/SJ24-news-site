@@ -50,7 +50,7 @@ export default async function RashifalDesk({
   if (!strip.includes(day)) strip.push(day);
   const { data: rows } = await supabase.from("rashifal").select("day, live_at").in("day", strip);
   const status = new Map((rows ?? []).map((r: { day: string; live_at: string }) => [r.day, r.live_at]));
-  const publicLink = day === today ? "/rashifal" : `/rashifal?day=${day}`;
+  const publicLink = "/rashifal";
 
   return (
     <>

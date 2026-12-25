@@ -273,11 +273,11 @@ export function SiteShell({
             <Link href={href("/", lang)} className="sj-brand" aria-label="SATYAMEV JAYATE 24, home">
               {/* eslint-disable-next-line @next/next/no-img-element -- already sized; 1x, 2x and 3x */}
               <img
-                src="/brand/sj24-logo-72.webp"
-                srcSet="/brand/sj24-logo-72.webp 1x, /brand/sj24-logo-144.webp 2x, /brand/sj24-logo-216.webp 3x"
+                src="/brand/sj24-logo-v2-96.webp"
+                srcSet="/brand/sj24-logo-v2-96.webp 1x, /brand/sj24-logo-v2-192.webp 2x, /brand/sj24-logo-v2-288.webp 3x"
                 alt=""
-                width={257}
-                height={72}
+                width={193}
+                height={96}
                 className="sj-logo"
                 fetchPriority="high"
               />

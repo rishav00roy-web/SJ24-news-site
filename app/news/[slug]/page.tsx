@@ -18,7 +18,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
     ? { url: youtubeThumb(story.youtube.id), alt: title }
     : story.photo
       ? { url: story.photo.src, alt: t(story.photo.alt, lang) }
-      : { url: "/brand/sj24-share.jpg", width: 1200, height: 630, alt: "SATYAMEV JAYATE 24" };
+      : { url: "/brand/sj24-share-v2.jpg", width: 1200, height: 630, alt: "SATYAMEV JAYATE 24" };
   return {
     title,
     description,

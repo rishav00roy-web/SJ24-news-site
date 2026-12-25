@@ -240,7 +240,7 @@
   display: flex;
   align-items: center;
   gap: 20px;
-  padding-block: 22px;
+  padding-block: 14px;
   transition: padding 250ms var(--ease);
 }
 .sj-brand {
@@ -252,12 +252,12 @@
 .sj .sj-brand:hover {
   color: var(--ink);
 }
-/* The SJ24 logo (its own navy bar, so it reads in both themes). */
+/* The SJ24 logo (navy backing and red panels, so it reads in both themes). */
 .sj-logo {
   display: block;
   width: auto;
   max-width: 100%;
-  height: 72px;
+  height: 96px;
 }
 .sj-tagline {
   margin: 0;
@@ -2016,7 +2016,7 @@
   .sj-logo {
     height: auto;
     width: 100%;
-    max-width: 240px;
+    max-width: 172px;
   }
   .sj-card-row {
     grid-template-columns: 88px 1fr;

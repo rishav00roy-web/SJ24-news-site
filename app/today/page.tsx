@@ -25,9 +25,9 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
       url: `/today?day=${day}`,
       type: "article",
       siteName: "SATYAMEV JAYATE 24",
-      images: [{ url: "/brand/sj24-share.jpg", width: 1200, height: 630, alt: "SATYAMEV JAYATE 24" }],
+      images: [{ url: "/brand/sj24-share-v2.jpg", width: 1200, height: 630, alt: "SATYAMEV JAYATE 24" }],
     },
-    twitter: { card: "summary_large_image", title, images: ["/brand/sj24-share.jpg"] },
+    twitter: { card: "summary_large_image", title, images: ["/brand/sj24-share-v2.jpg"] },
   };
 }
 

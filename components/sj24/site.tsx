@@ -13,7 +13,6 @@ import { SPECIAL_NAME } from "@/lib/sj24/special";
 import { ReaderButton } from "./client/reader-button";
 import { CookieBanner } from "./client/cookie-banner";
 import { FloatingNav, LiveClock, NavMore, ThemeToggle } from "./client/header";
-import { Logo } from "./client/logo";
 
 // The addresses live in lib/sj24/social.ts (also used for sameAs in the structured data).
 const icons = [
@@ -272,7 +271,11 @@ export function SiteShell({
         <div className="sj-masthead">
           <div className="sj-wrap sj-masthead-inner">
             <Link href={href("/", lang)} className="sj-brand" aria-label="SATYAMEV JAYATE 24, home">
-              <Logo />
+              {/* Loops, opening on the finished logo so it shows at once. Readers who ask for less motion get the still. */}
+              <picture>
+                <source media="(prefers-reduced-motion: reduce)" srcSet="/brand/sj24-logo-v3-still.webp" />
+                <img src="/brand/sj24-logo-v4.webp" alt="" width={189} height={100} className="sj-logo" fetchPriority="high" />
+              </picture>
             </Link>
             <p className="sj-tagline">{t(ui.tagline, lang)}</p>
             <span className="sj-spacer" />

@@ -122,18 +122,44 @@ function fromBundle(): Story[] {
   return (bundled as Omit<Story, "byline">[]).map((s) => ({ byline: "SJ24 Desk", ...s }) as Story);
 }
 
+/**
+ * Stories are read in pages. Next.js won't store a response over about 1.5 MB
+ * in its cache: it keeps serving the last one it could store, so one big
+ * request would freeze the site on old stories once there are enough of them.
+ */
+const PAGE = 100;
+
 async function fromDatabase(): Promise<Story[] | null> {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!url || !key) return null;
-  try {
-    for (const cols of [COLUMNS_0015, COLUMNS]) {
-      const res = await fetch(`${url}/rest/v1/stories?select=${cols}&status=eq.published&order=published_at.desc&limit=500`, {
+
+  const page = async (cols: string, offset: number): Promise<Row[] | null> => {
+    const res = await fetch(
+      `${url}/rest/v1/stories?select=${cols}&status=eq.published&order=published_at.desc,slug.asc&limit=${PAGE}&offset=${offset}`,
+      {
         headers: { apikey: key, Authorization: `Bearer ${key}` },
         // Readers see new and changed stories within a minute.
         next: { revalidate: 60, tags: ["stories"] },
-      });
-      if (res.ok) return ((await res.json()) as Row[]).map(fromRow);
+      },
+    );
+    return res.ok ? ((await res.json()) as Row[]) : null;
+  };
+
+  try {
+    for (const cols of [COLUMNS_0015, COLUMNS]) {
+      let rows = await page(cols, 0);
+      if (!rows) continue;
+      // Pages refresh separately, so for a moment a story can be on two of them.
+      const bySlug = new Map<string, Row>();
+      for (let offset = 0; ; ) {
+        for (const r of rows) if (!bySlug.has(r.slug)) bySlug.set(r.slug, r);
+        if (rows.length < PAGE) break;
+        offset += PAGE;
+        rows = await page(cols, offset);
+        if (!rows) break; // the newest stories still show
+      }
+      return [...bySlug.values()].map(fromRow);
     }
     return null;
   } catch {

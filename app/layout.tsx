@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { Figtree, Inter, Newsreader, Noto_Sans_Bengali, Noto_Serif_Bengali } from "next/font/google";
 import "./globals.css";
 import "./sj24.css";
+import { MAKER_COMMENT } from "@/lib/sj24/maker";
 import { AgentTools } from "@/components/sj24/client/agent-tools";
 
 // Inter for interface text, Newsreader (a serif drawn for news) for headlines.
@@ -41,7 +42,7 @@ export const viewport: Viewport = {
 };
 
 // The site opens light. A reader who picked dark mode gets it back before the first paint, so it doesn't flash.
-const themeScript = `try{var t=localStorage.getItem("sj24-theme");document.documentElement.dataset.theme=t==="dark"?"dark":"light"}catch(e){}`;
+const themeScript = `${MAKER_COMMENT}try{var t=localStorage.getItem("sj24-theme");document.documentElement.dataset.theme=t==="dark"?"dark":"light"}catch(e){}`;
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   // Set by middleware from ?lang=as, so screen readers and search engines get the right language.

@@ -1,0 +1,14 @@
+/* MAKER */
+Made by: Rishav
+Role: designed it, built it, still fixing it
+Portfolio: https://byrishav.online
+
+/* WHO MADE THIS? */
+Rishav. The AI only held the torch.
+Proof: https://byrishav.online
+
+/* SITE */
+Name: SATYAMEV JAYATE 24 (SJ24), https://sj24.in
+News and editorial: the SJ24 team, https://sj24.in/p/team
+Publisher: Gousamuh Gramaya Foundation
+Built with: Next.js, Supabase

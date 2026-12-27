@@ -3,6 +3,7 @@
  * structured data, and the read-only news tools behind the MCP server and
  * WebMCP. Pure functions over the stories, so they are easy to test.
  */
+import { MAKER } from "./maker";
 import { SAME_AS } from "./social";
 import { categories, categoryOf, districtOf, districts, type Story } from "./catalog";
 import { t, type Lang } from "./i18n";
@@ -246,6 +247,8 @@ export function siteJsonLd(stories: Story[]) {
         url: SITE,
         name: NAME,
             publisher: { "@id": `${SITE}/#organization` },
+        // Who built the website (not who writes the news).
+        creator: { "@type": "Person", name: MAKER.name, url: MAKER.url },
         potentialAction: {
           "@type": "SearchAction",
           target: { "@type": "EntryPoint", urlTemplate: `${SITE}/search?q={search_term_string}` },

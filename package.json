@@ -2,6 +2,7 @@
   "name": "sj24",
   "version": "0.1.0",
   "private": true,
+  "author": "Rishav (https://byrishav.online)",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

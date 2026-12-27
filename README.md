@@ -21,6 +21,12 @@ shows the bundled copy in `lib/sj24/stories.json` instead. Every story carries i
 sources, shown under the article. Photos from Wikimedia Commons are shown at the size each
 screen needs, straight from Wikimedia (`lib/sj24/photos.ts`); every photo shows its credit.
 
+## Who made this
+
+[Rishav](https://byrishav.online). The AI only held the torch. The contact card is at
+[`/humans.txt`](public/humans.txt); the site's pages carry the credit in their source only
+(`lib/sj24/maker.ts`), never where readers see it.
+
 ## Code map
 
 - `app/` – routes. `app/sj24.css` styles the public site, `app/globals.css` the newsroom.

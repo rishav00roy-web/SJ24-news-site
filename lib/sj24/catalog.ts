@@ -19,7 +19,7 @@ export const categories: Category[] = [
   { slug: "entertainment", name: { en: "Entertainment", as: "মনোৰঞ্জন" } },
   { slug: "culture", name: { en: "Culture", as: "সংস্কৃতি" } },
   { slug: "history", name: { en: "History", as: "ইতিহাস" } },
-  { slug: "opinion", name: { en: "Opinion", as: "মতামত" } },
+  { slug: "opinion", name: { en: "Literary Hub", as: "সাহিত্য চ’ৰা" } },
   { slug: "special-reports", name: { en: "Special Reports", as: "বিশেষ প্ৰতিবেদন" } },
   { slug: "explainers", name: { en: "Explainers", as: "ব্যাখ্যা" } },
 ];

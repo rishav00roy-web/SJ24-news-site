@@ -27,7 +27,7 @@ export const ui = {
   northeast: { en: "Across the Northeast", as: "উত্তৰ-পূবৰ বাতৰি" },
   video: { en: "Video news", as: "ভিডিঅ' বাতৰি" },
   gallery: { en: "Photo gallery", as: "ফটো গেলেৰী" },
-  opinion: { en: "Editorial and opinion", as: "সম্পাদকীয় আৰু মতামত" },
+  opinion: { en: "Literary Hub", as: "সাহিত্য চ’ৰা" },
   special: { en: "Special reports", as: "বিশেষ প্ৰতিবেদন" },
   explainers: { en: "Explainers", as: "ব্যাখ্যা" },
   rural: { en: "Rural and community", as: "গ্ৰাম্য আৰু সমাজ" },

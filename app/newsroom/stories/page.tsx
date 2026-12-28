@@ -55,7 +55,7 @@ const REPORTER_VIEWS: View[] = [
   { key: "archived", label: "Archived", stages: ["archived"], mine: true, empty: "Nothing is archived." },
 ];
 
-export default async function StoriesDashboard({ searchParams }: { searchParams: Promise<{ view?: string; q?: string; sort?: string }> }) {
+export default async function StoriesDashboard({ searchParams }: { searchParams: Promise<{ view?: string; q?: string; sort?: string; page?: string }> }) {
   const { supabase, profile } = await getSession();
   if (!profile.approved) return <Pending profile={profile} />;
   if (!isStaff(profile.role)) redirect("/newsroom");
@@ -95,10 +95,15 @@ export default async function StoriesDashboard({ searchParams }: { searchParams:
     : inView(view);
   const list = byViews ? [...found].sort((a, b) => (stats.get(b.id)?.total ?? 0) - (stats.get(a.id)?.total ?? 0)) : found;
   const showViews = (r: Row) => editor && (r.stage === "live" || r.stage === "archived" || stats.has(r.id));
-  const sortHref = (sort?: string) => {
+  const pageSize = 25;
+  const pages = Math.ceil(list.length / pageSize);
+  const page = Math.max(1, Math.min(pages, Math.trunc(Number(params.page)) || 1));
+  const start = (page - 1) * pageSize;
+  const sortHref = (sort?: string, targetPage = 1) => {
     const p = new URLSearchParams();
     if (q) p.set("q", q);
     else p.set("view", view.key);
+    if (targetPage > 1) p.set("page", String(targetPage));
     if (sort) p.set("sort", sort);
     return `/newsroom/stories?${p}`;
   };
@@ -160,14 +165,14 @@ export default async function StoriesDashboard({ searchParams }: { searchParams:
         {!q && (
           <nav className="desk-tabs" aria-label="Story stages">
             {views.map((v) => (
-              <Link
+              <a
                 key={v.key}
                 href={`/newsroom/stories?view=${v.key}${byViews ? "&sort=views" : ""}`}
                 aria-current={v.key === view.key ? "page" : undefined}
               >
                 {v.label}
                 <span className="desk-count">{counts[v.key]}</span>
-              </Link>
+              </a>
             ))}
           </nav>
         )}
@@ -175,13 +180,13 @@ export default async function StoriesDashboard({ searchParams }: { searchParams:
         {editor && (
           <p className="desk-sort">
             Sort:{" "}
-            <Link href={sortHref()} aria-current={!byViews ? "page" : undefined}>
+            <a href={sortHref()} aria-current={!byViews ? "page" : undefined}>
               Latest
-            </Link>{" "}
+            </a>{" "}
             ·{" "}
-            <Link href={sortHref("views")} aria-current={byViews ? "page" : undefined}>
+            <a href={sortHref("views")} aria-current={byViews ? "page" : undefined}>
               Most read
-            </Link>
+            </a>
           </p>
         )}
 
@@ -197,7 +202,7 @@ export default async function StoriesDashboard({ searchParams }: { searchParams:
             </div>
           ) : (
             <ul>
-              {list.map((r) => (
+              {list.slice(start, start + pageSize).map((r) => (
                 <li key={r.id} className="desk-row">
                   <Link href={`/newsroom/stories/${r.id}`}>
                     <span className="desk-title">{r.headline_en || r.headline_as || "Untitled story"}</span>
@@ -226,6 +231,13 @@ export default async function StoriesDashboard({ searchParams }: { searchParams:
             </ul>
           )}
         </section>
+        {pages > 1 && (
+          <nav className="desk-tabs" aria-label="Story pages">
+            {page > 1 && <a href={sortHref(byViews ? "views" : undefined, page - 1)}>Previous</a>}
+            <span>Page {page} of {pages}</span>
+            {page < pages && <a href={sortHref(byViews ? "views" : undefined, page + 1)}>Next</a>}
+          </nav>
+        )}
       </main>
     </>
   );
